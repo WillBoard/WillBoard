@@ -1,17 +1,17 @@
-using System;
-using CsvHelper.Configuration.Attributes;
+using CsvHelper;
 
 namespace WillBoard.Tools.ImportCountryIp.Models
 {
-    public class CsvCountryIp
+    [CsvRecord]
+    public partial class CsvCountryIp
     {
-        [Index(0)]
+        [CsvColumn(Index = 0)]
         public string From { get; set; }
 
-        [Index(1)]
+        [CsvColumn(Index = 1)]
         public string To { get; set; }
 
-        [Index(2)]
+        [CsvColumn(Index = 2)]
         public string Code { get; set; }
     }
 }

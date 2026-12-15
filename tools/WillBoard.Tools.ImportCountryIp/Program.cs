@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Globalization;
 using System.IO;
 using System.Threading.Tasks;
 using System.Transactions;
@@ -64,7 +63,7 @@ namespace WillBoard.Tools.ImportCountryIp
             Console.WriteLine("Started processing country-ipv4.csv file.");
 
             using (var reader = new StreamReader($@"{hostEnvironment.ContentRootPath}\Assets\country-ipv4.csv"))
-            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            using (var csv = CsvReader.Create(reader, CsvReaderOptions.Default, leaveOpen: false))
             {
                 var csvCountryIpCollection = csv.GetRecords<CsvCountryIp>();
 
@@ -84,7 +83,7 @@ namespace WillBoard.Tools.ImportCountryIp
             Console.WriteLine("Started processing country-ipv6.csv file.");
 
             using (var reader = new StreamReader($@"{hostEnvironment.ContentRootPath}\Assets\country-ipv6.csv"))
-            using (var csv = new CsvReader(reader, CultureInfo.InvariantCulture))
+            using (var csv = CsvReader.Create(reader, CsvReaderOptions.Default, leaveOpen: false))
             {
                 var csvCountryIpCollection = csv.GetRecords<CsvCountryIp>();
 
