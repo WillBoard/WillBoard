@@ -1,4 +1,4 @@
-﻿let autoscrollThreadConfiguration = {
+let autoscrollThreadConfiguration = {
     availability: true
 };
 
@@ -44,9 +44,9 @@ function scrollThreadToBottom(post) {
         return;
     }
 
-    let offsetWidth = replySectionElement.offsetWidth;
+    let offsetHeight = replySectionElement.offsetHeight;
     let computedStyle = getComputedStyle(replySectionElement);
-    let fullHeight = offsetWidth + parseInt(computedStyle.marginTop) + parseInt(computedStyle.marginBottom);
+    let fullHeight = offsetHeight + parseInt(computedStyle.marginTop) + parseInt(computedStyle.marginBottom);
     if ((window.innerHeight + window.scrollY + fullHeight) >= document.body.querySelector("main").offsetHeight) {
         window.scrollTo(0, document.body.scrollHeight);
     }

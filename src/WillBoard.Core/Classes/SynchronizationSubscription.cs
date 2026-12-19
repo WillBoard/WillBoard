@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using System.Threading.Tasks;
+using System.Threading.Channels;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Interfaces.Services;
 
@@ -21,59 +21,45 @@ namespace WillBoard.Core.Classes
     public class SynchronizationSubscription<T> : SynchronizationSubscription where T : class
     {
         private readonly ISynchronizationService _synchronizationService;
-        private readonly object _deliveryQueueLock = new object();
-        private readonly Queue<T> _deliveryQueue = new Queue<T>();
-        private readonly SemaphoreSlim _signal = new SemaphoreSlim(0, int.MaxValue);
+        private readonly Channel<T> _deliveryChannel;
 
         public SynchronizationSubscription(ISynchronizationService synchronizationService)
         {
             _synchronizationService = synchronizationService;
+
+            _deliveryChannel = Channel.CreateUnbounded<T>(new UnboundedChannelOptions()
+            {
+                SingleReader = true
+            });
         }
 
         public override void Notify(object data)
         {
-            T genericData = data as T;
-
-            if (genericData != null)
+            if (data is T genericData)
             {
-                Notify(genericData);
+                _deliveryChannel.Writer.TryWrite(genericData);
             }
         }
 
-        public void Notify(T data)
+        public IAsyncEnumerable<T> ReadAllData(CancellationToken cancellationToken)
         {
-            lock (_deliveryQueueLock)
-            {
-                _deliveryQueue.Enqueue(data);
-            }
-
-            _signal.Release();
-        }
-
-        public async Task<T> WaitForData()
-        {
-            await _signal.WaitAsync();
-
-            lock (_deliveryQueueLock)
-            {
-                return _deliveryQueue.Dequeue();
-            }
+            return _deliveryChannel.Reader.ReadAllAsync(cancellationToken);
         }
 
         public override void Dispose()
         {
             _synchronizationService.Unsubscribe(this);
-            _signal.Dispose();
+            _deliveryChannel.Writer.TryComplete();
         }
     }
 
-    public class SynchronizationMessage
+    public class PresentationSynchronizationMessage
     {
         public SynchronizationEvent Event { get; set; }
         public object Data { get; set; }
     }
 
-    public class AdministrationSynchronizationMessage
+    public class InspectionSynchronizationMessage
     {
         public SynchronizationEvent Event { get; set; }
         public object Data { get; set; }

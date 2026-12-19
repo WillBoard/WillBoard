@@ -1,4 +1,4 @@
-﻿let customCssConfiguration = {
+let customCssConfiguration = {
     value: ""
 };
 

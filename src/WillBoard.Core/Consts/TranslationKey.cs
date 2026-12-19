@@ -10,6 +10,7 @@ namespace WillBoard.Core.Consts
         public const string ErrorBadRequest = nameof(ErrorBadRequest);
         public const string ErrorCsrf = nameof(ErrorCsrf);
         public const string ErrorPassword = nameof(ErrorPassword);
+        public const string ErrorSignIn = nameof(ErrorSignIn);
 
         // Post
         public const string ErrorPostAvailability = nameof(ErrorPostAvailability);
@@ -152,7 +153,7 @@ namespace WillBoard.Core.Consts
         public const string ErrorThreadFileDeleteTimeMin = nameof(ErrorThreadFileDeleteTimeMin);
         public const string ErrorThreadFileDeleteTimeMax = nameof(ErrorThreadFileDeleteTimeMax);
 
-        public const string EroorReplyDeleteAvailability = nameof(EroorReplyDeleteAvailability);
+        public const string ErrorReplyDeleteAvailability = nameof(ErrorReplyDeleteAvailability);
         public const string ErrorReplyDeleteTimeMin = nameof(ErrorReplyDeleteTimeMin);
         public const string ErrorReplyDeleteTimeMax = nameof(ErrorReplyDeleteTimeMax);
 

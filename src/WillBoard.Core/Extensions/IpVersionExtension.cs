@@ -5,9 +5,9 @@ namespace WillBoard.Core.Extensions
 {
     public static class IpVersionExtension
     {
-        public static AddressFamily CheckAddressFamily(this IpVersion ipAddress)
+        public static AddressFamily CheckAddressFamily(this IpVersion ipVersion)
         {
-            switch (ipAddress)
+            switch (ipVersion)
             {
                 case IpVersion.IpVersion4:
                     return AddressFamily.InterNetwork;

@@ -177,13 +177,13 @@ namespace WillBoard.Infrastructure.Repositories.MySql
             }
         }
 
-        public async Task<Post> ReadReplyLastByIpAndThreadIdAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber)
+        public async Task<Post> ReadReplyLastByIpAndThreadIdAsync(string boardId, int threadId, IpVersion ipVersion, UInt128 ipNumber)
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IS NOT NULL AND IpVersion = @IpVersion AND IpNumber = @IpNumber ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
+                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId = @ThreadId AND IpVersion = @IpVersion AND IpNumber = @IpNumber ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
 
-                var result = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, IpVersion = ipVersion, IpNumber = ipNumber });
+                var result = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, ThreadId = threadId, IpVersion = ipVersion, IpNumber = ipNumber });
 
                 return result;
             }
@@ -193,7 +193,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND FileHash = @FileHash AND FileDeleted = 0  ORDER BY Creation DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
+                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND FileHash = @FileHash AND FileDeleted = 0 ORDER BY Creation DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
 
                 var result = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, FileHash = fileHash });
 
@@ -205,7 +205,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND (PostId = @threadId OR ThreadId = @threadId) AND IpVersion = @IpVersion AND IpNumber = @IpNumber ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
+                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND (PostId = @ThreadId OR ThreadId = @ThreadId) AND IpVersion = @IpVersion AND IpNumber = @IpNumber ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
 
                 var response = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, ThreadId = threadId, IpVersion = ipVersion, IpNumber = ipNumber });
 
@@ -247,15 +247,15 @@ namespace WillBoard.Infrastructure.Repositories.MySql
 
                 var threadCollection = await dbConnection.QueryAsync<Post>(sql, new { BoardId = boardId });
 
-                var expiredThreadCollection = threadCollection.Where(e => e.Excessive != null && e.Excessive.Value.AddSeconds(threadExcessiveTimeMax) < _dateTimeProvider.UtcNow);
+                var expiredThreadCollection = threadCollection.Where(e => e.Excessive != null && e.Excessive.Value.AddSeconds(threadExcessiveTimeMax) < _dateTimeProvider.UtcNow).ToList();
 
                 result.AddRange(expiredThreadCollection);
 
                 var expiredThreadIdCollection = expiredThreadCollection.Select(e => e.PostId);
 
-                var sqlReply = $"SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IN @threadId";
+                var sqlReply = $"SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IN @ThreadId";
 
-                var replyCollection = await dbConnection.QueryAsync<Post>(sqlReply, new { BoardId = boardId, threadId = expiredThreadIdCollection });
+                var replyCollection = await dbConnection.QueryAsync<Post>(sqlReply, new { BoardId = boardId, ThreadId = expiredThreadIdCollection });
 
                 result.AddRange(replyCollection);
 
@@ -287,7 +287,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
             }
         }
 
-        public async Task UpdateFileDeleted(string boardId, int postId, bool fileDeleted)
+        public async Task UpdateFileDeletedAsync(string boardId, int postId, bool fileDeleted)
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {

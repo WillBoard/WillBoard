@@ -35,10 +35,10 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = "SELECT * FROM `Verification` WHERE `BoardId` IS NULL AND `Expiration` >= @ExpirationFrom;";
+                var sql = "SELECT * FROM `Verification` WHERE `BoardId` IS NULL AND `Expiration` >= @ExpirationFrom AND `IpVersion` = @IpVersion AND `IpNumber` = @IpNumber;";
 
                 dbConnection.Open();
-                return await dbConnection.QueryAsync<Verification>(sql, new { ExpirationFrom = _dateTimeProvider.UtcNow });
+                return await dbConnection.QueryAsync<Verification>(sql, new { ExpirationFrom = _dateTimeProvider.UtcNow, IpVersion = ipVersion, IpNumber = ipNumber });
             }
         }
 
@@ -46,10 +46,10 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = "SELECT * FROM `Verification` WHERE `BoardId` = @BoardId AND `Expiration` >= @ExpirationFrom;";
+                var sql = "SELECT * FROM `Verification` WHERE `BoardId` = @BoardId AND `Expiration` >= @ExpirationFrom AND `IpVersion` = @IpVersion AND `IpNumber` = @IpNumber;";
 
                 dbConnection.Open();
-                return await dbConnection.QueryAsync<Verification>(sql, new { BoardId = boardId, ExpirationFrom = _dateTimeProvider.UtcNow });
+                return await dbConnection.QueryAsync<Verification>(sql, new { BoardId = boardId, ExpirationFrom = _dateTimeProvider.UtcNow, IpVersion = ipVersion, IpNumber = ipNumber });
             }
         }
 

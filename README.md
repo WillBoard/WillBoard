@@ -33,7 +33,7 @@ Project contains logic for accessing external resources such as database, cache,
 
 ### WillBoard.Web
 
-Startup project for the engine. Is responsible for handling requests and formatting answers (eg. HTML, JSON).
+Startup project for the engine. It is responsible for handling requests and formatting answers (e.g. HTML, JSON).
 
 ## Version
 

@@ -1,0 +1,36 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.System.Administration.View.Commands.DeleteIpPosts
+@using WillBoard.Application.Handlers.System.Administration.View.Queries.GetDeleteIpPosts
+@using WillBoard.Core.Managers
+@using WillBoard.Core.Utilities
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetDeleteIpPostsViewModel>();
+    _viewModelManager.SetLayoutViewModel(new SystemAdministrationLayoutViewModel()
+    {
+        Title = "System - Administration - IP Delete Posts"
+    });
+}
+
+<main>
+    <article>
+        <header>System - Administration - IP Delete Posts</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(DeleteIpPostsCommandHandlerRequest.IpVersion)" value="@pageViewModel.IpVersion" autocomplete="off">
+                <input type="hidden" name="@nameof(DeleteIpPostsCommandHandlerRequest.IpNumber)" value="@pageViewModel.IpNumber" autocomplete="off">
+                <p>
+                    <button type="submit">Delete @IpConversion.IpNumberToIpAddressString(pageViewModel.IpVersion, pageViewModel.IpNumber) posts</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

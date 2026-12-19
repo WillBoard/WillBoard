@@ -1,4 +1,4 @@
-﻿let originalTittle = document.title;
+let originalTitle = document.title;
 let updateNumber = 0;
 
 let sseCreateFunctionArray = [];
@@ -42,11 +42,11 @@ document.addEventListener("DOMContentLoaded", function (event) {
     document.querySelector("aside .settings").appendChild(createCheckboxSettingElement("Synchronize board", synchronizationBoardConfiguration.availability, "change", updateAvailabilitySynchronizationBoardConfiguration));
     document.querySelector("aside .settings").appendChild(createCheckboxSettingElement("Synchronize thread", synchronizationThreadConfiguration.availability, "change", updateAvailabilitySynchronizationThreadConfiguration));
 
-    if (!((viewConfiguration.boardViewType === BoardViewType.ClassicBoard && viewConfiguration.pageCurrent === 1 && synchronizationBoardConfiguration.availability === true) || (viewConfiguration.boardViewType === BoardViewType.ClassicThread && synchronizationThreadConfiguration.availability === true))) {
+    if (!(viewConfiguration.boardSynchronization === true && ((viewConfiguration.boardViewType === BoardViewType.ClassicBoard && boardConfiguration.synchronizationBoard === true && synchronizationBoardConfiguration.availability === true) || (viewConfiguration.boardViewType === BoardViewType.ClassicThread && boardConfiguration.synchronizationThread === true && synchronizationThreadConfiguration.availability === true)))) {
         return;
     }
 
-    document.addEventListener("visibilitychange", resetTittle, false);
+    document.addEventListener("visibilitychange", resetTitle, false);
 
     synchronize();
 });
@@ -67,21 +67,47 @@ function synchronize() {
 
 function handleOpenSynchronizationEvent(event) {
     console.debug(`Handled "open" synchronization event.`, event);
-    document.querySelector("body > nav > aside > label[for=synchronization]").classList.add("synchronized");
-    document.querySelector("aside .synchronization p").textContent = `Connected`;
+
+    let synchronizationLabelElement = document.querySelector("body > nav > aside > label[for=synchronization]");
+    if (synchronizationLabelElement != null) {
+        synchronizationLabelElement.classList.add("synchronized");
+    }
+
+    let synchronizationStatusElement = document.querySelector("aside .synchronization p");
+    if (synchronizationStatusElement != null) {
+        synchronizationStatusElement.textContent = `Connected`;
+    }
 }
 
 function handleCloseSynchronizationEvent(event) {
     console.warn(`Handled "close" synchronization event`, event);
-    document.querySelector("body > nav > aside > label[for=synchronization]").classList.remove("synchronized");
-    document.querySelector("aside .synchronization p").textContent = `Closed`;
+
+    let synchronizationLabelElement = document.querySelector("body > nav > aside > label[for=synchronization]");
+    if (synchronizationLabelElement != null) {
+        synchronizationLabelElement.classList.remove("synchronized");
+    }
+
+    let synchronizationStatusElement = document.querySelector("aside .synchronization p");
+    if (synchronizationStatusElement != null) {
+        synchronizationStatusElement.textContent = `Closed`;
+    }
+
     event.target.close();
 }
 
 function handleErrorSynchronizationEvent(event) {
     console.error(`Handled "error" synchronization event`, event);
-    document.querySelector("body > nav > aside > label[for=synchronization]").classList.remove("synchronized");
-    document.querySelector("aside .synchronization p").textContent = `Error`;
+
+    let synchronizationLabelElement = document.querySelector("body > nav > aside > label[for=synchronization]");
+    if (synchronizationLabelElement != null) {
+        synchronizationLabelElement.classList.remove("synchronized");
+    }
+
+    let synchronizationStatusElement = document.querySelector("aside .synchronization p");
+    if (synchronizationStatusElement != null) {
+        synchronizationStatusElement.textContent = `Error`;
+    }
+
     event.target.close();
 }
 
@@ -89,7 +115,7 @@ function handleHeartbeatSynchronizationEvent(event) {
     console.debug(`Handled "heartbeat" synchronization event.`, event);
 
     let beforeEvent = new CustomEvent("before-heartbeat-synchronization-event", {
-        event: event
+        detail: event
     });
     window.dispatchEvent(beforeEvent);
 
@@ -98,11 +124,9 @@ function handleHeartbeatSynchronizationEvent(event) {
     if (boardConfiguration.onlineCounterAvailability === true) {
         let onlineSpanElement = document.querySelector("body > nav > span.online-counter");
 
-        if (onlineSpanElement == null) {
-            return;
+        if (onlineSpanElement != null) {
+            onlineSpanElement.textContent = `${data.online} online`;
         }
-
-        onlineSpanElement.textContent = `${data.online} online`;
     }
 
     let afterEvent = new CustomEvent("after-heartbeat-synchronization-event", {
@@ -115,7 +139,7 @@ async function handleCreateSynchronizationEventAsync(event) {
     console.debug(`Handled "create" synchronization event`, event);
 
     let beforeEvent = new CustomEvent("before-create-synchronization-event", {
-        event: event
+        detail: event
     });
     window.dispatchEvent(beforeEvent);
 
@@ -136,7 +160,7 @@ async function handleCreateSynchronizationEventAsync(event) {
                 let threadReplyCount = threadArticleElement.querySelector(".reply-count");
                 threadReplyCount.textContent = repliesQuantity + 1;
 
-                incrementTittle();
+                incrementTitle();
             }
         }
     }
@@ -146,7 +170,7 @@ async function handleCreateSynchronizationEventAsync(event) {
             let threadArticleElement = createThreadArticleElement(post, []);
             document.querySelector("main").insertBefore(threadArticleElement, document.querySelector("main article.thread:not([data-pinned])"));
 
-            incrementTittle();
+            incrementTitle();
         }
         else {
             let threadArticleElement = document.querySelector(`main article.thread[data-boardid='${post.boardId}'][data-threadid='${post.threadId}']`);
@@ -189,29 +213,23 @@ async function handleCreateSynchronizationEventAsync(event) {
                 addOrUpdateOmittedRepliesDivElement(threadArticleElement);
                 addOrUpdateLastRepliesHyperlinkElement(threadArticleElement);
 
-                incrementTittle();
+                incrementTitle();
             }
             else {
                 if (post.sage !== true) {
-                    if (post.threadId == null) {
-                        let threadArticleElement = createThreadArticleElement(post, []);
+                    let thread = await getPostAsync(post.boardId, post.threadId);
+                    if (thread != null) {
+
+                        let previewMax = thread.pin === true ? boardConfiguration.threadPinReplyPreviewMax : boardConfiguration.threadReplyPreviewMax;
+
+                        let replies = await getRepliesAsync(post.boardId, post.threadId, previewMax);
+
+                        let threadArticleElement = createThreadArticleElement(thread, replies);
+
                         document.querySelector("main").insertBefore(threadArticleElement, document.querySelector("main article.thread:not([data-pinned])"));
                     }
-                    else {
-                        let thread = await getPostAsync(post.boardId, post.threadId);
-                        if (thread != null) {
 
-                            let previewMax = thread.pin === true ? boardConfiguration.threadPinReplyPreviewMax : boardConfiguration.threadReplyPreviewMax;
-
-                            let replies = await getRepliesAsync(post.boardId, post.threadId, previewMax);
-
-                            let threadArticleElement = createThreadArticleElement(thread, replies);
-
-                            document.querySelector("main").insertBefore(threadArticleElement, document.querySelector("main article.thread:not([data-pinned])"));
-                        }
-
-                        incrementTittle();
-                    }
+                    incrementTitle();
                 }
             }
         }
@@ -227,7 +245,7 @@ async function handleUpdateSynchronizationEventAsync(event) {
     console.debug(`Handled "update" synchronization event`, event);
 
     let beforeEvent = new CustomEvent("before-update-synchronization-event", {
-        event: event
+        detail: event
     });
     window.dispatchEvent(beforeEvent);
 
@@ -243,7 +261,7 @@ async function handleDeleteSynchronizationEventAsync(event) {
     console.debug(`Handled "delete" synchronization event`, event);
 
     let beforeEvent = new CustomEvent("before-delete-synchronization-event", {
-        event: event
+        detail: event
     });
     window.dispatchEvent(beforeEvent);
 
@@ -281,8 +299,10 @@ async function handleDeleteSynchronizationEventAsync(event) {
 
                     let replies = await getRepliesAsync(data.boardId, data.threadId, previewMax);
 
-                    for (let i = 0; i < replies.length; i++) {
-                        threadArticleElement.appendChild(createPostSectionElement(replies[i]));
+                    if (replies != null) {
+                        for (let i = 0; i < replies.length; i++) {
+                            threadArticleElement.appendChild(createPostSectionElement(replies[i]));
+                        }
                     }
                 }
             }
@@ -300,22 +320,22 @@ async function handleDeleteSynchronizationEventAsync(event) {
     window.dispatchEvent(afterEvent);
 }
 
-function resetTittle() {
+function resetTitle() {
     if (document.hidden === false) {
         updateNumber = 0;
-        document.title = originalTittle;
+        document.title = originalTitle;
     }
 }
 
-function incrementTittle() {
+function incrementTitle() {
     if (document.hidden === true) {
         if (viewConfiguration.boardViewType === BoardViewType.ClassicBoard) {
-            document.title = `(*) ${originalTittle}`;
+            document.title = `(*) ${originalTitle}`;
         }
 
         if (viewConfiguration.boardViewType === BoardViewType.ClassicThread) {
             updateNumber++;
-            document.title = `(${updateNumber}) ${originalTittle}`;
+            document.title = `(${updateNumber}) ${originalTitle}`;
         }
     }
 }

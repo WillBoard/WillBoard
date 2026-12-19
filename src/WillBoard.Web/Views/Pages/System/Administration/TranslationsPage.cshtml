@@ -1,0 +1,52 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.System.Administration.View.Queries.GetTranslations
+@using WillBoard.Core.Entities
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetTranslationsViewModel>();
+    _viewModelManager.SetLayoutViewModel(new SystemAdministrationLayoutViewModel()
+    {
+        Title = "System - Administration - Translations"
+    });
+}
+
+<main>
+    <article>
+        <header>System - Administration - Translations</header>
+        <section>
+            <a href="@_linkGenerator.GetPathByName("System.Administration.View.TranslationCreate")">Create</a>
+        </section>
+        <section>
+            <table>
+                <tbody>
+                    <tr>
+                        <th>@nameof(Translation.Language)</th>
+                        <th>@nameof(Translation.Key)</th>
+                        <th>@nameof(Translation.Value)</th>
+                        <th>Link action</th>
+                    </tr>
+                    @foreach (var translation in pageViewModel.TranslationCollection)
+                    {
+                        <tr>
+                            <td>@translation.Language</td>
+                            <td>@translation.Key</td>
+                            <td>@translation.Value</td>
+                            <td class="link-action">
+                                <a href="@_linkGenerator.GetPathByName("System.Administration.View.TranslationUpdate", new { language = translation.Language, key = translation.Key })">Update</a>
+                                <a href="@_linkGenerator.GetPathByName("System.Administration.View.TranslationDelete", new { language = translation.Language, key = translation.Key })">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    </article>
+</main>

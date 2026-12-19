@@ -1,4 +1,4 @@
-﻿let postMentionCache = {};
+let postMentionCache = {};
 
 document.addEventListener("DOMContentLoaded", function (event) {
     let mentionHyperlinkElements = document.querySelectorAll("a.outcoming-post-mention[href][data-boardid][data-postid], a.incoming-post-mention[href][data-boardid][data-postid]");

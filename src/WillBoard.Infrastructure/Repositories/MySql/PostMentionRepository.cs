@@ -42,7 +42,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                return await ReadIncomingCollectionAsync(boardId, dbConnection, null);
+                return await ReadIncomingCollectionAsync(boardId, postId, dbConnection, null);
             }
         }
 
@@ -72,7 +72,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                return await ReadOutcomingCollectionAsync(boardId, dbConnection, null);
+                return await ReadOutcomingCollectionAsync(boardId, postId, dbConnection, null);
             }
         }
 
@@ -85,7 +85,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
 
         public async Task UpdateAsync(string incomingBoardId, int incomingPostId, int? incomingThreadId, bool active, IDbConnection dbConnection, IDbTransaction transaction)
         {
-            var sql = $"UPDATE PostMention  SET Active = @Active, IncomingThreadId = @IncomingThreadId WHERE IncomingBoardId = @IncomingBoardId AND IncomingPostId = @IncomingPostId;";
+            var sql = $"UPDATE PostMention SET Active = @Active, IncomingThreadId = @IncomingThreadId WHERE IncomingBoardId = @IncomingBoardId AND IncomingPostId = @IncomingPostId;";
 
             await dbConnection.ExecuteAsync(sql, new { Active = active, IncomingThreadId = incomingThreadId, IncomingBoardId = incomingBoardId, IncomingPostId = incomingPostId }, transaction: transaction);
         }
@@ -94,7 +94,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"DELETE PostMention WHERE IncomingBoardId = @IncomingBoardId AND IncomingPostId = @IncomingPostId;";
+                var sql = $"DELETE FROM PostMention WHERE IncomingBoardId = @IncomingBoardId AND IncomingPostId = @IncomingPostId;";
 
                 await dbConnection.ExecuteAsync(sql, new { IncomingBoardId = incomingBoardId, IncomingPostId = incomingPostId });
             }
@@ -104,7 +104,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"DELETE PostMention WHERE OutcomingBoardId = @OutcomingBoardId AND OutcomingPostId = @OutcomingPostId;";
+                var sql = $"DELETE FROM PostMention WHERE OutcomingBoardId = @OutcomingBoardId AND OutcomingPostId = @OutcomingPostId;";
 
                 await dbConnection.ExecuteAsync(sql, new { OutcomingBoardId = outcomingBoardId, OutcomingPostId = outcomingPostId });
             }

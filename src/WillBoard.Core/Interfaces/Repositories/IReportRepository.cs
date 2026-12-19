@@ -11,12 +11,12 @@ namespace WillBoard.Core.Interfaces.Repositories
         Task CreateAsync(Report report);
 
         Task<Report> ReadSystemAsync(Guid reportId);
-        Task<IEnumerable<Report>> ReadSystemIPCollectionAsync(IpVersion ipVersion, UInt128 ipNumber);
+        Task<IEnumerable<Report>> ReadSystemIpCollectionAsync(IpVersion ipVersion, UInt128 ipNumber);
         Task<IEnumerable<Report>> ReadSystemCollectionAsync(int skip, int take);
         Task<int> ReadSystemCountAsync();
 
         Task<Report> ReadBoardAsync(string boardId, Guid reportId);
-        Task<IEnumerable<Report>> ReadBoardIPCollectionAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber);
+        Task<IEnumerable<Report>> ReadBoardIpCollectionAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber);
         Task<IEnumerable<Report>> ReadBoardCollectionAsync(string boardId, int skip, int take);
         Task<int> ReadBoardCountAsync(string boardId);
 

@@ -1,4 +1,4 @@
-﻿/*#region Fonts */
+/*#region Fonts */
 @font-face {
     font-family: "Roboto";
     font-style: normal;
@@ -357,7 +357,7 @@ body > nav {
 
                     body > nav > section.navigation > h3 > span.icon,
                     body > nav > section.navigation > ul > li > a > span.icon,
-                    body > nav > section.navigation > ul > li > a > span.initiale {
+                    body > nav > section.navigation > ul > li > a > span.initials {
                         flex-shrink: 0;
                         flex-grow: 0;
                         text-align: center;
@@ -369,7 +369,7 @@ body > nav {
                         margin-right: 8px;
                     }
 
-                    body > nav > section.navigation > ul > li > a > span.initiale {
+                    body > nav > section.navigation > ul > li > a > span.initials {
                         font-family: 'Cascadia Mono', monospace;
                         font-size: 13px;
                         text-transform: uppercase;
@@ -1443,12 +1443,12 @@ section.reply > .info > aside.administration {
 
     section.thread > .info > aside.options a,
     section.thread > .info > aside.administration a {
-        color: var(--thread-info-aside-font);
+        color: var(--thread-info-aside-hyperlink-font);
     }
 
     section.reply > .info > aside.options a,
     section.reply > .info > aside.administration a {
-        color: var(--reply-info-aside-font);
+        color: var(--reply-info-aside-hyperlink-font);
     }
 
     section.thread > .info > aside.options a:hover,
@@ -2169,10 +2169,6 @@ span.country {
         background-image: url(../img/flags/er.svg);
     }
 
-    span.country.es-ct {
-        background-image: url(../img/flags/es-ct.svg);
-    }
-
     span.country.es {
         background-image: url(../img/flags/es.svg);
     }
@@ -2211,22 +2207,6 @@ span.country {
 
     span.country.ga {
         background-image: url(../img/flags/ga.svg);
-    }
-
-    span.country.gb-eng {
-        background-image: url(../img/flags/gb-eng.svg);
-    }
-
-    span.country.gb-nir {
-        background-image: url(../img/flags/gb-nir.svg);
-    }
-
-    span.country.gb-sct {
-        background-image: url(../img/flags/gb-sct.svg);
-    }
-
-    span.country.gb-wls {
-        background-image: url(../img/flags/gb-wls.svg);
     }
 
     span.country.gb {
@@ -2918,7 +2898,7 @@ span.country {
     }
 
     span.country.zm {
-        background-image: url(../img/flags/zz.svg);
+        background-image: url(../img/flags/zm.svg);
     }
 
     span.country.zw {

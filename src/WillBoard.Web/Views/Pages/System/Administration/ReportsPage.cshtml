@@ -1,0 +1,114 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.System.Administration.View.Commands.DeleteReport
+@using WillBoard.Application.Handlers.System.Administration.View.Queries.GetReports
+@using WillBoard.Core.Entities
+@using WillBoard.Core.Extensions
+@using WillBoard.Core.Managers
+@using WillBoard.Core.Utilities
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetReportsViewModel>();
+    _viewModelManager.SetLayoutViewModel(new SystemAdministrationLayoutViewModel()
+    {
+        Title = "System - Administration - Reports"
+    });
+}
+
+<main>
+    <article>
+        <header>System - Administration - Reports</header>
+        <section>
+            <table>
+                <tbody>
+                    <tr>
+                        <th rowspan="2">@nameof(Report.ReportId)</th>
+                        <th>@nameof(Report.Creation)</th>
+                        <th>@nameof(Report.ReferenceBoardId)</th>
+                        <th>@nameof(Report.ReferencePostId)</th>
+                        <th>@nameof(Report.IpVersion)</th>
+                        <th>@nameof(Report.IpNumber)</th>
+                        <th>@nameof(Report.Reason)</th>
+                        <th rowspan="2">Link action</th>
+                        <th rowspan="2">Quick action</th>
+                    </tr>
+                    <tr>
+                        <th>Post @nameof(Post.Creation)</th>
+                        <th>Post @nameof(Post.IpVersion)</th>
+                        <th>Post @nameof(Post.IpNumber)</th>
+                        <th>Post @nameof(Post.UserAgent)</th>
+                        <th>Post @nameof(Post.FileNameOriginal)</th>
+                        <th>Post @nameof(Post.MessageStatic)</th>
+                    </tr>
+                    @foreach (var reportDictionary in pageViewModel.ReportDictionary)
+                    {
+                        <tr>
+                            <td rowspan="2">@reportDictionary.Key.ReportId</td>
+                            <td>@reportDictionary.Key.Creation.ToRfc3339String()</td>
+                            <td>@reportDictionary.Key.ReferenceBoardId</td>
+                            <td>@reportDictionary.Key.ReferencePostId</td>
+                            <td>@reportDictionary.Key.IpVersion</td>
+                            <td><a href="@_linkGenerator.GetPathByName("Board.Administration.View.Ip", new { boardId = reportDictionary.Key.ReferenceBoardId, ipVersion = (int)reportDictionary.Key.IpVersion, ipNumber = reportDictionary.Key.IpNumber })">@reportDictionary.Key.IpNumber</a> (@IpConversion.IpNumberToIpAddressString(reportDictionary.Key.IpVersion, reportDictionary.Key.IpNumber))</td>
+                            <td>@reportDictionary.Key.Reason</td>
+                            <td class="link-action" rowspan="2">
+                                @if (reportDictionary.Value != null)
+                                {
+                                    @if (@_accountManager.CheckPermission(reportDictionary.Key.ReferenceBoardId, e => e.PermissionBanCreate))
+                                    {
+                                        <a href="@_linkGenerator.GetPathByName("System.Administration.View.BanCreate", new { ipVersion = reportDictionary.Value.IpVersion, ipNumber = reportDictionary.Value.IpNumber })">Ban</a>
+                                    }
+                                }
+                            </td>
+                            <td rowspan="2">
+                                @if (@_accountManager.CheckPermission(reportDictionary.Key.ReferenceBoardId, e => e.PermissionReportDelete))
+                                {
+                                    <form action="@_linkGenerator.GetPathByName("System.Administration.View.ReportDelete", new { reportId = reportDictionary.Key.ReportId })" method="post">
+                                        <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                                        <input type="hidden" name="@nameof(DeleteReportCommandHandlerRequest.ReportId)" value="@reportDictionary.Key.ReportId" autocomplete="off">
+                                        <button type="submit">Delete report</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            @if (reportDictionary.Value != null)
+                            {
+                                <td>@reportDictionary.Value.Creation.ToRfc3339String()</td>
+                                <td>@reportDictionary.Value.IpVersion</td>
+                                <td><a href="@_linkGenerator.GetPathByName("Board.Administration.View.Ip", new { boardId = reportDictionary.Value.BoardId, ipVersion = (int)reportDictionary.Value.IpVersion, ipNumber = reportDictionary.Value.IpNumber })">@reportDictionary.Value.IpNumber</a> (@IpConversion.IpNumberToIpAddressString(reportDictionary.Value.IpVersion, reportDictionary.Value.IpNumber))</td>
+                                <td>@reportDictionary.Value.UserAgent</td>
+                                <td>@reportDictionary.Value.FileNameOriginal</td>
+                                <td>@Raw(reportDictionary.Value.MessageStatic)</td>
+                            }
+                            else
+                            {
+                                <td colspan="6">Post not found</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+        <footer>
+            <nav>
+                @for (var i = 1; i <= pageViewModel.PageMax; i++)
+                {
+                    @if (i == pageViewModel.Page)
+                    {
+                        <a>@i</a>
+                    }
+                    else
+                    {
+                        <a href="@_linkGenerator.GetPathByName("System.Administration.View.Reports", new { page = i })">@i</a>
+                    }
+                }
+            </nav>
+        </footer>
+    </article>
+</main>

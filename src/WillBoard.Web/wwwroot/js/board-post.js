@@ -131,14 +131,14 @@ function handleReadyStateChange(submitInputElement, submitInputElementInitialVal
             removeQuickReply();
         }
         else {
-            chceckVerificationAsync();
+            checkVerificationAsync();
         }
 
         switch (boardConfiguration.fieldVerificationType) {
-            case VerificationType.ClassicCAPTCHA:
+            case VerificationType.ClassicCaptcha:
                 resetClassicCaptcha();
                 break;
-            case VerificationType.ReCAPTCHA:
+            case VerificationType.ReCaptcha:
                 grecaptcha.reset();
                 break;
             case VerificationType.Turnstile:
@@ -159,19 +159,19 @@ function updateUploadProgress(submitInputElement, event) {
 }
 
 function clearPostFormFields() {
-    let fieldElemetCollection = document.querySelectorAll("section.post table tr[data-field]");
-    for (let i = 0; i < fieldElemetCollection.length; i++) {
-        if (fieldElemetCollection[i].getAttribute("data-field") !== "password" &&
-            fieldElemetCollection[i].getAttribute("data-field") !== "options" &&
-            fieldElemetCollection[i].getAttribute("data-field") !== "captcha") {
-            let field = fieldElemetCollection[i].querySelector("input, textarea");
+    let fieldElementCollection = document.querySelectorAll("section.post table tr[data-field]");
+    for (let i = 0; i < fieldElementCollection.length; i++) {
+        if (fieldElementCollection[i].getAttribute("data-field") !== "password" &&
+            fieldElementCollection[i].getAttribute("data-field") !== "options" &&
+            fieldElementCollection[i].getAttribute("data-field") !== "captcha") {
+            let field = fieldElementCollection[i].querySelector("input, textarea");
             if (field != null) {
                 field.value = "";
             }
         }
 
-        if (fieldElemetCollection[i].getAttribute("data-field") === "options") {
-            let optionsArray = fieldElemetCollection[i].querySelectorAll("input[type=checkbox]");
+        if (fieldElementCollection[i].getAttribute("data-field") === "options") {
+            let optionsArray = fieldElementCollection[i].querySelectorAll("input[type=checkbox]");
             for (let z = 0; z < optionsArray.length; z++) {
                 optionsArray[z].checked = false;
             }

@@ -8,11 +8,11 @@ namespace WillBoard.Infrastructure.Services
 {
     public class AuthenticationTokenService : IAuthenticationTokenService
     {
-        public string Encode(Guid acountId, Guid guid)
+        public string Encode(Guid accountId, Guid guid)
         {
             Span<byte> value = stackalloc byte[32];
 
-            NetworkByteOrder.WriteUuid(value.Slice(0, 16), acountId);
+            NetworkByteOrder.WriteUuid(value.Slice(0, 16), accountId);
             NetworkByteOrder.WriteUuid(value.Slice(16, 16), guid);
 
             Span<byte> encoded = stackalloc byte[44];

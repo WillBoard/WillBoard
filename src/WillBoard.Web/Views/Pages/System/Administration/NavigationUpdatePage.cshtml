@@ -1,0 +1,68 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.System.Administration.View.Commands.UpdateNavigation
+@using WillBoard.Application.Handlers.System.Administration.View.Queries.GetUpdateNavigation
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetUpdateNavigationViewModel>();
+    _viewModelManager.SetLayoutViewModel(new SystemAdministrationLayoutViewModel()
+    {
+        Title = "System - Administration - Navigation Update"
+    });
+}
+
+<main>
+    <article>
+        <header>System - Administration - Navigation Update</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(UpdateNavigationCommandHandlerRequest.NavigationId)" value="@pageViewModel.Navigation.NavigationId" autocomplete="off">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(UpdateNavigationCommandHandlerRequest.Priority)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateNavigationCommandHandlerRequest.Priority)" value="@pageViewModel.Navigation.Priority" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateNavigationCommandHandlerRequest.Icon)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdateNavigationCommandHandlerRequest.Icon)" value="@pageViewModel.Navigation.Icon" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateNavigationCommandHandlerRequest.Name)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdateNavigationCommandHandlerRequest.Name)" value="@pageViewModel.Navigation.Name" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateNavigationCommandHandlerRequest.Url)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdateNavigationCommandHandlerRequest.Url)" value="@pageViewModel.Navigation.Url" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateNavigationCommandHandlerRequest.NewTab)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateNavigationCommandHandlerRequest.NewTab)" value="true" @(pageViewModel.Navigation.Tab ? "checked" : "")>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    <button type="submit">Update @pageViewModel.Navigation.NavigationId</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

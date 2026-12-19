@@ -105,7 +105,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
                     var cancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource($"Cache_GetAccountCollection");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
-                    _memoryCache.Set($"{nameof(Invitation)}_AccountCollection_{skip}_{take}", invitationCollection, memoryCacheEntryOptions);
+                    _memoryCache.Set($"{nameof(Invitation)}_AccountCollection_{accountId}_{skip}_{take}", invitationCollection, memoryCacheEntryOptions);
 
                     return invitationCollection;
                 }
@@ -130,7 +130,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             }
             else
             {
-                using (await _lockManager.GetInvitationLockAsync($"Cache_GetAccountCount"))
+                using (await _lockManager.GetInvitationLockAsync($"Cache_GetAccountCount_{accountId}"))
                 {
                     if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCount_{accountId}", out count))
                     {
@@ -234,7 +234,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
                     var cancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource($"Cache_GetBoardCollection_{boardId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
-                    _memoryCache.Set($"{nameof(Invitation)}_BoardCollection_{skip}_{take}", invitationCollection, memoryCacheEntryOptions);
+                    _memoryCache.Set($"{nameof(Invitation)}_BoardCollection_{boardId}_{skip}_{take}", invitationCollection, memoryCacheEntryOptions);
 
                     return invitationCollection;
                 }
@@ -254,7 +254,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             }
             else
             {
-                using (await _lockManager.GetInvitationLockAsync($"Cache_GetBoardCount"))
+                using (await _lockManager.GetInvitationLockAsync($"Cache_GetBoardCount_{boardId}"))
                 {
                     if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCount_{boardId}", out count))
                     {

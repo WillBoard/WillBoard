@@ -62,7 +62,7 @@ namespace WillBoard.Tools.ImportCountryIp
 
             Console.WriteLine("Started processing country-ipv4.csv file.");
 
-            using (var reader = new StreamReader($@"{hostEnvironment.ContentRootPath}\Assets\country-ipv4.csv"))
+            using (var reader = new StreamReader(Path.Combine(hostEnvironment.ContentRootPath, "Assets", "country-ipv4.csv")))
             using (var csv = CsvReader.Create(reader, CsvReaderOptions.Default, leaveOpen: false))
             {
                 var csvCountryIpCollection = csv.GetRecords<CsvCountryIp>();
@@ -82,7 +82,7 @@ namespace WillBoard.Tools.ImportCountryIp
             Console.WriteLine("Finished processing country-ipv4.csv file.");
             Console.WriteLine("Started processing country-ipv6.csv file.");
 
-            using (var reader = new StreamReader($@"{hostEnvironment.ContentRootPath}\Assets\country-ipv6.csv"))
+            using (var reader = new StreamReader(Path.Combine(hostEnvironment.ContentRootPath, "Assets", "country-ipv6.csv")))
             using (var csv = CsvReader.Create(reader, CsvReaderOptions.Default, leaveOpen: false))
             {
                 var csvCountryIpCollection = csv.GetRecords<CsvCountryIp>();
@@ -100,7 +100,7 @@ namespace WillBoard.Tools.ImportCountryIp
             }
 
             Console.WriteLine("Finished processing country-ipv6.csv file.");
-            Console.WriteLine("Started processing data in datababase.");
+            Console.WriteLine("Started processing data in database.");
 
             using (IDbConnection dbConnection = sqlConnectionService.Connection)
             {
@@ -125,7 +125,7 @@ namespace WillBoard.Tools.ImportCountryIp
                 }
             }
 
-            Console.WriteLine("Finished processing data in datababase.");
+            Console.WriteLine("Finished processing data in database.");
             Console.WriteLine("Press any key to close.");
             Console.ReadKey();
         }

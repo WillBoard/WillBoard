@@ -145,7 +145,7 @@ namespace WillBoard.Infrastructure.Services
                     Creation = _dateTimeProvider.UtcNow
                 };
 
-                if (board.ReplyFieldVerificationMode == VerificationMode.Local || board.ThreadFieldVerificationMode == VerificationMode.Local)
+                if ((board.ThreadFieldVerificationMode == VerificationMode.Local && thread) || (board.ReplyFieldVerificationMode == VerificationMode.Local && !thread))
                 {
                     verification.BoardId = board.BoardId;
                     if (thread)

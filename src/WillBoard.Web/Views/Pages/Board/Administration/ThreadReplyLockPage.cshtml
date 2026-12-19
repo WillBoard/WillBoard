@@ -1,0 +1,45 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Administration.View.Commands.UpdateThreadReplyLock
+@using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetUpdateThreadReplyLock
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetUpdateThreadReplyLockViewModel>();
+    _viewModelManager.SetLayoutViewModel(new BoardAdministrationLayoutViewModel()
+    {
+        Title = "Board - Administration - Thread Reply Lock"
+    });
+}
+
+<main>
+    <article>
+        <header>Board - Administration - Thread Reply Lock</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(UpdateThreadReplyLockCommandHandlerRequest.BoardId)" value="@pageViewModel.Post.BoardId" autocomplete="off">
+                <input type="hidden" name="@nameof(UpdateThreadReplyLockCommandHandlerRequest.PostId)" value="@pageViewModel.Post.PostId" autocomplete="off">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(UpdateThreadReplyLockCommandHandlerRequest.ReplyLock)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateThreadReplyLockCommandHandlerRequest.ReplyLock)" value="true" @(pageViewModel.Post.ReplyLock ? "checked" : "") />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    <button type="submit">Reply Lock @pageViewModel.Post.BoardId/@pageViewModel.Post.PostId</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

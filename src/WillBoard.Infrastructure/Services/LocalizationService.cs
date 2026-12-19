@@ -15,6 +15,11 @@ namespace WillBoard.Infrastructure.Services
 
         public async Task<string> GetLocalizationAsync(string language, string key)
         {
+            if (string.IsNullOrEmpty(language))
+            {
+                return key;
+            }
+
             var value = await _translationCache.GetAsync(language, key);
 
             if (value is not null)

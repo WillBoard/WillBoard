@@ -1,0 +1,66 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Inspection.View.Queries.GetSearch
+@using WillBoard.Core.Entities
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _boardManager = GetRequiredService<BoardManager>();
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardInspectionLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetSearchViewModel>();
+    var board = _boardManager.GetBoard();
+    _viewModelManager.SetLayoutViewModel(new BoardInspectionLayoutViewModel()
+    {
+        Title = $"/{board.BoardId}/ - {board.Name}",
+        BoardViewType = BoardViewType.Search
+    });
+}
+
+<header>
+    @await PartialAsync("/Views/Shared/Header/BoardInformation.cshtml", pageViewModel)
+    @await PartialAsync("/Views/Shared/Header/FormSearch.cshtml", new FormSearchViewModel()
+    {
+        PostId = pageViewModel.PostId,
+        ThreadId = pageViewModel.ThreadId,
+        Message = pageViewModel.Message,
+        File = pageViewModel.File,
+        Type = pageViewModel.Type,
+        Order = pageViewModel.Order
+    })
+</header>
+
+<main class="classic">
+    @foreach (var post in pageViewModel.SearchCollection)
+    {
+        if (post.IsThread())
+        {
+            @await PartialAsync("/Views/Shared/Main/ClassicThread.cshtml", new ThreadViewModel()
+            {
+                BoardViewType = BoardViewType.Search,
+                Thread = post,
+                ReplyCollection = Array.Empty<Post>()
+            })
+        }
+
+        if (post.IsReply())
+        {
+            <article class="thread" data-boardid="@post.BoardId" data-threadid="@post.ThreadId">
+                @await PartialAsync("/Views/Shared/Main/ClassicReply.cshtml", new ReplyViewModel()
+                {
+                    BoardViewType = BoardViewType.Search,
+                    Thread = post,
+                    Reply = post
+                })
+            </article>
+        }
+    }
+</main>
+
+<footer>
+    @await PartialAsync("/Views/Shared/Footer/BoardFooter.cshtml")
+    @await PartialAsync("/Views/Shared/Footer/ApplicationFooter.cshtml")
+</footer>

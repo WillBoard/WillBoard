@@ -21,7 +21,7 @@ namespace WillBoard.Infrastructure.Services.Instance
         private readonly ILogger _logger;
         private readonly IHostEnvironment _hostEnvironment;
 
-        public InstanceFFtoolService(ILogger<IpService> logger, IHostEnvironment hostEnvironment)
+        public InstanceFFtoolService(ILogger<InstanceFFtoolService> logger, IHostEnvironment hostEnvironment)
         {
             _logger = logger;
             _hostEnvironment = hostEnvironment;

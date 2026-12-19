@@ -1,4 +1,4 @@
-﻿let fileExpandConfiguration = {
+let fileExpandConfiguration = {
     volume: 1,
     loop: false
 };
@@ -64,7 +64,7 @@ function fileExpand(event) {
     infoDivElement.appendChild(nameHyperlinkElement);
 
     let closeButtonElement = document.createElement("button");
-    closeButtonElement.textContent = '';
+    closeButtonElement.textContent = '\uE711';
     closeButtonElement.classList.add("icon");
     closeButtonElement.classList.add("close");
     closeButtonElement.addEventListener('click', closeFileExpand);
@@ -105,7 +105,7 @@ function fileExpand(event) {
 
     if (image.indexOf(mime) > -1) {
         let unscaleButtonElement = document.createElement("button");
-        unscaleButtonElement.textContent = '';
+        unscaleButtonElement.textContent = '\uE799';
         unscaleButtonElement.classList.add("icon");
         unscaleButtonElement.classList.add("unscale");
         unscaleButtonElement.addEventListener('click', toggleUnscaleImage);
@@ -121,7 +121,7 @@ function fileExpand(event) {
         controls.appendChild(progress);
 
         let playButton = document.createElement("button");
-        playButton.textContent = '';
+        playButton.textContent = '\uE102';
         playButton.classList.add("icon");
         playButton.classList.add("play");
         playButton.addEventListener('click', playPlayer);
@@ -138,7 +138,7 @@ function fileExpand(event) {
         controls.appendChild(durationTime);
 
         let stopButton = document.createElement("button");
-        stopButton.textContent = '';
+        stopButton.textContent = '\uE73B';
         stopButton.classList.add("icon");
         stopButton.classList.add("stop");
         stopButton.addEventListener('click', stopPlayer);
@@ -146,14 +146,14 @@ function fileExpand(event) {
 
         let loopButton = document.createElement("button");
         loopButton.checked = fileExpandConfiguration.loop;
-        loopButton.textContent = '';
+        loopButton.textContent = '\uE149';
         loopButton.classList.add("icon");
         loopButton.classList.add("loop");
         loopButton.addEventListener('click', toggleLoopPlayer);
         controls.appendChild(loopButton);
 
         let muteButton = document.createElement("button");
-        muteButton.textContent = '';
+        muteButton.textContent = '\uE995';
         muteButton.classList.add("icon");
         muteButton.classList.add("mute");
         muteButton.addEventListener('click', toggleMutePlayer);
@@ -199,11 +199,11 @@ function playPlayer(event) {
 
     if (mediaElement.paused || mediaElement.ended) {
         mediaElement.play();
-        playButtonElement.textContent = '';
+        playButtonElement.textContent = '\uE103';
     }
     else {
         mediaElement.pause();
-        playButtonElement.textContent = '';
+        playButtonElement.textContent = '\uE102';
     }
 }
 
@@ -216,7 +216,7 @@ function stopPlayer(event) {
     mediaElement.pause();
     mediaElement.currentTime = 0;
     progressButtonElement.value = 0;
-    playButtonElement.textContent = '';
+    playButtonElement.textContent = '\uE102';
 }
 
 function toggleLoopPlayer(event) {
@@ -238,11 +238,11 @@ function toggleMutePlayer(event) {
 
     if (mediaElement.muted) {
         mediaElement.muted = false;
-        muteButtonElement.textContent = '';
+        muteButtonElement.textContent = '\uE995';
     }
     else {
         mediaElement.muted = true;
-        muteButtonElement.textContent = '';
+        muteButtonElement.textContent = '\uE198';
     }
 }
 
@@ -256,7 +256,7 @@ function handlePlayerLoadedMetadata(event) {
     progressButtonElement.setAttribute('max', mediaElement.duration);
     durationTimeElement.textContent = generatePlayerTimeDuration(mediaElement.duration);
     mediaElement.play();
-    playButtonElement.textContent = '';
+    playButtonElement.textContent = '\uE103';
 }
 
 function handlePlayerTimeUpdate(event) {
@@ -283,7 +283,7 @@ function handleEndedPlayer(event) {
     let figureElement = document.querySelector("div.file-expand > figure");
     let playButtonElement = figureElement.querySelector("button.play");
 
-    playButtonElement.textContent = '';
+    playButtonElement.textContent = '\uE102';
 }
 
 function closeFileExpand(event) {

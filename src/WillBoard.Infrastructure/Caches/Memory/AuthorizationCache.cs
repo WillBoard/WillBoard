@@ -113,7 +113,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Authorization>> GetBoardCollectionAsync(string boardId, int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCollection_{skip}_{take}", out IEnumerable<Authorization> authorizationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Authorization> authorizationCollection))
             {
                 return authorizationCollection;
             }
@@ -157,7 +157,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             }
             else
             {
-                using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetBoardCount"))
+                using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetBoardCount_{boardId}"))
                 {
                     if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCount_{boardId}", out count))
                     {

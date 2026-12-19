@@ -1,0 +1,33 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using WillBoard.Core.Consts
+@using WillBoard.Core.Errors
+@using WillBoard.Core.Interfaces.Services
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _boardManager = GetRequiredService<BoardManager>();
+    var _localizationService = GetRequiredService<ILocalizationService>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardPresentationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<ExternalError>();
+    var board = _boardManager.GetBoard();
+    var error = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Error);
+    _viewModelManager.SetLayoutViewModel(new BoardPresentationLayoutViewModel()
+    {
+        Title = $"/{board.BoardId}/ - {board.Name}"
+    });
+}
+
+<main class="other">
+    <section>
+        <h1>@error @pageViewModel.Status</h1>
+        <p class="center">@pageViewModel.Message</p>
+        <p class="center"><small>(@pageViewModel.Code)</small></p>
+    </section>
+</main>
+
+<footer>
+    @await PartialAsync("/Views/Shared/Footer/BoardFooter.cshtml")
+    @await PartialAsync("/Views/Shared/Footer/ApplicationFooter.cshtml")
+</footer>

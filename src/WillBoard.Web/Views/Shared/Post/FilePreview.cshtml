@@ -1,0 +1,26 @@
+@inherits WillBoard.Web.Rendering.RazorView<Post>
+@using WillBoard.Core.Entities
+@using WillBoard.Core.Managers
+@using WillBoard.Core.Utilities
+@{
+    var _boardManager = GetRequiredService<BoardManager>();
+    var board = _boardManager.GetBoard();
+    var filePreviewHeightMax = Model.IsThread() ? board.ThreadFilePreviewHeightMax : board.ReplyFilePreviewHeightMax;
+    var filePreviewWidthMax = Model.IsThread() ? board.ThreadFilePreviewWidthMax : board.ReplyFilePreviewWidthMax;
+}
+
+@if (Model.File && !Model.FileDeleted)
+{
+    <div class="file" data-mime="@Model.FileMimeType" data-spoiler="@(Model.FileSpoiler ? "true" : "false")" data-hash="@HashUtility.Serialize(Model.FileHash)">
+        <a href="/boards/@Model.BoardId/source/@Model.FileName">
+            @if (Model.FileSpoiler)
+            {
+                <img height="@(filePreviewHeightMax + "px")" width="@(filePreviewWidthMax + "px")" src="/img/spoiler.svg" data-preview-src="/boards/@Model.BoardId/preview/@Model.FilePreviewName" data-preview-height="@(Model.FilePreviewHeight + "px")" data-preview-width="@(Model.FilePreviewWidth + "px")" alt="">
+            }
+            else
+            {
+                <img height="@(Model.FilePreviewHeight + "px")" width="@(Model.FilePreviewWidth + "px")" src="/boards/@Model.BoardId/preview/@Model.FilePreviewName" alt="">
+            }
+        </a>
+    </div>
+}

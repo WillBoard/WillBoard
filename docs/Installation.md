@@ -14,9 +14,9 @@ You do not need to add binaries for all platforms, place only those you will nee
 
 If you want to use system environment variables, modify `InstanceFFtoolService`.
 
-## 2. Setup database
+## 2. Set up database
 
-In `scripts` folder you can find file to setup database, tables and default data. 
+In the `scripts` folder you can find a file to set up the database, tables and default data.
 
 By default first administrator `AccountId` is `00000000-0000-0000-0000-000000000000` and `Password` is `password`.
 
@@ -26,9 +26,9 @@ Update `configuration.json` file (`src\WillBoard.Web`) and add database connecti
 
 ## 4. Run application
 
-- If you want run it locally use [`dotnet run`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-run "dotnet run")
+- If you want to run it locally, use [`dotnet run`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-run "dotnet run")
 
-- If you want run it on server use [`dotnet publish`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish "dotnet publish") for publish application (eg. `dotnet publish "src\WillBoard.Web\WillBoard.Web.csproj" -c Release -r linux-x64 --self-contained -o "OUTPUT_DIRECTORY"`) and deploy it. After deploy run application on server (eg. `./WillBoard.Web --urls "http://localhost:5000"`)
+- If you want to run it on a server, use [`dotnet publish`](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish "dotnet publish") to publish the application (e.g. `dotnet publish "src\WillBoard.Web\WillBoard.Web.csproj" -c Release -r linux-x64 --self-contained -o "OUTPUT_DIRECTORY"`) and deploy it. After deploying, run the application on the server (e.g. `./WillBoard.Web --urls "http://localhost:5000"`).
 
 Remember to set proper file permission for application and binaries (read, write, execute).
 

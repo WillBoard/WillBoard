@@ -1,0 +1,16 @@
+@inherits WillBoard.Web.Rendering.RazorView<ApplicationNavigationViewModel>
+@using WillBoard.Web.Models.ViewModels
+
+<nav>
+    <input type="checkbox" id="navigation">
+    <label for="navigation" class="icon">&#xE700;</label>
+    <section class="navigation">
+        @await PartialAsync("/Views/Shared/Navigation/ApplicationMenuQuick.cshtml")
+        @await PartialAsync("/Views/Shared/Navigation/ApplicationMenuBoards.cshtml")
+        @await PartialAsync("/Views/Shared/Navigation/ApplicationMenuOther.cshtml")
+    </section>
+    <a>@Model.Title</a>
+    <aside>
+        @await PartialAsync("/Views/Shared/Navigation/PanelSettings.cshtml")
+    </aside>
+</nav>

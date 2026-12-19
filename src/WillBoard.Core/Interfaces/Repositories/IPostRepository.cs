@@ -16,7 +16,7 @@ namespace WillBoard.Core.Interfaces.Repositories
         Task<Post> ReadAsync(string boardId, int postId, IDbConnection dbConnection, IDbTransaction transaction);
         Task<Post> ReadThreadLastByIpAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber);
         Task<Post> ReadReplyLastByIpAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber);
-        Task<Post> ReadReplyLastByIpAndThreadIdAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber);
+        Task<Post> ReadReplyLastByIpAndThreadIdAsync(string boardId, int threadId, IpVersion ipVersion, UInt128 ipNumber);
         Task<Post> ReadReplyUserIdAsync(string boardId, int threadId, IpVersion ipVersion, UInt128 ipNumber);
         Task<Post> ReadByFileHashAsync(string boardId, byte[] fileHash);
 
@@ -26,7 +26,7 @@ namespace WillBoard.Core.Interfaces.Repositories
         Task<IEnumerable<Post>> ReadUnanonymizedCollectionAsync(string boardId, int anonymizationTimeMax);
 
         Task UpdateAsync(Post post);
-        Task UpdateFileDeleted(string boardId, int threadId, bool fileDeleted);
+        Task UpdateFileDeletedAsync(string boardId, int postId, bool fileDeleted);
         Task UpdateExcessiveAsync(string boardId, int threadId, DateTime? excessive);
         Task UpdateReplyLockAsync(string boardId, int threadId, bool replyLock);
         Task UpdateBumpLockAsync(string boardId, int threadId, bool bumpLock);

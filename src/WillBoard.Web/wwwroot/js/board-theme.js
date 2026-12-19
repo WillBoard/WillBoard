@@ -1,4 +1,4 @@
-﻿let themeConfiguration = {
+let themeConfiguration = {
     value: "main"
 };
 
@@ -7,7 +7,16 @@ if (localStorage.getItem("theme") == null) {
 }
 else {
     themeConfiguration = JSON.parse(localStorage.getItem("theme"));
-    updateTheme(boardConfiguration.cssThemeCollection[themeConfiguration.value]);
+
+    let theme = boardConfiguration.cssThemeCollection[themeConfiguration.value];
+
+    if (theme == null) {
+        themeConfiguration.value = "main";
+        localStorage.setItem("theme", JSON.stringify(themeConfiguration));
+    }
+    else {
+        updateTheme(theme);
+    }
 }
 
 function updateValueThemeConfiguration(event) {
@@ -19,7 +28,7 @@ function updateValueThemeConfiguration(event) {
 
 document.addEventListener("DOMContentLoaded", function (event) {
     let themeSelectElement = document.createElement("select");
-    for (theme in boardConfiguration.cssThemeCollection) {
+    for (let theme in boardConfiguration.cssThemeCollection) {
         let themeOptionElement = document.createElement("option");
         themeOptionElement.setAttribute("value", theme);
         themeOptionElement.innerText = boardConfiguration.cssThemeCollection[theme].name;

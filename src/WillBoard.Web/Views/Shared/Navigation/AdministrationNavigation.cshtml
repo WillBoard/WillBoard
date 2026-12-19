@@ -1,0 +1,75 @@
+@inherits WillBoard.Web.Rendering.RazorView<AdministrationNavigationViewModel>
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Interfaces.Caches
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _boardCache = GetRequiredService<IBoardCache>();
+    var account = _accountManager.GetAccount();
+    var boardCollection = await _boardCache.GetCollectionAsync();
+}
+
+<nav>
+    <input type="checkbox" id="navigation">
+    <label for="navigation">Menu</label>
+    <section class="navigation">
+        <h3>Quick</h3>
+        <ul class="navigation-board">
+            <li><a href="#top">Top</a></li>
+            <li><a href="#bottom">Bottom</a></li>
+        </ul>
+        <h3>General</h3>
+        <ul class="navigation-board">
+            <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.Boards")">Boards</a></li>
+        </ul>
+        <h3>Manage</h3>
+        <ul class="navigation-board">
+            @foreach (var board in boardCollection)
+            {
+                if (_accountManager.CheckPermission(board.BoardId))
+                {
+                    <li>
+                        <input type="checkbox" id="board-@board.BoardId">
+                        <label for="board-@board.BoardId">@board.BoardId</label>
+                        <ul>
+                            <li><a href="@_linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardId = board.BoardId } )">View</a></li>
+                            <li><a href="@_linkGenerator.GetPathByName("Board.Administration.View.Reports", new { boardId = board.BoardId } )">Reports</a></li>
+                            <li><a href="@_linkGenerator.GetPathByName("Board.Administration.View.Bans", new { boardId = board.BoardId } )">Bans</a></li>
+                            <li><a href="@_linkGenerator.GetPathByName("Board.Administration.View.BanAppeals", new { boardId = board.BoardId } )">Appeals</a></li>
+                            <li><a href="@_linkGenerator.GetPathByName("Board.Administration.View.Authorizations", new { boardId = board.BoardId } )">Authorizations</a></li>
+                            <li><a href="@_linkGenerator.GetPathByName("Board.Administration.View.Invitations", new { boardId = board.BoardId } )">Invitations</a></li>
+                            <li><a href="@_linkGenerator.GetPathByName("Board.Administration.View.Update", new { boardId = board.BoardId } )">Update</a></li>
+                            <li><a href="@_linkGenerator.GetPathByName("Board.Administration.View.Delete", new { boardId = board.BoardId } )">Delete</a></li>
+                        </ul>
+                    </li>
+                }
+            }
+        </ul>
+        <h3>Personal</h3>
+        <ul class="navigation-account">
+            <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.Account", new { accountId = account.AccountId })">Account</a></li>
+            <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.AccountAuthentications", new { accountId = account.AccountId })">Authentications</a></li>
+            <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.AccountInvitations", new { accountId = account.AccountId })">Invitations</a></li>
+        </ul>
+        @if (account.Type == AccountType.Administrator)
+        {
+            <h3>Administrator</h3>
+            <ul class="navigation-administrator">
+                <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.Bans")">Bans</a></li>
+                <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.BanAppeals")">Appeals</a></li>
+                <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.Reports")">Reports</a></li>
+                <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.Accounts")">Accounts</a></li>
+                <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.Navigations")">Navigation</a></li>
+                <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.Configurations")">Configurations</a></li>
+                <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.Translations")">Translations</a></li>
+                <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.Cache")">Cache</a></li>
+            </ul>
+        }
+    </section>
+    <a>@Model.Title</a>
+    <aside>
+    </aside>
+</nav>

@@ -505,7 +505,7 @@ CREATE TABLE `PostMention`
 	`Active` BIT NOT NULL, 
 	
 	CONSTRAINT PK_PostMention PRIMARY KEY (`OutcomingBoardId`, `OutcomingPostId`, `IncomingBoardId`, `IncomingPostId`),
-	CONSTRAINT FK_PostMentionOutcomingOutcomingBoardIdPostId FOREIGN KEY (`OutcomingBoardId`, `OutcomingPostId`) REFERENCES Post (`BoardId`, `PostId`) ON DELETE CASCADE
+	CONSTRAINT FK_PostMentionOutcomingBoardIdOutcomingPostId FOREIGN KEY (`OutcomingBoardId`, `OutcomingPostId`) REFERENCES Post (`BoardId`, `PostId`) ON DELETE CASCADE
 );
 CREATE INDEX OutcomingThreadId_Index ON PostMention(OutcomingThreadId);
 CREATE INDEX IncomingThreadId_Index ON PostMention(IncomingThreadId);
@@ -528,7 +528,7 @@ CREATE TABLE `Report`
 	`Reason` TEXT NOT NULL,
 	
 	CONSTRAINT PK_Report PRIMARY KEY (`ReportId`),
-	CONSTRAINT FK_ReportBoardId FOREIGN KEY (`ReferenceBoardId`) REFERENCES Board (`BoardId`) ON DELETE CASCADE
+	CONSTRAINT FK_ReportReferenceBoardId FOREIGN KEY (`ReferenceBoardId`) REFERENCES Board (`BoardId`) ON DELETE CASCADE
 );
 
 CREATE TABLE `Verification`
@@ -560,6 +560,8 @@ CREATE TABLE `Configuration`
 
 INSERT INTO `Account` (`AccountId`, `Creation`, `Type`, `Active`, `Password`) VALUES (0x00000000000000000000000000000000, CURRENT_TIMESTAMP, 1, 1, 'AAAAAQAAJxAAAAAQC9kNGpBSolsb/5d4WmWlJ0xXnmx3k+DwITr2BFWoJNajDoy/GSPQsegWi4y8Cq4P');
 
+INSERT INTO `Configuration` (`Key`, `Value`, `Type`) VALUES ('SystemLanguage', 'en', 2);
+INSERT INTO `Configuration` (`Key`, `Value`, `Type`) VALUES ('OverviewDescription', 'Overview description', 2);
 INSERT INTO `Configuration` (`Key`, `Value`, `Type`) VALUES ('ReportSystemAvailability', 'false', 1);
 INSERT INTO `Configuration` (`Key`, `Value`, `Type`) VALUES ('ReportSystemLengthMin', '6', 3);
 INSERT INTO `Configuration` (`Key`, `Value`, `Type`) VALUES ('ReportSystemLengthMax', '64', 3);
@@ -568,7 +570,6 @@ INSERT INTO `Configuration` (`Key`, `Value`, `Type`) VALUES ('ReportSystemTimeMi
 INSERT INTO `Configuration` (`Key`, `Value`, `Type`) VALUES ('InvitationLengthMin', '8', 3);
 INSERT INTO `Configuration` (`Key`, `Value`, `Type`) VALUES ('InvitationLengthMax', '256', 3);
 INSERT INTO `Configuration` (`Key`, `Value`, `Type`) VALUES ('InvitationBoardMax', '10', 3);
-INSERT INTO `Configuration` (`Key`, `Value`, `Type`) VALUES ('OverviewDescription', 'Overview description', 2);
 
 INSERT INTO `Translation` (`Language`, `Key`, `Value`) VALUES ('en', 'Error', 'Error');
 INSERT INTO `Translation` (`Language`, `Key`, `Value`) VALUES ('en', 'Delete', 'Burn');

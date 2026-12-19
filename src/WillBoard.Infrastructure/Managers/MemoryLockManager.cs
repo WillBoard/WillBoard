@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using WillBoard.Core.Interfaces.Managers;
 using WillBoard.Core.Locks;
 
-namespace WillBoard.Infrastructure.Locks
+namespace WillBoard.Infrastructure.Managers
 {
     public class MemoryLockManager : ILockManager
     {

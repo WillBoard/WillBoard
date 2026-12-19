@@ -1,4 +1,4 @@
-﻿let classicCaptchaStart;
+let classicCaptchaStart;
 let classicCaptchaEnd;
 let classicCaptchaTimerInterval;
 
@@ -13,6 +13,10 @@ document.addEventListener("DOMContentLoaded", function (event) {
 function addClassicCaptcha() {
     let captchaTdElement = document.querySelector("section.post tr.captcha td");
 
+    if (captchaTdElement == null) {
+        return;
+    }
+
     let captchaKeyInputElement = document.createElement("input");
     captchaKeyInputElement.setAttribute("type", "hidden");
     captchaKeyInputElement.setAttribute("name", "verificationKey");
@@ -20,8 +24,8 @@ function addClassicCaptcha() {
 
     let captchaLabelElement = document.createElement("label");
     captchaLabelElement.setAttribute("for", "verificationValue");
-    captchaLabelElement.textContent = "";
-    captchaLabelElement.addEventListener("click", realoadClassicCaptchaAsync);
+    captchaLabelElement.textContent = "\uE815";
+    captchaLabelElement.addEventListener("click", reloadClassicCaptchaAsync);
 
     let captchaProgressElement = document.createElement("progress");
     captchaProgressElement.setAttribute("value", "0");
@@ -44,12 +48,18 @@ function resetClassicCaptcha() {
     stopClassicCaptchaTimer();
 
     let captchaLabelElement = document.querySelector("section.post .captcha label");
-    captchaLabelElement.style.color = "";
-    captchaLabelElement.style.backgroundImage = "";
-    document.querySelector("section.post .captcha input[name='verificationValue']").value = "";
+    if (captchaLabelElement != null) {
+        captchaLabelElement.style.color = "";
+        captchaLabelElement.style.backgroundImage = "";
+    }
+
+    let captchaValueInputElement = document.querySelector("section.post .captcha input[name='verificationValue']");
+    if (captchaValueInputElement != null) {
+        captchaValueInputElement.value = "";
+    }
 }
 
-async function realoadClassicCaptchaAsync() {
+async function reloadClassicCaptchaAsync() {
     let data = await getClassicCaptchaAsync();
 
     if (data == null) {
@@ -70,7 +80,7 @@ async function realoadClassicCaptchaAsync() {
 
 async function getClassicCaptchaAsync() {
     try {
-        let fetchResponse = await fetch(`/api/captcha`, {
+        let fetchResponse = await fetch(getApiCaptchaPath(boardConfiguration.boardId), {
             cache: 'no-cache',
             headers: {
                 'accept': 'application/json'
@@ -100,7 +110,9 @@ function startClassicCaptchaTimer() {
 
 function stopClassicCaptchaTimer() {
     let captchaProgressElement = document.querySelector(".captcha progress");
-    captchaProgressElement.value = 0;
+    if (captchaProgressElement != null) {
+        captchaProgressElement.value = 0;
+    }
 
     clearInterval(classicCaptchaTimerInterval);
 }

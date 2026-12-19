@@ -1,0 +1,63 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Inspection.View.Queries.GetClassic
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Interfaces.Services
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _boardManager = GetRequiredService<BoardManager>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _localizationService = GetRequiredService<ILocalizationService>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardInspectionLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetClassicViewModel>();
+    var board = _boardManager.GetBoard();
+    _viewModelManager.SetLayoutViewModel(new BoardInspectionLayoutViewModel()
+    {
+        Title = $"/{board.BoardId}/ - {board.Name}",
+        BoardViewType = BoardViewType.ClassicBoard,
+        BoardSynchronization = pageViewModel.PageCurrent == 1
+    });
+}
+
+<header>
+    @await PartialAsync("/Views/Shared/Header/BoardInformation.cshtml", pageViewModel)
+    @await PartialAsync("/Views/Shared/Header/FormPost.cshtml", new FormPostViewModel()
+    {
+        BoardViewType = BoardViewType.ClassicBoard,
+        Verification = pageViewModel.Verification
+    })
+</header>
+
+<main class="classic">
+    @foreach (var post in pageViewModel.PostDictionary)
+    {
+        @await PartialAsync("/Views/Shared/Main/ClassicThread.cshtml", new ThreadViewModel()
+        {
+            BoardViewType = BoardViewType.ClassicBoard,
+            Thread = post.Key,
+            ReplyCollection = post.Value
+        })
+    }
+</main>
+
+<footer>
+    <nav>
+        @for (int i = 1; i <= pageViewModel.PageMax; i++)
+        {
+            if (i == pageViewModel.PageCurrent)
+            {
+                <a>@i</a>
+            }
+            else
+            {
+                <a href="@_linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardid = board.BoardId, page = i })">@i</a>
+            }
+        }
+    </nav>
+    @await PartialAsync("/Views/Shared/Footer/BoardFooter.cshtml")
+    @await PartialAsync("/Views/Shared/Footer/ApplicationFooter.cshtml")
+</footer>

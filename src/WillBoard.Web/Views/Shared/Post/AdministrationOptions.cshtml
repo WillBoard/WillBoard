@@ -1,0 +1,59 @@
+@inherits WillBoard.Web.Rendering.RazorView<Post>
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Core.Entities
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Managers
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var account = _accountManager.GetAccount();
+}
+
+@if (_accountManager.CheckPermission(Model.BoardId, e => e.PermissionBanCreate))
+{
+    <a href="@_linkGenerator.GetPathByName("Board.Administration.View.BanCreate", new { boardId = Model.BoardId, ipVersion = (int)Model.IpVersion, ipNumber = Model.IpNumber })">Board - Administration - Ban Create</a>
+}
+@if (_accountManager.CheckPermission(Model.BoardId, e => e.PermissionPostDelete))
+{
+    <a href="@_linkGenerator.GetPathByName("Board.Administration.View.PostDelete", new { boardId = Model.BoardId, postId = Model.PostId })">Board - Administration - Post Delete</a>
+}
+@if (Model.File && !Model.FileDeleted && _accountManager.CheckPermission(Model.BoardId, e => e.PermissionPostDeleteFile))
+{
+    <a href="@_linkGenerator.GetPathByName("Board.Administration.View.PostDeleteFile", new { boardId = Model.BoardId, postId = Model.PostId })">Board - Administration - Post Delete File</a>
+}
+@if (_accountManager.CheckPermission(Model.BoardId, e => e.PermissionPostEdit))
+{
+    <a href="@_linkGenerator.GetPathByName("Board.Administration.View.PostUpdate", new { boardId = Model.BoardId, postId = Model.PostId })">Board - Administration - Post Update</a>
+}
+@if (Model.IsThread())
+{
+    @if (_accountManager.CheckPermission(Model.BoardId, e => e.PermissionThreadBumpLock))
+    {
+        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.ThreadBumpLock", new { boardId = Model.BoardId, postId = Model.PostId })">Board - Administration - Thread Bump Lock</a>
+    }
+    @if (_accountManager.CheckPermission(Model.BoardId, e => e.PermissionThreadReplyLock))
+    {
+        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.ThreadReplyLock", new { boardId = Model.BoardId, postId = Model.PostId })">Board - Administration - Thread Reply Lock</a>
+    }
+    @if (_accountManager.CheckPermission(Model.BoardId, e => e.PermissionThreadPin))
+    {
+        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.ThreadPin", new { boardId = Model.BoardId, postId = Model.PostId })">Board - Administration - Thread Pin</a>
+    }
+    @if (_accountManager.CheckPermission(Model.BoardId, e => e.PermissionThreadExcessive))
+    {
+        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.ThreadExcessive", new { boardId = Model.BoardId, postId = Model.PostId })">Board - Administration - Thread Excessive</a>
+    }
+    @if (_accountManager.CheckPermission(Model.BoardId, e => e.PermissionThreadCopy))
+    {
+        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.ThreadCopy", new { boardId = Model.BoardId, postId = Model.PostId })">Board - Administration - Thread Copy</a>
+    }
+}
+@if (_accountManager.CheckPermission(Model.BoardId, e => e.PermissionIpDeletePosts))
+{
+    <a href="@_linkGenerator.GetPathByName("Board.Administration.View.IpDeletePosts", new { boardId = Model.BoardId, ipVersion = (int)Model.IpVersion, ipNumber = Model.IpNumber })">Board - Administration - IP Delete Posts</a>
+}
+@if (account.Type == AccountType.Administrator)
+{
+    <a href="@_linkGenerator.GetPathByName("System.Administration.View.BanCreate", new { ipVersion = (int)Model.IpVersion, ipNumber = Model.IpNumber })">System - Administration - Ban Create</a>
+    <a href="@_linkGenerator.GetPathByName("System.Administration.View.IpDeletePosts", new { ipVersion = (int)Model.IpVersion, ipNumber = Model.IpNumber })">System - Administration - IP Delete Posts</a>
+}

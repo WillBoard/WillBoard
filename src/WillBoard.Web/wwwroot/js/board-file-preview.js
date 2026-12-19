@@ -1,4 +1,4 @@
-﻿let filePreviewConfiguration = {
+let filePreviewConfiguration = {
     gifAnimationAvailability: false,
     hidden: {}
 };
@@ -63,6 +63,7 @@ function addAndEnableHideFilePreviewOption(filePreviewDivElement) {
             if (filePreviewConfiguration.hidden[boardId][postId] != null) {
                 filePreviewDivElement.classList.add("hide");
                 filePreviewConfiguration.hidden[boardId][postId] = Date.now();
+                localStorage.setItem("file-preview", JSON.stringify(filePreviewConfiguration));
                 hidden = true;
             }
         }

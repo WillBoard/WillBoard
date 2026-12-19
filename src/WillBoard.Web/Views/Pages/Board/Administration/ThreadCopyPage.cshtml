@@ -1,0 +1,51 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Administration.View.Commands.CopyThread
+@using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetCopyThread
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetCopyThreadViewModel>();
+    _viewModelManager.SetLayoutViewModel(new BoardAdministrationLayoutViewModel()
+    {
+        Title = "Board - Administration - Thread Copy"
+    });
+}
+
+<main>
+    <article>
+        <header>Board - Administration - Thread Copy</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(CopyThreadCommandHandlerRequest.BoardId)" value="@pageViewModel.Post.BoardId" autocomplete="off">
+                <input type="hidden" name="@nameof(CopyThreadCommandHandlerRequest.PostId)" value="@pageViewModel.Post.PostId" autocomplete="off">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(CopyThreadCommandHandlerRequest.DestinationBoardId)</th>
+                            <td>
+                                @foreach (var board in @pageViewModel.BoardCollection)
+                                {
+                                    if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionThreadCopy) && pageViewModel.Post.BoardId != board.BoardId)
+                                    {
+                                        <label><input name="@nameof(CopyThreadCommandHandlerRequest.DestinationBoardId)" type="radio" value="@board.BoardId" />@board.BoardId</label>
+                                    }
+                                }
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    <button type="submit">Copy @pageViewModel.Post.BoardId/@pageViewModel.Post.PostId</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

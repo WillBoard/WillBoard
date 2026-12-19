@@ -1,4 +1,4 @@
-﻿let curbs = {};
+let curbs = {};
 
 if (localStorage.getItem("curbs") == null) {
     localStorage.setItem("curbs", JSON.stringify(curbs));
@@ -88,6 +88,7 @@ function enableReplyCurb(replySectionElement) {
     curbOptionHyperlinkElement.textContent = localization.uncurb;
 
     curbs[boardId][postId] = Date.now();
+    localStorage.setItem("curbs", JSON.stringify(curbs));
 }
 
 function enableThreadCurb(threadSectionElement) {
@@ -108,6 +109,7 @@ function enableThreadCurb(threadSectionElement) {
     curbOptionHyperlinkElement.textContent = localization.uncurb;
 
     curbs[boardId][postId] = Date.now();
+    localStorage.setItem("curbs", JSON.stringify(curbs));
 }
 
 function toggleCurb(event) {

@@ -2,7 +2,7 @@
 
 ## WillBoard.Tools.ImportCountryIp
 
-Application for importing IP number to country mappings from the CSV file into the application database.  CSV schema:
+Application for importing IP number to country mappings from the CSV file into the application database. CSV schema:
 
 - `IpNumberFrom` should be number
 - `IpNumberTo` should be number

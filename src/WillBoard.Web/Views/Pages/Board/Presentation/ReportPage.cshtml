@@ -1,0 +1,47 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Presentation.View.Queries.GetCreateReport
+@using WillBoard.Core.Consts
+@using WillBoard.Core.Interfaces.Caches
+@using WillBoard.Core.Interfaces.Services
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _boardManager = GetRequiredService<BoardManager>();
+    var _localizationService = GetRequiredService<ILocalizationService>();
+    var _configurationCache = GetRequiredService<IConfigurationCache>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardPresentationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetCreateReportViewModel>();
+    var board = _boardManager.GetBoard();
+    var reportSystemAvailability = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemAvailability);
+    _viewModelManager.SetLayoutViewModel(new BoardPresentationLayoutViewModel()
+    {
+        Title = $"/{board.BoardId}/ - {board.Name}"
+    });
+}
+
+<main class="other">
+    <section>
+        <h1>@await _localizationService.GetLocalizationAsync(board.Language, "Report")</h1>
+        <form method="post" action="@_linkGenerator.GetPathByName("Board.Presentation.View.Report", new { boardId = pageViewModel.Post.BoardId, postId = pageViewModel.Post.PostId })">
+            <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+            <input type="hidden" value="@pageViewModel.Post.BoardId" name="boardId" />
+            <input type="hidden" value="@pageViewModel.Post.PostId" name="postId" />
+            <p>
+                <input type="text" name="reason" placeholder="@await _localizationService.GetLocalizationAsync(board.Language, "Reason")" />
+            </p>
+            <p class="center">
+                <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.ReportBoard", new { boardId = pageViewModel.Post.BoardId, postId = pageViewModel.Post.PostId })" @(board.ReportBoardAvailability ? "" : "disabled")>@await _localizationService.GetLocalizationAsync(board.Language, "Board")</button>
+                <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.ReportSystem", new { boardId = pageViewModel.Post.BoardId, postId = pageViewModel.Post.PostId })" @(reportSystemAvailability.Value ? "" : "disabled")>@await _localizationService.GetLocalizationAsync(board.Language, "System")</button>
+            </p>
+        </form>
+    </section>
+</main>
+
+<footer>
+    @await PartialAsync("/Views/Shared/Footer/BoardFooter.cshtml")
+    @await PartialAsync("/Views/Shared/Footer/ApplicationFooter.cshtml")
+</footer>

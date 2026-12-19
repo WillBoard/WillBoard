@@ -84,7 +84,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         return reportCollection;
                     }
 
-                    reportCollection = await _reportRepository.ReadSystemIPCollectionAsync(ipVersion, ipNumber);
+                    reportCollection = await _reportRepository.ReadSystemIpCollectionAsync(ipVersion, ipNumber);
 
                     var memoryCacheEntryOptions = new MemoryCacheEntryOptions()
                     {
@@ -193,7 +193,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetReportLockAsync($"Cache_GetBoard_{boardId}_{reportId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Report)}_{boardId}_Board_{reportId}", out report))
+                    if (_memoryCache.TryGetValue($"{nameof(Report)}_Board_{boardId}_{reportId}", out report))
                     {
                         return report;
                     }
@@ -241,7 +241,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         return reportCollection;
                     }
 
-                    reportCollection = await _reportRepository.ReadBoardIPCollectionAsync(boardId, ipVersion, ipNumber);
+                    reportCollection = await _reportRepository.ReadBoardIpCollectionAsync(boardId, ipVersion, ipNumber);
 
                     var memoryCacheEntryOptions = new MemoryCacheEntryOptions()
                     {
@@ -292,7 +292,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(5)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetReportCancellationTokenSource($"Cache_BoardCollection_{boardId}");
+                    var cancellationTokenSource = _cancellationTokenManager.GetReportCancellationTokenSource($"Cache_GetBoardCollection_{boardId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Report)}_BoardCollection_{boardId}_{skip}_{take}", reportCollection, memoryCacheEntryOptions);
@@ -304,7 +304,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task PurgeBoardCollectionAsync(string boardId)
         {
-            _cancellationTokenManager.RemoveReportCancellationTokenSource($"Cache_BoardCollection_{boardId}");
+            _cancellationTokenManager.RemoveReportCancellationTokenSource($"Cache_GetBoardCollection_{boardId}");
         }
 
         public async Task<int> GetBoardCountAsync(string boardId)

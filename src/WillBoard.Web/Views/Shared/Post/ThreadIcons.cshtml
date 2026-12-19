@@ -1,0 +1,24 @@
+@inherits WillBoard.Web.Rendering.RazorView<Post>
+@using WillBoard.Core.Entities
+@using WillBoard.Core.Extensions
+
+@if (Model.ReplyLock)
+{
+    <span class="icon">&#xE72E;</span>
+}
+@if (Model.Pin)
+{
+    <span class="icon">&#xE840;</span>
+}
+@if (Model.ForceCountry)
+{
+    <span class="icon">&#xE128;</span>
+}
+@if (Model.ForceUserId)
+{
+    <span class="icon">&#xE125;</span>
+}
+@if (Model.Excessive != null)
+{
+    <span title="@Model.Excessive.Value.ToRfc3339String() (UTC)" class="icon">&#xE107;</span>
+}

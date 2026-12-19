@@ -7,6 +7,6 @@ namespace WillBoard.Core.Interfaces.Services
         bool Verify(string captchaKey, string captchaValue);
         string AddWildcard(out DateTime captchaStart, out DateTime captchaEnd);
         string AddCaptcha(string captchaValue, out DateTime captchaStart, out DateTime captchaEnd);
-        ReadOnlySpan<byte> GenerateCaptha(out string captchaValue);
+        ReadOnlySpan<byte> GenerateCaptcha(out string captchaValue);
     }
 }

@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
+using Microsoft.Extensions.Logging;
 using WillBoard.Core.Classes;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Interfaces.Providers;
@@ -14,11 +14,13 @@ namespace WillBoard.Infrastructure.Services.Instance
     {
         private readonly ConcurrentDictionary<SynchronizationSubscription, string[]> _synchronizationSubscriptionCollection = new ConcurrentDictionary<SynchronizationSubscription, string[]>();
 
+        private readonly ILogger _logger;
         private readonly IOnlineCounterService _onlineCounterService;
         private readonly IDateTimeProvider _dateTimeProvider;
 
-        public InstanceSynchronizationService(IOnlineCounterService onlineCounterService, IDateTimeProvider dateTimeProvider)
+        public InstanceSynchronizationService(ILogger<InstanceSynchronizationService> logger, IOnlineCounterService onlineCounterService, IDateTimeProvider dateTimeProvider)
         {
+            _logger = logger;
             _onlineCounterService = onlineCounterService;
             _dateTimeProvider = dateTimeProvider;
 
@@ -36,27 +38,34 @@ namespace WillBoard.Infrastructure.Services.Instance
         {
             while (true)
             {
-                foreach (var synchronizationSubscription in _synchronizationSubscriptionCollection)
+                try
                 {
-                    _onlineCounterService.AddOrUpdate(synchronizationSubscription.Key.IpVersion, synchronizationSubscription.Key.IpNumber);
+                    foreach (var synchronizationSubscription in _synchronizationSubscriptionCollection)
+                    {
+                        _onlineCounterService.AddOrUpdate(synchronizationSubscription.Key.IpVersion, synchronizationSubscription.Key.IpNumber);
+                    }
+
+                    var online = _onlineCounterService.Count();
+
+                    var presentationSynchronizationMessage = new PresentationSynchronizationMessage()
+                    {
+                        Event = SynchronizationEvent.Heartbeat,
+                        Data = new { online }
+                    };
+
+                    var inspectionSynchronizationMessage = new InspectionSynchronizationMessage()
+                    {
+                        Event = SynchronizationEvent.Heartbeat,
+                        Data = new { online }
+                    };
+
+                    NotifyAll(presentationSynchronizationMessage);
+                    NotifyAll(inspectionSynchronizationMessage);
                 }
-
-                var online = _onlineCounterService.Count();
-
-                var synchronizationMessage = new SynchronizationMessage()
+                catch (Exception exception)
                 {
-                    Event = SynchronizationEvent.Heartbeat,
-                    Data = new { online }
-                };
-
-                var administrationSynchronizationMessage = new AdministrationSynchronizationMessage()
-                {
-                    Event = SynchronizationEvent.Heartbeat,
-                    Data = new { online }
-                };
-
-                Notify(synchronizationMessage, "heartbeat");
-                Notify(administrationSynchronizationMessage, "heartbeat");
+                    _logger.LogError(exception, "Exception occurred during {Method}.", nameof(Heartbeat));
+                }
 
                 Thread.Sleep(30_000);
             }
@@ -71,20 +80,33 @@ namespace WillBoard.Infrastructure.Services.Instance
 
             foreach (var synchronizationName in synchronizationNameCollection)
             {
-                if (synchronizationName == "heartbeat")
+                foreach (var synchronizationSubscription in _synchronizationSubscriptionCollection)
                 {
-                    foreach (var subscription in _synchronizationSubscriptionCollection)
+                    if (synchronizationSubscription.Value.Contains(synchronizationName))
                     {
-                        subscription.Key.Notify(synchronizationMessage);
+                        NotifySubscription(synchronizationSubscription.Key, synchronizationMessage);
                     }
                 }
-                else
-                {
-                    foreach (var subscription in _synchronizationSubscriptionCollection.Where(k => k.Value.Any(v => v == synchronizationName)))
-                    {
-                        subscription.Key.Notify(synchronizationMessage);
-                    }
-                }
+            }
+        }
+
+        private void NotifyAll(object synchronizationMessage)
+        {
+            foreach (var synchronizationSubscription in _synchronizationSubscriptionCollection)
+            {
+                NotifySubscription(synchronizationSubscription.Key, synchronizationMessage);
+            }
+        }
+
+        private void NotifySubscription(SynchronizationSubscription synchronizationSubscription, object synchronizationMessage)
+        {
+            try
+            {
+                synchronizationSubscription.Notify(synchronizationMessage);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Exception occurred during {Method}.", nameof(Notify));
             }
         }
 
@@ -111,11 +133,6 @@ namespace WillBoard.Infrastructure.Services.Instance
         public void Unsubscribe(SynchronizationSubscription synchronizationSubscription)
         {
             _synchronizationSubscriptionCollection.TryRemove(synchronizationSubscription, out string[] _);
-        }
-
-        public IDictionary<SynchronizationSubscription, string[]> GetSynchronizationSubscriptionCollection()
-        {
-            return _synchronizationSubscriptionCollection;
         }
     }
 }

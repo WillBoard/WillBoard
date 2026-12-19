@@ -13,34 +13,34 @@ namespace WillBoard.Infrastructure.Caches.Memory
     public class BadIpCache : IBadIpCache
     {
         private readonly IMemoryCache _memoryCache;
-        private readonly IBadIpRepository _badIPRepository;
+        private readonly IBadIpRepository _badIpRepository;
         private readonly ILockManager _lockManager;
         private readonly ICancellationTokenManager _cancellationTokenManager;
 
-        public BadIpCache(IMemoryCache memoryCache, IBadIpRepository badIPRepository, ILockManager lockManager, ICancellationTokenManager cancellationTokenManager)
+        public BadIpCache(IMemoryCache memoryCache, IBadIpRepository badIpRepository, ILockManager lockManager, ICancellationTokenManager cancellationTokenManager)
         {
             _memoryCache = memoryCache;
-            _badIPRepository = badIPRepository;
+            _badIpRepository = badIpRepository;
             _lockManager = lockManager;
             _cancellationTokenManager = cancellationTokenManager;
         }
 
         public async Task<BadIp> GetAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BadIp)}_{ipVersion}_{ipNumber}", out BadIp badIP))
+            if (_memoryCache.TryGetValue($"{nameof(BadIp)}_{ipVersion}_{ipNumber}", out BadIp badIp))
             {
-                return badIP;
+                return badIp;
             }
             else
             {
                 using (await _lockManager.GetBadIpLockAsync($"Cache_Get_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BadIp)}_{ipVersion}_{ipNumber}", out badIP))
+                    if (_memoryCache.TryGetValue($"{nameof(BadIp)}_{ipVersion}_{ipNumber}", out badIp))
                     {
-                        return badIP;
+                        return badIp;
                     }
 
-                    badIP = await _badIPRepository.ReadAsync(ipVersion, ipNumber);
+                    badIp = await _badIpRepository.ReadAsync(ipVersion, ipNumber);
 
                     var memoryCacheEntryOptions = new MemoryCacheEntryOptions()
                     {
@@ -51,9 +51,9 @@ namespace WillBoard.Infrastructure.Caches.Memory
                     var cancellationTokenSource = _cancellationTokenManager.GetBadIpCancellationTokenSource("Cache_Get");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
-                    _memoryCache.Set($"{nameof(BadIp)}_{ipVersion}_{ipNumber}", badIP, memoryCacheEntryOptions);
+                    _memoryCache.Set($"{nameof(BadIp)}_{ipVersion}_{ipNumber}", badIp, memoryCacheEntryOptions);
 
-                    return badIP;
+                    return badIp;
                 }
             }
         }

@@ -13,34 +13,34 @@ namespace WillBoard.Infrastructure.Caches.Memory
     public class CountryIpCache : ICountryIpCache
     {
         private readonly IMemoryCache _memoryCache;
-        private readonly ICountryIpRepository _countryIPRepository;
+        private readonly ICountryIpRepository _countryIpRepository;
         private readonly ILockManager _lockManager;
         private readonly ICancellationTokenManager _cancellationTokenManager;
 
-        public CountryIpCache(IMemoryCache memoryCache, ICountryIpRepository countryIPRepository, ILockManager lockManager, ICancellationTokenManager cancellationTokenManager)
+        public CountryIpCache(IMemoryCache memoryCache, ICountryIpRepository countryIpRepository, ILockManager lockManager, ICancellationTokenManager cancellationTokenManager)
         {
             _memoryCache = memoryCache;
-            _countryIPRepository = countryIPRepository;
+            _countryIpRepository = countryIpRepository;
             _lockManager = lockManager;
             _cancellationTokenManager = cancellationTokenManager;
         }
 
         public async Task<CountryIp> GetAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(CountryIp)}_{ipVersion}_{ipNumber}", out CountryIp countryIP))
+            if (_memoryCache.TryGetValue($"{nameof(CountryIp)}_{ipVersion}_{ipNumber}", out CountryIp countryIp))
             {
-                return countryIP;
+                return countryIp;
             }
             else
             {
                 using (await _lockManager.GetCountryIpLockAsync($"Cache_Get_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(CountryIp)}_{ipVersion}_{ipNumber}", out countryIP))
+                    if (_memoryCache.TryGetValue($"{nameof(CountryIp)}_{ipVersion}_{ipNumber}", out countryIp))
                     {
-                        return countryIP;
+                        return countryIp;
                     }
 
-                    countryIP = await _countryIPRepository.ReadAsync(ipVersion, ipNumber);
+                    countryIp = await _countryIpRepository.ReadAsync(ipVersion, ipNumber);
 
                     var memoryCacheEntryOptions = new MemoryCacheEntryOptions()
                     {
@@ -51,9 +51,9 @@ namespace WillBoard.Infrastructure.Caches.Memory
                     var cancellationTokenSource = _cancellationTokenManager.GetCountryIpCancellationTokenSource("Cache_Get");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
-                    _memoryCache.Set($"{nameof(CountryIp)}_{ipVersion}_{ipNumber}", countryIP, memoryCacheEntryOptions);
+                    _memoryCache.Set($"{nameof(CountryIp)}_{ipVersion}_{ipNumber}", countryIp, memoryCacheEntryOptions);
 
-                    return countryIP;
+                    return countryIp;
                 }
             }
         }

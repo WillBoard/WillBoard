@@ -1,0 +1,36 @@
+@inherits WillBoard.Web.Rendering.RazorView<PostViewModel>
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Core.Extensions
+@using WillBoard.Web.Extensions
+@using WillBoard.Core.Interfaces.Services
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _boardManager = GetRequiredService<BoardManager>();
+    var _localizationService = GetRequiredService<ILocalizationService>();
+    var board = _boardManager.GetBoard();
+    var permissionBoardView = _accountManager.CheckPermission(Model.Post.BoardId, e => e.PermissionBoardView);
+    var reply = await _localizationService.GetLocalizationAsync(board.Language, "Reply");
+}
+
+<article class="thread" data-boardid="@Model.Post.BoardId" data-threadid="@Model.Post.PostId" @(Model.Post.Pin ? "data-pinned=true" : "") data-reply-count="@Model.Post.ReplyCount">
+    <section class="thread" data-boardid="@Model.Post.BoardId" data-postid="@Model.Post.PostId">
+        <div class="info">
+            <a href="@_linkGenerator.GetPathToClassicThread(Model.Post.BoardId, Model.Post.ThreadId, Model.Post.PostId, AnchorType.Default, inspection: permissionBoardView)">#</a>
+            <a class="reply" href="@_linkGenerator.GetPathToClassicThread(Model.Post.BoardId, Model.Post.ThreadId, Model.Post.PostId, AnchorType.Reply, inspection: permissionBoardView)">@Model.Post.PostId</a>
+            <span class="reply-count icon-before">@Model.Post.ReplyCount</span>
+            @await PartialAsync("/Views/Shared/Post/ThreadIcons.cshtml", Model.Post)
+            <a class="button" href="@_linkGenerator.GetPathToClassicThread(Model.Post.BoardId, Model.Post.ThreadId, Model.Post.PostId, AnchorType.None, inspection: permissionBoardView)">@reply</a>
+            @if (Model.Post.ReplyCount > 50)
+            {
+                <a class="button last-replies" href="@_linkGenerator.GetPathToClassicThread(Model.Post.BoardId, Model.Post.ThreadId, Model.Post.PostId, AnchorType.None, 50, permissionBoardView)">@reply (50)</a>
+            }
+        </div>
+        <div class="content">
+            @await PartialAsync("/Views/Shared/Post/FilePreview.cshtml", Model.Post)
+            <div class="message">@Raw(Model.Post.MessageDynamic ?? "")</div>
+        </div>
+    </section>
+</article>

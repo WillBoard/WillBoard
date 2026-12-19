@@ -1,0 +1,16 @@
+using System.Collections.Generic;
+using WillBoard.Core.Entities;
+
+namespace WillBoard.Application.Handlers.Board.Inspection.View.Queries.GetSearch
+{
+    public class GetSearchViewModel
+    {
+        public int? PostId { get; set; }
+        public int? ThreadId { get; set; }
+        public string Message { get; set; }
+        public string File { get; set; }
+        public string Type { get; set; }
+        public string Order { get; set; }
+        public IEnumerable<Post> SearchCollection { get; set; }
+    }
+}

@@ -1,0 +1,31 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using WillBoard.Core.Errors
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemPresentationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<ExternalError>();
+    _viewModelManager.SetLayoutViewModel(new SystemPresentationLayoutViewModel()
+    {
+        Title = "Error"
+    });
+}
+
+<main class="other">
+    <section>
+        <h1>Error @pageViewModel.Status</h1>
+        @if (!string.IsNullOrEmpty(pageViewModel.Message))
+        {
+            <p class="center">@pageViewModel.Message</p>
+        }
+        @if (!string.IsNullOrEmpty(pageViewModel.Message))
+        {
+            <p class="center"><small>(@pageViewModel.Code)</small></p>
+        }
+    </section>
+</main>
+
+<footer>
+    @await PartialAsync("/Views/Shared/Footer/ApplicationFooter.cshtml")
+</footer>

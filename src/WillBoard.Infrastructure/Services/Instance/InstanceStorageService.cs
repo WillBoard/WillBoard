@@ -20,7 +20,7 @@ namespace WillBoard.Infrastructure.Services.Instance
         {
             if (Directory.Exists(directoryPath))
             {
-                _logger.LogWarning("Can not create directory \"{DirectoryPath}\" because directory already exist.", directoryPath);
+                _logger.LogWarning("Can not create directory \"{DirectoryPath}\" because directory already exists.", directoryPath);
                 return;
             }
 

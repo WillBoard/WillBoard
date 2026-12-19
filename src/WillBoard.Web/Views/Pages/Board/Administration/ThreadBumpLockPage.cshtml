@@ -1,0 +1,43 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Administration.View.Commands.UpdateThreadBumpLock
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<WillBoard.Core.Managers.AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<WillBoard.Application.Handlers.Board.Administration.View.Queries.GetUpdateThreadBumpLock.GetUpdateThreadBumpLockViewModel>();
+    _viewModelManager.SetLayoutViewModel(new BoardAdministrationLayoutViewModel()
+    {
+        Title = "Board - Administration - Thread Bump Lock"
+    });
+}
+
+<main>
+    <article>
+        <header>Board - Administration - Thread Bump Lock</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(UpdateThreadBumpLockCommandHandlerRequest.BoardId)" value="@pageViewModel.Post.BoardId" autocomplete="off">
+                <input type="hidden" name="@nameof(UpdateThreadBumpLockCommandHandlerRequest.PostId)" value="@pageViewModel.Post.PostId" autocomplete="off">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(UpdateThreadBumpLockCommandHandlerRequest.BumpLock)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateThreadBumpLockCommandHandlerRequest.BumpLock)" value="true" @(pageViewModel.Post.BumpLock ? "checked" : "") />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    <button type="submit">Bump Lock @pageViewModel.Post.BoardId/@pageViewModel.Post.PostId</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

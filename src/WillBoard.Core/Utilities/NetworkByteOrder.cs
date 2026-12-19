@@ -27,7 +27,7 @@ namespace WillBoard.Core.Utilities
             return BinaryPrimitives.ReadUInt32BigEndian(buffer);
         }
 
-        public static void WriteUInt64(Span<byte> buffer, UInt32 value)
+        public static void WriteUInt64(Span<byte> buffer, UInt64 value)
         {
             BinaryPrimitives.WriteUInt64BigEndian(buffer, value);
         }

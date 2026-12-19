@@ -1,0 +1,95 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@removeTagHelper *, Microsoft.AspNetCore.Mvc.Razor
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _boardManager = GetRequiredService<BoardManager>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    var board = _boardManager.GetBoard();
+    var layoutViewModel = _viewModelManager.GetLayoutViewModel<BoardInspectionLayoutViewModel>();
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@layoutViewModel.Title</title>
+    <link rel="icon" href="/favicon.png">
+    <link rel="stylesheet" href="/css/main.css">
+    @foreach (var cssExternal in board.CssExternalCollection)
+    {
+        <link rel="stylesheet" href="@cssExternal">
+    }
+    @if (!string.IsNullOrEmpty(board.CssInline))
+    {
+        <style>@Raw(board.CssInline)</style>
+    }
+    <script>
+        const viewConfiguration = @Raw(_viewService.GenerateViewConfiguration(layoutViewModel.BoardViewType, layoutViewModel.BoardSynchronization));
+        const boardConfiguration = @Raw(_viewService.GenerateBoardConfiguration());
+        const localization = @Raw(await _viewService.GenerateLocalization());
+        @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView))
+        {
+            @:const account = @Raw(_viewService.GenerateAccount());
+            @:const authorization = @Raw(_viewService.GenerateAuthorization());
+        }
+    </script>
+    <script src="/js/board-theme.js"></script>
+    <script src="/js/board-common.js" defer></script>
+    @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView))
+    {
+        <script src="/js/board-inspection.js" defer></script>
+    }
+    @if (board.FieldVerificationType == VerificationType.ClassicCaptcha)
+    {
+        <script src="/js/board-captcha.js" defer></script>
+    }
+    @if (board.FieldVerificationType == VerificationType.ReCaptcha)
+    {
+        <script src='https://www.google.com/recaptcha/api.js' defer></script>
+    }
+    @if (board.FieldVerificationType == VerificationType.Turnstile)
+    {
+        <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    }
+    <script src="/js/board-password.js" defer></script>
+    <script src="/js/board-curb.js" defer></script>
+    <script src="/js/board-fast-reply.js" defer></script>
+    <script src="/js/board-quick-reply.js" defer></script>
+    <script src="/js/board-post.js" defer></script>
+    <script src="/js/board-synchronization.js" defer></script>
+    <script src="/js/board-custom.js" defer></script>
+    <script src="/js/board-post-mention.js" defer></script>
+    <script src="/js/board-expand.js" defer></script>
+    <script src="/js/board-long-content.js" defer></script>
+    <script src="/js/board-navigation.js" defer></script>
+    <script src="/js/board-file-preview.js" defer></script>
+    <script src="/js/board-file-expand.js" defer></script>
+    <script src="/js/board-autoscroll-thread.js" defer></script>
+    <script src="/js/board-watcher.js" defer></script>
+    @foreach (var jsExternal in board.JsExternalCollection)
+    {
+        <script src="@jsExternal" defer></script>
+    }
+    @if (!string.IsNullOrEmpty(board.JsInline))
+    {
+        <script>@Raw(board.JsInline)</script>
+    }
+</head>
+<body>
+    <sup id="top"></sup>
+    @await PartialAsync("/Views/Shared/Navigation/BoardNavigation.cshtml", new BoardNavigationViewModel()
+    {
+        Title = layoutViewModel.Title,
+        BoardViewType = layoutViewModel.BoardViewType,
+        BoardSynchronization = layoutViewModel.BoardSynchronization
+    })
+    @RenderBody()
+    <sub id="bottom"></sub>
+</body>
+</html>

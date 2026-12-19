@@ -1,4 +1,4 @@
-﻿let quickReplyConfiguration = {
+let quickReplyConfiguration = {
     availability: true
 };
 
@@ -81,12 +81,12 @@ function activateQuickReply(event) {
     var closeQuickReply = document.createElement("aside");
     closeQuickReply.classList.add("close-quick");
     closeQuickReply.style.cssText = `right: ${postButton.offsetWidth - 40}px;`;
-    closeQuickReply.innerText = "";
+    closeQuickReply.innerText = "\uE711";
     closeQuickReply.addEventListener("click", removeQuickReply);
 
     postForm.appendChild(closeQuickReply);
 
-    chceckVerificationAsync();
+    checkVerificationAsync();
     updatePostForm();
 
     event.preventDefault();
@@ -101,12 +101,12 @@ function removeQuickReply(verification = true) {
     document.querySelector("section.post form input[name=boardId]").setAttribute("value", boardConfiguration.boardId);
 
     if (verification) {
-        chceckVerificationAsync();
+        checkVerificationAsync();
     }
     updatePostForm();
 }
 
-async function chceckVerificationAsync() {
+async function checkVerificationAsync() {
     var boardId = document.querySelector("section.post form input[name=boardId]").getAttribute("value");
     var thread = true;
 
@@ -221,14 +221,14 @@ function createField(field) {
         input.type = field.name === "password" ? "password" : "text";
         input.name = field.name;
         input.id = field.name;
-        input.maxlength = field.lengthMax;
-        input.minlength = field.lengthMin;
+        input.maxLength = field.lengthMax;
+        input.minLength = field.lengthMin;
         input.required = field.requirement;
         td.appendChild(input);
         tr.appendChild(td);
     }
     if (field.name === "message") {
-        let td = document.createElement("th");
+        let td = document.createElement("td");
         td.setAttribute("colspan", "2");
         let textarea = document.createElement("textarea");
         textarea.setAttribute("name", field.name);
@@ -240,7 +240,7 @@ function createField(field) {
         tr.appendChild(td);
     }
     if (field.name === "file") {
-        let td = document.createElement("th");
+        let td = document.createElement("td");
         td.setAttribute("colspan", "2");
         let input = document.createElement("input");
         input.setAttribute("type", field.name);

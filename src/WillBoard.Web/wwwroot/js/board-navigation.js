@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded", function (event) {
+document.addEventListener("DOMContentLoaded", function (event) {
     let panelLabelElements = document.querySelectorAll("body > nav > aside > label");
     for (let i = 0; i < panelLabelElements.length; i++) {
         panelLabelElements[i].addEventListener("click", closeOtherPanels);

@@ -1,0 +1,218 @@
+@inherits WillBoard.Web.Rendering.RazorView<FormPostViewModel>
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Core.Consts
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Interfaces.Services
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _boardManager = GetRequiredService<BoardManager>();
+    var _localizationService = GetRequiredService<ILocalizationService>();
+    var _verificationService = GetRequiredService<IVerificationService>();
+    var _fileService = GetRequiredService<IFileService>();
+    var board = _boardManager.GetBoard();
+    var name = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Name);
+    var email = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Email);
+    var subject = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Subject);
+    var message = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Message);
+    var options = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Options);
+    var sage = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Sage);
+    var spoiler = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Spoiler);
+    var country = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Country);
+    var userId = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.UserId);
+    var password = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Password);
+    var newThread = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.NewThread);
+    var reply = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Reply);
+}
+
+<section class="post">
+    <form method="post" enctype="multipart/form-data" action="@_linkGenerator.GetPathByName("Board.Presentation.View.CreatePost", new { boardId = board.BoardId })">
+        <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+        <input type="hidden" name="boardId" value="@board.BoardId" autocomplete="off">
+        <input type="hidden" name="threadId" value="@Model.ThreadId" autocomplete="off">
+        <table>
+            @if (board.ThreadFieldNameAvailability && Model.BoardViewType == BoardViewType.ClassicBoard)
+            {
+                <tr data-field="name">
+                    <th><label for="name">@name</label></th>
+                    <td><input type="text" id="name" name="name" minlength="@board.ThreadFieldNameLengthMin" maxlength="@board.ThreadFieldNameLengthMax" @Raw(board.ThreadFieldNameRequirement ? "required" : "")></td>
+                </tr>
+            }
+            @if (board.ReplyFieldNameAvailability && Model.BoardViewType == BoardViewType.ClassicThread)
+            {
+                <tr data-field="name">
+                    <th><label for="name">@name</label></th>
+                    <td><input type="text" id="name" name="name" minlength="@board.ReplyFieldNameLengthMin" maxlength="@board.ReplyFieldNameLengthMax" @Raw(board.ReplyFieldNameRequirement ? "required" : "")></td>
+                </tr>
+            }
+            @if (board.ThreadFieldEmailAvailability && Model.BoardViewType == BoardViewType.ClassicBoard)
+            {
+                <tr data-field="email">
+                    <th><label for="email">@email</label></th>
+                    <td><input type="text" id="email" name="email" minlength="@board.ThreadFieldEmailLengthMin" maxlength="@board.ThreadFieldEmailLengthMax" @Raw(board.ThreadFieldEmailRequirement ? "required" : "")></td>
+                </tr>
+            }
+            @if (board.ReplyFieldEmailAvailability && Model.BoardViewType == BoardViewType.ClassicThread)
+            {
+                <tr data-field="email">
+                    <th><label for="email">@email</label></th>
+                    <td><input type="text" id="email" name="email" minlength="@board.ReplyFieldEmailLengthMin" maxlength="@board.ReplyFieldEmailLengthMax" @Raw(board.ReplyFieldEmailRequirement ? "required" : "")></td>
+                </tr>
+            }
+            @if (board.ThreadFieldSubjectAvailability && Model.BoardViewType == BoardViewType.ClassicBoard)
+            {
+                <tr data-field="subject">
+                    <th><label for="subject">@subject</label></th>
+                    <td><input type="text" id="subject" name="subject" minlength="@board.ThreadFieldSubjectLengthMin" maxlength="@board.ThreadFieldSubjectLengthMax" @Raw(board.ThreadFieldSubjectRequirement ? "required" : "")></td>
+                </tr>
+            }
+            @if (board.ReplyFieldSubjectAvailability && Model.BoardViewType == BoardViewType.ClassicThread)
+            {
+                <tr data-field="subject">
+                    <th><label for="subject">@subject</label></th>
+                    <td><input type="text" id="subject" name="subject" minlength="@board.ReplyFieldSubjectLengthMin" maxlength="@board.ReplyFieldSubjectLengthMax" @Raw(board.ReplyFieldSubjectRequirement ? "required" : "")></td>
+                </tr>
+            }
+            @if (board.ThreadFieldMessageAvailability && Model.BoardViewType == BoardViewType.ClassicBoard)
+            {
+                <tr data-field="message">
+                    <td colspan="2"><textarea name="message" placeholder="@message" minlength="@board.ThreadFieldMessageLengthMin" maxlength="@board.ThreadFieldMessageLengthMax" @Raw(board.ThreadFieldMessageRequirement ? "required" : "") accesskey="t"></textarea></td>
+                </tr>
+            }
+            @if (board.ReplyFieldMessageAvailability && Model.BoardViewType == BoardViewType.ClassicThread)
+            {
+                <tr data-field="message">
+                    <td colspan="2"><textarea name="message" placeholder="@message" minlength="@board.ReplyFieldMessageLengthMin" maxlength="@board.ReplyFieldMessageLengthMax" @Raw(board.ReplyFieldMessageRequirement ? "required" : "") accesskey="t"></textarea></td>
+                </tr>
+            }
+            @if (board.ThreadFieldFileAvailability && Model.BoardViewType == BoardViewType.ClassicBoard)
+            {
+                <tr data-field="file">
+                    <td colspan="2"><input type="file" name="file" id="file" accept="@string.Join(",", board.ThreadFieldFileTypeCollection)" @Raw(board.ThreadFieldFileRequirement ? "required" : "")></td>
+                </tr>
+            }
+            @if (board.ReplyFieldFileAvailability && Model.BoardViewType == BoardViewType.ClassicThread)
+            {
+                <tr data-field="file">
+                    <td colspan="2"><input type="file" name="file" id="file" accept="@string.Join(",", board.ReplyFieldFileTypeCollection)" @Raw(board.ReplyFieldFileRequirement ? "required" : "")></td>
+                </tr>
+            }
+            @if (board.ThreadFieldVerificationMode != VerificationMode.None || board.ReplyFieldVerificationMode != VerificationMode.None)
+            {
+                @if (board.FieldVerificationType == VerificationType.ClassicCaptcha)
+                {
+                    <tr data-field="captcha" class="captcha classiccaptcha @(!Model.Verification ? @" hide" : string.Empty)">
+                        <td colspan="2">
+                            <noscript>
+                                <iframe src="@_linkGenerator.GetPathByName("Board.Presentation.Api.CaptchaWildcard", new { boardId = board.BoardId })"></iframe>
+                                <input type="text" name="verificationValue" autocomplete="off" placeholder="Code">
+                            </noscript>
+                        </td>
+                    </tr>
+                }
+                else if (board.FieldVerificationType == VerificationType.ReCaptcha)
+                {
+                    <tr data-field="captcha" class="captcha recaptcha @(!Model.Verification ? @" hide" : string.Empty)">
+                        <td colspan="2">
+                            <div name="framename" id="framename" class="g-recaptcha" data-sitekey="@board.VerificationPublicKey"></div>
+                            <noscript>
+                                <div style="margin: auto; width: 300px;">
+                                    <div style="width: 302px; height: 422px; position: relative;">
+                                        <div style="width: 302px; height: 422px; position: absolute;">
+                                            <iframe src="https://www.google.com/recaptcha/api/fallback?k=@board.VerificationPublicKey" frameborder="0" scrolling="no" style="width: 302px; height:422px; border-style: none;"></iframe>
+                                        </div>
+                                    </div>
+                                    <div style="width: 300px; height: 60px; border-style: none; bottom: 12px; left: 25px; margin: 0px; padding: 0px; right: 25px; background: #f9f9f9; border: 1px solid #c1c1c1; border-radius: 3px;">
+                                        <textarea id="g-recaptcha-response" name="g-recaptcha-response" class="g-recaptcha-response" style="width: 250px; height: 40px; border: 1px solid #c1c1c1; margin: 10px 25px; padding: 0px; resize: none;"></textarea>
+                                    </div>
+                                </div>
+                            </noscript>
+                        </td>
+                    </tr>
+                }
+                else if (board.FieldVerificationType == VerificationType.Turnstile)
+                {
+                    <tr data-field="captcha" class="captcha turnstile @(!Model.Verification ? @" hide" : string.Empty)">
+                        <td colspan="2">
+                            <div class="cf-turnstile" data-sitekey="@board.VerificationPublicKey" data-size="flexible"></div>
+                        </td>
+                    </tr>
+                }
+            }
+            @if ((board.ThreadFieldOptionSageAvailability || board.ThreadFieldOptionSpoilerAvailability || board.ThreadFieldOptionCountryAvailability || board.ThreadFieldOptionUserIdAvailability) && Model.BoardViewType == BoardViewType.ClassicBoard)
+            {
+                <tr data-field="options">
+                    <th><label>@options</label></th>
+                    <td>
+                        @if (board.ThreadFieldOptionSageAvailability)
+                        {
+                            <input id="option-sage" type="checkbox" name="optionSage" value="true">
+                            <label for="option-sage" title="@sage">&#xEC32;</label>
+                        }
+                        @if (board.ThreadFieldOptionSpoilerAvailability)
+                        {
+                            <input id="option-spoiler" type="checkbox" name="optionSpoiler" value="true">
+                            <label for="option-spoiler" title="@spoiler">&#xE897;</label>
+                        }
+                        @if (board.ThreadFieldOptionCountryAvailability)
+                        {
+                            <input id="option-country" type="checkbox" name="optionCountry" value="true">
+                            <label for="option-country" title="@country">&#xE128;</label>
+                        }
+                        @if (board.ThreadFieldOptionUserIdAvailability)
+                        {
+                            <input id="option-userId" type="checkbox" name="optionUserId" value="true">
+                            <label for="option-userId" title="@userId">&#xE125;</label>
+                        }
+                    </td>
+                </tr>
+            }
+            @if ((board.ReplyFieldOptionSageAvailability || board.ReplyFieldOptionSpoilerAvailability) && Model.BoardViewType == BoardViewType.ClassicThread)
+            {
+                <tr data-field="options">
+                    <th><label>@options</label></th>
+                    <td>
+                        @if (board.ReplyFieldOptionSageAvailability)
+                        {
+                            <input id="option-sage" type="checkbox" name="optionSage" value="true">
+                            <label for="option-sage" title="@sage">&#xEC32;</label>
+                        }
+                        @if (board.ReplyFieldOptionSpoilerAvailability)
+                        {
+                            <input id="option-spoiler" type="checkbox" name="optionSpoiler" value="true">
+                            <label for="option-spoiler" title="@spoiler">&#xE897;</label>
+                        }
+                    </td>
+                </tr>
+            }
+            @if (board.ThreadFieldPasswordAvailability && Model.BoardViewType == BoardViewType.ClassicBoard)
+            {
+                <tr data-field="password">
+                    <th><label for="password">@password</label></th>
+                    <td>
+                        <input type="password" name="password" id="password" minlength="@board.ThreadFieldPasswordLengthMin" maxlength="@board.ThreadFieldPasswordLengthMax" @Raw(board.ThreadFieldPasswordRequirement ? "required" : "")>
+                    </td>
+                </tr>
+            }
+            @if (board.ReplyFieldPasswordAvailability && Model.BoardViewType == BoardViewType.ClassicThread)
+            {
+                <tr data-field="password">
+                    <th><label for="password">@password</label></th>
+                    <td>
+                        <input type="password" name="password" id="password" minlength="@board.ReplyFieldPasswordLengthMin" maxlength="@board.ReplyFieldPasswordLengthMax" @Raw(board.ReplyFieldPasswordRequirement ? "required" : "")>
+                    </td>
+                </tr>
+            }
+        </table>
+        @if (Model.BoardViewType == BoardViewType.ClassicBoard)
+        {
+            <input type="submit" value="@newThread" accesskey="s">
+        }
+        @if (Model.BoardViewType == BoardViewType.ClassicThread)
+        {
+            <input type="submit" value="@reply" accesskey="s">
+        }
+    </form>
+</section>

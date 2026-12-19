@@ -1,4 +1,4 @@
-﻿document.addEventListener("DOMContentLoaded", function (event) {
+document.addEventListener("DOMContentLoaded", function (event) {
     if (viewConfiguration.boardViewType === BoardViewType.ClassicBoard || viewConfiguration.boardViewType === BoardViewType.ClassicThread) {
         let postSectionElements = document.querySelectorAll("section.thread, section.reply");
         for (var i = 0; i < postSectionElements.length; i++) {
@@ -32,19 +32,19 @@ function addLongContent(postSectionElement) {
         
         postSectionElement.setAttribute("data-long-content-expanded", false);
 
-        let contnentLongLabelElement = document.createElement("div");
-        contnentLongLabelElement.classList.add("long-content-omitted");
+        let contentLongLabelElement = document.createElement("div");
+        contentLongLabelElement.classList.add("long-content-omitted");
 
         let textSpanElement = document.createElement("span");
         textSpanElement.innerText = `${localization.longContentOmitted}.`;
-        contnentLongLabelElement.appendChild(textSpanElement);
+        contentLongLabelElement.appendChild(textSpanElement);
 
         let showHyperlinkElement = document.createElement("a");
         showHyperlinkElement.innerText = localization.show;
         showHyperlinkElement.addEventListener('click', toggleLongContent);
-        contnentLongLabelElement.appendChild(showHyperlinkElement);
+        contentLongLabelElement.appendChild(showHyperlinkElement);
 
-        contentDivElement.after(contnentLongLabelElement);
+        contentDivElement.after(contentLongLabelElement);
     }
 }
 

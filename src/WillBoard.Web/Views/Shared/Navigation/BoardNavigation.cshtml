@@ -1,0 +1,38 @@
+@inherits WillBoard.Web.Rendering.RazorView<BoardNavigationViewModel>
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Interfaces.Services
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _boardManager = GetRequiredService<BoardManager>();
+    var _onlineCounterService = GetRequiredService<IOnlineCounterService>();
+    var board = _boardManager.GetBoard();
+}
+
+<nav>
+    <input type="checkbox" id="navigation">
+    <label for="navigation" class="icon">&#xE700;</label>
+    <section class="navigation">
+        @await PartialAsync("/Views/Shared/Navigation/BoardMenuQuick.cshtml")
+        @await PartialAsync("/Views/Shared/Navigation/BoardMenuBoard.cshtml")
+        @await PartialAsync("/Views/Shared/Navigation/ApplicationMenuBoards.cshtml")
+        @await PartialAsync("/Views/Shared/Navigation/ApplicationMenuOther.cshtml")
+    </section>
+    <a href="@(_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView) ? _linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardId = board.BoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Classic", new { boardId = board.BoardId }))">@Model.Title</a>
+    @if (board.OnlineCounterAvailability)
+    {
+        <span class="online-counter">@_onlineCounterService.Count() online</span>
+    }
+    <aside>
+        @await PartialAsync("/Views/Shared/Navigation/PanelWatcher.cshtml")
+        @if (Model.BoardSynchronization && ((Model.BoardViewType == BoardViewType.ClassicBoard && board.SynchronizationBoardAvailability) || (Model.BoardViewType == BoardViewType.ClassicThread && board.SynchronizationThreadAvailability)))
+        {
+            @await PartialAsync("/Views/Shared/Navigation/PanelSynchronization.cshtml")
+        }
+        @await PartialAsync("/Views/Shared/Navigation/PanelInformation.cshtml")
+        @await PartialAsync("/Views/Shared/Navigation/PanelSettings.cshtml")
+    </aside>
+</nav>

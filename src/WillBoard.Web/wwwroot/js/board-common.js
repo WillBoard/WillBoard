@@ -1,11 +1,5 @@
-const ViewType = {
-    Other: 0,
-    Application: 1,
-    Board: 2
-};
-
 const BoardViewType = {
-    Other: 0,
+    None: 0,
     ClassicBoard: 1,
     ClassicThread: 2,
     Catalog: 3,
@@ -14,8 +8,8 @@ const BoardViewType = {
 
 const VerificationType = {
     None: 0,
-    ClassicCAPTCHA: 1,
-    ReCAPTCHA: 2,
+    ClassicCaptcha: 1,
+    ReCaptcha: 2,
     Turnstile: 3
 };
 
@@ -36,6 +30,10 @@ function getBoardClassicThreadPath(boardId, threadId, last = 0) {
     }
 
     return `/${boardId}/thread/${threadId}`;
+}
+
+function getApiCaptchaPath(boardId) {
+    return `/api/${boardId}/captcha`;
 }
 
 function getApiVerificationPath(boardId, thread) {
@@ -253,7 +251,7 @@ function createThreadArticleElement(thread, replies) {
     threadArticleElement.setAttribute("data-threadid", thread.postId);
     threadArticleElement.setAttribute("data-reply-count", `${thread.replyCount}`);
 
-    if (threadArticleElement.Pin) {
+    if (thread.pin === true) {
         threadArticleElement.setAttribute("data-pinned", true);
     }
 
@@ -302,7 +300,7 @@ function createPostSectionElement(post) {
     let infoOptionsLabel = document.createElement("label");
     infoOptionsLabel.setAttribute("for", `options-${post.boardId}${post.postId}`);
     infoOptionsLabel.setAttribute("title", localization.options);
-    infoOptionsLabel.textContent = "";
+    infoOptionsLabel.textContent = "\uE712";
     info.appendChild(infoOptionsLabel);
 
     let optionsAside = document.createElement("aside");
@@ -363,7 +361,7 @@ function createPostSectionElement(post) {
         }
 
         else {
-            infoFile.setAttribute("title", `${sizeSuffix(post.fileSize)}${post.fileWidth == null || post.fileHeight == null ? "" : ` ${post.fileWidth}x${post.fileHeight}`}${post.fileDuration == null || post.fileDuration == 0 ? "" : ` ${post.fileDuration.toFixed(2)}s`} "${post.fileNameOriginal}" (${post.fileMimeType})`);
+            infoFile.setAttribute("title", `${sizeSuffix(post.fileSize)}${post.fileWidth == null || post.fileHeight == null || post.fileWidth === 0 || post.fileHeight === 0 ? "" : ` ${post.fileWidth}x${post.fileHeight}`}${post.fileDuration == null || post.fileDuration == 0 ? "" : ` ${post.fileDuration.toFixed(2)}s`} "${post.fileNameOriginal}" (${post.fileMimeType})`);
             infoFile.setAttribute("href", `/boards/${post.boardId}/source/${post.fileName}`);
 
             let infoFileName = document.createElement("span");
@@ -418,37 +416,37 @@ function createPostSectionElement(post) {
         if (post.replyLock === true) {
             let infoIconReplyLock = document.createElement("span");
             infoIconReplyLock.classList.add("icon");
-            infoIconReplyLock.textContent = "";
+            infoIconReplyLock.textContent = "\uE72E";
             info.appendChild(infoIconReplyLock);
-        }
-
-        if (post.excessive != null) {
-            let infoIconExcessive = document.createElement("span");
-            infoIconExcessive.classList.add("icon");
-            infoIconExcessive.textContent = "";
-            infoIconExcessive.setAttribute("title", `${parseUtcIso8601StringToRfc3339String(post.excessive)} (UTC)`);
-            info.appendChild(infoIconExcessive);
         }
 
         if (post.pin === true) {
             let infoIconPin = document.createElement("span");
             infoIconPin.classList.add("icon");
-            infoIconPin.textContent = "";
+            infoIconPin.textContent = "\uE840";
             info.appendChild(infoIconPin);
         }
 
         if (post.forceCountry === true) {
             let infoIconForceCountry = document.createElement("span");
             infoIconForceCountry.classList.add("icon");
-            infoIconForceCountry.textContent = "";
+            infoIconForceCountry.textContent = "\uE128";
             info.appendChild(infoIconForceCountry);
         }
 
         if (post.forceUserId === true) {
             let infoIconForceUserId = document.createElement("span");
             infoIconForceUserId.classList.add("icon");
-            infoIconForceUserId.textContent = "";
+            infoIconForceUserId.textContent = "\uE125";
             info.appendChild(infoIconForceUserId);
+        }
+
+        if (post.excessive != null) {
+            let infoIconExcessive = document.createElement("span");
+            infoIconExcessive.classList.add("icon");
+            infoIconExcessive.textContent = "\uE107";
+            infoIconExcessive.setAttribute("title", `${parseUtcIso8601StringToRfc3339String(post.excessive)} (UTC)`);
+            info.appendChild(infoIconExcessive);
         }
 
         let infoReplyButton = document.createElement("a");
@@ -550,6 +548,11 @@ function sizeSuffix(value) {
 
 function addMarkup(element, replace = false) {
     const textArea = document.querySelector("section.post textarea[name=message]");
+
+    if (textArea == null) {
+        return;
+    }
+
     const startPosition = textArea.selectionStart;
     const endPosition = textArea.selectionEnd;
     const dataMarkup = element;

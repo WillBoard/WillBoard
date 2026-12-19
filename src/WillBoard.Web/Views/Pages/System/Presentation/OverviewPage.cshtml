@@ -1,0 +1,32 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Core.Consts
+@using WillBoard.Core.Interfaces.Caches
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _boardCache = GetRequiredService<IBoardCache>();
+    var _configurationCache = GetRequiredService<IConfigurationCache>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemPresentationLayout.cshtml";
+    var boardCollection = await _boardCache.GetCollectionAsync();
+    var overviewDescription = await _configurationCache.GetAsync(ConfigurationKey.OverviewDescription);
+    _viewModelManager.SetLayoutViewModel(new SystemPresentationLayoutViewModel()
+    {
+        Title = "Overview"
+    });
+}
+
+@await PartialAsync("/Views/Shared/Header/Overview.cshtml")
+@if (overviewDescription != null)
+{
+    <main class="overview">
+        <section>
+            @Raw(overviewDescription.Value)
+        </section>
+    </main>
+}
+<footer>
+    @await PartialAsync("/Views/Shared/Footer/ApplicationFooter.cshtml")
+</footer>

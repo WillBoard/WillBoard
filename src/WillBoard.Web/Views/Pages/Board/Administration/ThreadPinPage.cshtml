@@ -1,0 +1,45 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Administration.View.Commands.UpdateThreadPin
+@using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetUpdateThreadPin
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetUpdateThreadPinViewModel>();
+    _viewModelManager.SetLayoutViewModel(new BoardAdministrationLayoutViewModel()
+    {
+        Title = "Board - Administration - Thread Pin"
+    });
+}
+
+<main>
+    <article>
+        <header>Board - Administration - Thread Pin</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(UpdateThreadPinCommandHandlerRequest.BoardId)" value="@pageViewModel.Post.BoardId" autocomplete="off">
+                <input type="hidden" name="@nameof(UpdateThreadPinCommandHandlerRequest.PostId)" value="@pageViewModel.Post.PostId" autocomplete="off">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(UpdateThreadPinCommandHandlerRequest.Pin)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateThreadPinCommandHandlerRequest.Pin)" value="true" @(pageViewModel.Post.Pin ? "checked" : "") />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    <button type="submit">Pin @pageViewModel.Post.BoardId/@pageViewModel.Post.PostId</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

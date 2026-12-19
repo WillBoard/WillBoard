@@ -1,0 +1,88 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetIp
+@using WillBoard.Core.Entities
+@using WillBoard.Core.Extensions
+@using WillBoard.Core.Managers
+@using WillBoard.Core.Utilities
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetIpViewModel>();
+    _viewModelManager.SetLayoutViewModel(new BoardAdministrationLayoutViewModel()
+    {
+        Title = "Board - Administration - IP"
+    });
+}
+
+<main>
+    <article>
+        <header>Board - Administration - IP Information</header>
+        <section>
+            <p>IP address: @IpConversion.IpNumberToIpAddressString(pageViewModel.IpVersion, pageViewModel.IpNumber)</p>
+            <p>IP version: @pageViewModel.IpVersion</p>
+            <p>IP number: @pageViewModel.IpNumber</p>
+            <p>DNS: @pageViewModel.Dns</p>
+            <p>Country: @pageViewModel.Country</p>
+        </section>
+    </article>
+    <article>
+        <header>Board - Administration - IP Posts</header>
+        <section>
+            <table>
+                <tbody>
+                    <tr>
+                        <th>@nameof(Post.BoardId)</th>
+                        <th>@nameof(Post.ThreadId)</th>
+                        <th>@nameof(Post.PostId)</th>
+                        <th>@nameof(Post.UserAgent)</th>
+                        <th>@nameof(Post.Creation)</th>
+                        <th>@nameof(Post.Subject)</th>
+                        <th>@nameof(Post.Name)</th>
+                        <th>@nameof(Post.MessageDynamic)</th>
+                        <th>@nameof(Post.File)</th>
+                        <th>@nameof(Post.Password)</th>
+                        <th>Link action</th>
+                    </tr>
+                    @foreach (var post in pageViewModel.PostCollection)
+                    {
+                        <tr>
+                            <td><a href="@_linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardId = post.BoardId })">@post.BoardId</a></td>
+                            <td><a href="@_linkGenerator.GetPathByName("Board.Inspection.View.ClassicThread", new { boardId = post.BoardId, threadId = post.ThreadId == null ? post.PostId : post.ThreadId })">@(post.ThreadId == null ? post.PostId : post.ThreadId)</a></td>
+                            <td><a href="@_linkGenerator.GetPathByName("Board.Inspection.View.ClassicThread", new { boardId = post.BoardId, threadId = post.ThreadId == null ? post.PostId : post.ThreadId })@(post.ThreadId == null ? "" : $"#{post.PostId}")">@post.PostId</a></td>
+                            <td><p title="@post.UserAgent">@post.UserAgent.Substring(0, Math.Min(post.UserAgent.Length, 20))</p></td>
+                            <td>@post.Creation.ToRfc3339String()</td>
+                            <td>@post.Subject</td>
+                            <td>@post.Name</td>
+                            <td class="message">@Raw(post.MessageDynamic)</td>
+                            <td class="file">
+                                @if (post.File)
+                                {
+                                    if (!post.FileDeleted)
+                                    {
+                                        <a class="file" title="@($@"{FormatUtility.FormatDataSize(post.FileSize)}{(post.FileWidth == 0 || post.FileHeight == 0 ? "" : $@" {post.FileWidth}x{post.FileHeight}")}{(post.FileDuration == 0 ? "" : $@" {post.FileDuration}s")} ""{post.FileNameOriginal}"" ({@post.FileMimeType})")" href="/boards/@post.BoardId/source/@post.FileName">
+                                            <span>@post.FileNameOriginal.Substring(0, post.FileNameOriginal.LastIndexOf("."))</span><span>@post.FileNameOriginal.Substring(post.FileNameOriginal.LastIndexOf("."))</span>
+                                        </a>
+                                    }
+                                    else
+                                    {
+                                        <a class="file">File deleted</a>
+                                    }
+                                }
+                            </td>
+                            <td>@post.Password</td>
+                            <td class="link-action">
+                                @await PartialAsync("/Views/Shared/Post/AdministrationOptions.cshtml", post)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    </article>
+</main>

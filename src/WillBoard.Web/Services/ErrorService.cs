@@ -1,162 +1,265 @@
+using System.Text;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.ModelBinding;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using WillBoard.Application.ViewModels;
-using WillBoard.Core.Classes;
+using Microsoft.AspNetCore.Http;
 using WillBoard.Core.Consts;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
+using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Interfaces.Services;
 using WillBoard.Core.Managers;
-using WillBoard.Infrastructure.Services;
-using WillBoard.Web.Models;
+using WillBoard.Web.Rendering;
 
 namespace WillBoard.Web.Services
 {
     public class ErrorService
     {
         private readonly ILocalizationService _localizationService;
+        private readonly IConfigurationCache _configurationCache;
         private readonly BoardManager _boardManager;
         private readonly AccountManager _accountManager;
-        private readonly JsonService _jsonService;
+        private readonly ApiService _apiService;
+        private readonly ViewModelManager _viewModelManager;
 
-        public ErrorService(ILocalizationService localizationService, BoardManager boardManager, AccountManager accountManager, JsonService jsonService)
+        public ErrorService(ILocalizationService localizationService, IConfigurationCache configurationCache, BoardManager boardManager, AccountManager accountManager, ApiService apiService, ViewModelManager viewModelManager)
         {
             _localizationService = localizationService;
+            _configurationCache = configurationCache;
             _boardManager = boardManager;
             _accountManager = accountManager;
-            _jsonService = jsonService;
+            _apiService = apiService;
+            _viewModelManager = viewModelManager;
         }
 
-        public async Task<IActionResult> ApplicationErrorAsync(InternalError internalError, EndpointContentType endpointContentType, string language = "en")
+
+        public async Task<IResult> SystemPresentationViewErrorAsync(InternalError internalError)
         {
-            var message = await _localizationService.GetLocalizationAsync(language, internalError.Code, internalError.Arguments);
-            var externalError = new ExternalError(internalError.Status, internalError.Code, message);
-            return await ErrorAsync(externalError, endpointContentType, ErrorType.Application);
+            var language = await GetSystemLanguageAsync();
+            var externalError = await LocalizeAsync(language, internalError);
+            return await SystemPresentationViewErrorAsync(externalError);
         }
 
-        public async Task<IActionResult> BoardErrorAsync(InternalError internalError, EndpointContentType endpointContentType, string language = "en")
+        public Task<IResult> SystemPresentationViewErrorAsync(ExternalError externalError)
         {
-            var message = await _localizationService.GetLocalizationAsync(language, internalError.Code, internalError.Arguments);
-            var externalError = new ExternalError(internalError.Status, internalError.Code, message);
-            return await ErrorAsync(externalError, endpointContentType, ErrorType.Board);
+            _viewModelManager.SetPageViewModel(externalError);
+
+            IResult result = new RazorViewResult("/Views/Pages/System/Presentation/ErrorPage.cshtml", externalError.Status);
+            return Task.FromResult(result);
         }
 
-        public async Task<IActionResult> AdministrationErrorAsync(InternalError internalError, EndpointContentType endpointContentType, string language = "en")
+        public async Task<IResult> SystemIdentificationViewErrorAsync(InternalError internalError)
         {
-            var message = await _localizationService.GetLocalizationAsync(language, internalError.Code, internalError.Arguments);
-            var externalError = new ExternalError(internalError.Status, internalError.Code, message);
-            return await ErrorAsync(externalError, endpointContentType, ErrorType.Administration);
+            var language = await GetSystemLanguageAsync();
+            var externalError = await LocalizeAsync(language, internalError);
+            return await SystemIdentificationViewErrorAsync(externalError);
         }
 
-        private async Task<IActionResult> ErrorAsync(ExternalError externalError, EndpointContentType endpointContentType, ErrorType errorType)
+        public Task<IResult> SystemIdentificationViewErrorAsync(ExternalError externalError)
         {
-            if (endpointContentType == EndpointContentType.JSON)
+            _viewModelManager.SetPageViewModel(externalError);
+
+            IResult result = new RazorViewResult("/Views/Pages/System/Identification/ErrorPage.cshtml", externalError.Status);
+            return Task.FromResult(result);
+        }
+
+        public async Task<IResult> SystemAdministrationViewErrorAsync(InternalError internalError)
+        {
+            var language = await GetSystemLanguageAsync();
+            var externalError = await LocalizeAsync(language, internalError);
+            return await SystemAdministrationViewErrorAsync(externalError);
+        }
+
+        public Task<IResult> SystemAdministrationViewErrorAsync(ExternalError externalError)
+        {
+            var account = _accountManager.GetAccount();
+            if (account is null)
             {
-                return new ContentResult()
-                {
-                    StatusCode = externalError.Status,
-                    ContentType = ContentType.ApplicationJson,
-                    Content = _jsonService.SerializeError(externalError)
-                };
+                return SystemPresentationViewErrorAsync(externalError);
             }
-            else
-            {
-                if (errorType == ErrorType.Board)
-                {
-                    return GenerateBoardErrorViewResult(externalError);
-                }
 
-                if (errorType == ErrorType.Administration)
-                {
-                    return GenerateAdministrationErrorViewResult(externalError);
-                }
+            _viewModelManager.SetPageViewModel(externalError);
 
-                return GenerateApplicationErrorViewResult(externalError);
-            }
+            IResult result = new RazorViewResult("/Views/Pages/System/Administration/ErrorPage.cshtml", externalError.Status);
+            return Task.FromResult(result);
         }
 
-        private ViewResult GenerateApplicationErrorViewResult(ExternalError externalError)
+        public async Task<IResult> SystemAdministrationApiErrorAsync(InternalError internalError)
         {
-            var model = new ApplicationErrorViewModel()
-            {
-                Title = "Error",
-                ViewType = ViewType.Application,
-                Error = externalError
-            };
-
-            return new ViewResult
-            {
-                StatusCode = externalError.Status,
-                ViewName = "/Views/Application/Error.cshtml",
-                ViewData = new ViewDataDictionary(metadataProvider: new EmptyModelMetadataProvider(), modelState: new ModelStateDictionary())
-                {
-                    Model = model
-                },
-                TempData = new MemoryTempDataDictionary()
-            };
+            var language = await GetSystemLanguageAsync();
+            var externalError = await LocalizeAsync(language, internalError);
+            return await SystemAdministrationApiErrorAsync(externalError);
         }
 
-        private ViewResult GenerateBoardErrorViewResult(ExternalError externalError)
+        public Task<IResult> SystemAdministrationApiErrorAsync(ExternalError externalError)
+        {
+            var result = Results.Content(_apiService.SerializeError(externalError), ContentType.ApplicationJson, Encoding.UTF8, externalError.Status);
+            return Task.FromResult(result);
+        }
+
+        public async Task<IResult> BoardPresentationViewErrorAsync(InternalError internalError)
+        {
+            var language = await GetBoardLanguageAsync();
+            var externalError = await LocalizeAsync(language, internalError);
+            return await BoardPresentationViewErrorAsync(externalError);
+        }
+
+        public Task<IResult> BoardPresentationViewErrorAsync(ExternalError externalError)
         {
             var board = _boardManager.GetBoard();
-
             if (board is null)
             {
-                return GenerateApplicationErrorViewResult(externalError);
+                return SystemPresentationViewErrorAsync(externalError);
             }
 
-            var model = new BoardErrorViewModel()
-            {
-                Title = $"/{board.BoardId}/ - {board.Name}",
-                Error = externalError
-            };
+            _viewModelManager.SetPageViewModel(externalError);
 
-            return new ViewResult
-            {
-                StatusCode = externalError.Status,
-                ViewName = "/Views/Board/Error.cshtml",
-                ViewData = new ViewDataDictionary(metadataProvider: new EmptyModelMetadataProvider(), modelState: new ModelStateDictionary())
-                {
-                    Model = model
-                },
-                TempData = new MemoryTempDataDictionary()
-            };
+            IResult result = new RazorViewResult("/Views/Pages/Board/Presentation/ErrorPage.cshtml", externalError.Status);
+            return Task.FromResult(result);
         }
 
-        private ViewResult GenerateAdministrationErrorViewResult(ExternalError externalError)
+        public async Task<IResult> BoardPresentationApiErrorAsync(InternalError internalError)
+        {
+            var language = await GetBoardLanguageAsync();
+            var externalError = await LocalizeAsync(language, internalError);
+            return await BoardPresentationApiErrorAsync(externalError);
+        }
+
+        public Task<IResult> BoardPresentationApiErrorAsync(ExternalError externalError)
+        {
+            var result = Results.Content(_apiService.SerializeError(externalError), ContentType.ApplicationJson, Encoding.UTF8, externalError.Status);
+            return Task.FromResult(result);
+        }
+
+        public async Task<IResult> BoardAdministrationViewErrorAsync(InternalError internalError)
+        {
+            var language = await GetSystemLanguageAsync();
+            var externalError = await LocalizeAsync(language, internalError);
+            return await BoardAdministrationViewErrorAsync(externalError);
+        }
+
+        public Task<IResult> BoardAdministrationViewErrorAsync(ExternalError externalError)
         {
             var account = _accountManager.GetAccount();
 
             if (account is null)
             {
-                return GenerateApplicationErrorViewResult(externalError);
+                return SystemPresentationViewErrorAsync(externalError);
             }
 
-            var model = new AdministrationErrorViewModel()
-            {
-                Title = "Error",
-                Error = externalError
-            };
+            _viewModelManager.SetPageViewModel(externalError);
 
-            return new ViewResult
-            {
-                StatusCode = externalError.Status,
-                ViewName = "/Views/Administration/Error.cshtml",
-                ViewData = new ViewDataDictionary(metadataProvider: new EmptyModelMetadataProvider(), modelState: new ModelStateDictionary())
-                {
-                    Model = model
-                },
-                TempData = new MemoryTempDataDictionary()
-            };
+            IResult result = new RazorViewResult("/Views/Pages/Board/Administration/ErrorPage.cshtml", externalError.Status);
+            return Task.FromResult(result);
         }
 
-        public enum ErrorType
+        public async Task<IResult> BoardInspectionViewErrorAsync(InternalError internalError)
         {
-            Application = 0,
-            Board = 1,
-            Administration = 2
+            var language = await GetSystemLanguageAsync();
+            var externalError = await LocalizeAsync(language, internalError);
+            return await BoardInspectionViewErrorAsync(externalError);
+        }
+
+        public Task<IResult> BoardInspectionViewErrorAsync(ExternalError externalError)
+        {
+            var board = _boardManager.GetBoard();
+
+            if (board is null)
+            {
+                return SystemPresentationViewErrorAsync(externalError);
+            }
+
+            _viewModelManager.SetPageViewModel(externalError);
+
+            IResult result = new RazorViewResult("/Views/Pages/Board/Inspection/ErrorPage.cshtml", externalError.Status);
+            return Task.FromResult(result);
+        }
+
+        public async Task<IResult> BoardInspectionApiErrorAsync(InternalError internalError)
+        {
+            var language = await GetSystemLanguageAsync();
+            var externalError = await LocalizeAsync(language, internalError);
+            return await BoardInspectionApiErrorAsync(externalError);
+        }
+
+        public Task<IResult> BoardInspectionApiErrorAsync(ExternalError externalError)
+        {
+            var result = Results.Content(_apiService.SerializeError(externalError), ContentType.ApplicationJson, Encoding.UTF8, externalError.Status);
+            return Task.FromResult(result);
+        }
+
+        public Task<IResult> ViewErrorAsync(ApplicationAreaType applicationAreaType, InternalError internalError) => applicationAreaType switch
+        {
+            ApplicationAreaType.SystemIdentification => SystemIdentificationViewErrorAsync(internalError),
+            ApplicationAreaType.SystemAdministration => SystemAdministrationViewErrorAsync(internalError),
+            ApplicationAreaType.BoardPresentation => BoardPresentationViewErrorAsync(internalError),
+            ApplicationAreaType.BoardAdministration => BoardAdministrationViewErrorAsync(internalError),
+            ApplicationAreaType.BoardInspection => BoardInspectionViewErrorAsync(internalError),
+            _ => SystemPresentationViewErrorAsync(internalError)
+        };
+
+        public Task<IResult> ViewErrorAsync(ApplicationAreaType applicationAreaType, ExternalError externalError) => applicationAreaType switch
+        {
+            ApplicationAreaType.SystemIdentification => SystemIdentificationViewErrorAsync(externalError),
+            ApplicationAreaType.SystemAdministration => SystemAdministrationViewErrorAsync(externalError),
+            ApplicationAreaType.BoardPresentation => BoardPresentationViewErrorAsync(externalError),
+            ApplicationAreaType.BoardAdministration => BoardAdministrationViewErrorAsync(externalError),
+            ApplicationAreaType.BoardInspection => BoardInspectionViewErrorAsync(externalError),
+            _ => SystemPresentationViewErrorAsync(externalError)
+        };
+
+        public Task<IResult> ApiErrorAsync(ApplicationAreaType applicationAreaType, InternalError internalError) => applicationAreaType switch
+        {
+            ApplicationAreaType.SystemAdministration => SystemAdministrationApiErrorAsync(internalError),
+            ApplicationAreaType.BoardInspection => BoardInspectionApiErrorAsync(internalError),
+            _ => BoardPresentationApiErrorAsync(internalError)
+        };
+
+        public Task<IResult> ApiErrorAsync(ApplicationAreaType applicationAreaType, ExternalError externalError) => applicationAreaType switch
+        {
+            ApplicationAreaType.SystemAdministration => SystemAdministrationApiErrorAsync(externalError),
+            ApplicationAreaType.BoardInspection => BoardInspectionApiErrorAsync(externalError),
+            _ => BoardPresentationApiErrorAsync(externalError)
+        };
+
+        private async Task<ExternalError> LocalizeAsync(string language, InternalError internalError)
+        {
+            var message = await _localizationService.GetLocalizationAsync(language, internalError.Code, internalError.Arguments);
+            return new ExternalError(internalError.Status, internalError.Code, message);
+        }
+
+        private async Task<string> GetSystemLanguageAsync()
+        {
+            var configuration = await _configurationCache.GetAsync(ConfigurationKey.SystemLanguage);
+
+            if (configuration is null)
+            {
+                return null;
+            }
+
+            if (configuration.Type is not ConfigurationType.String)
+            {
+                return null;
+            }
+
+            var language = configuration.Value as string;
+
+            if (language is null)
+            {
+                return null;
+            }
+
+            return language;
+        }
+
+        private async Task<string> GetBoardLanguageAsync()
+        {
+            var board = _boardManager.GetBoard();
+
+            if (board is null)
+            {
+                return await GetSystemLanguageAsync();
+            }
+
+            return board.Language;
         }
     }
 }

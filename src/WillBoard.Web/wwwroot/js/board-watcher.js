@@ -1,4 +1,4 @@
-﻿const WatcherStatus = {
+const WatcherStatus = {
     None: 0,
     Error: 1,
     New: 2
@@ -105,7 +105,7 @@ function watchWatcherItem(event) {
 
     let index = watcherCollection.findIndex(x => x.boardId === boardId && x.threadId === threadId);
     if (index === -1) {
-        let thread = { boardId: boardId, threadId: threadId, replies: null, title: "", status: WatcherStatus.None };
+        let thread = { boardId: boardId, threadId: threadId, replyCount: null, title: "", status: WatcherStatus.None };
 
         addWatcherItemLiElement(thread);
         updateWatcherOptionHyperlinkElement(optionHyperlinkElement, true);
@@ -165,13 +165,13 @@ function createWatcherLiElement(thread) {
 
     let refreshElement = document.createElement("a");
     refreshElement.classList.add("icon");
-    refreshElement.textContent = "";
+    refreshElement.textContent = "\uE777";
     refreshElement.addEventListener('click', updateWatcherItemAction);
     liElement.appendChild(refreshElement);
 
     let removeElement = document.createElement("a");
     removeElement.classList.add("icon");
-    removeElement.textContent = "";
+    removeElement.textContent = "\uE738";
     removeElement.addEventListener('click', removeWatcherItem);
     liElement.appendChild(removeElement);
 
@@ -185,7 +185,7 @@ function addWatcherItemLiElement(watcherItem) {
 }
 
 function removeWatcherItemLiElement(watcherItem) {
-    let liElement = document.querySelector(`nav  > aside > section.watcher > ul > li[data-boardid='${watcherItem.boardId}'][data-threadid='${watcherItem.threadId}']`);
+    let liElement = document.querySelector(`nav > aside > section.watcher > ul > li[data-boardid='${watcherItem.boardId}'][data-threadid='${watcherItem.threadId}']`);
     if (liElement !== null) {
         liElement.remove();
     }
@@ -209,7 +209,6 @@ function removeWatcherItem(event) {
             updateWatcherOptionHyperlinkElement(optionElement, false);
         }
 
-        removeWatcherItemLiElement(watcherCollection[index]);
         removeLocalStorageWatcherIndex(index);
     }
 }
@@ -278,7 +277,7 @@ async function updateWatcher(thread) {
         replyCount = null;
     }
 
-    let liElement = document.querySelector(`nav  > aside > section.watcher > ul > li[data-boardid='${thread.boardId}'][data-threadid='${thread.threadId}']`);
+    let liElement = document.querySelector(`nav > aside > section.watcher > ul > li[data-boardid='${thread.boardId}'][data-threadid='${thread.threadId}']`);
     let replyCountSpanElement = liElement.querySelector("span");
 
 

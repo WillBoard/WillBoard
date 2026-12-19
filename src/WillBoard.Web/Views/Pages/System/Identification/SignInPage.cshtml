@@ -1,0 +1,69 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Interfaces.Services
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _configurationService = GetRequiredService<IConfigurationService>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemIdentificationLayout.cshtml";
+    _viewModelManager.SetLayoutViewModel(new SystemIdentificationLayoutViewModel()
+    {
+        Title = "System - Identification - Sign In"
+    });
+}
+
+<main class="other">
+    <section>
+        <h1>Sign in</h1>
+        <form method="post">
+            <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+            <p>
+                <input type="text" name="accountId" placeholder="AccountId">
+            </p>
+            <p>
+                <input type="password" name="password" placeholder="Password">
+            </p>
+            @if (_configurationService.Configuration.Administration.VerificationType == VerificationType.ReCaptcha)
+            {
+                <div>
+                    <div name="framename" id="framename" class="g-recaptcha" data-sitekey="@_configurationService.Configuration.Administration.VerificationPublicKey"></div>
+                    <noscript>
+                        <div style="margin: auto; width: 300px;">
+                            <div style="width: 302px; height: 422px; position: relative;">
+                                <div style="width: 302px; height: 422px; position: absolute;">
+                                    <iframe src="https://www.google.com/recaptcha/api/fallback?k=@_configurationService.Configuration.Administration.VerificationPublicKey" frameborder="0" scrolling="no" style="width: 302px; height:422px; border-style: none;"></iframe>
+                                </div>
+                            </div>
+                            <div style="width: 300px; height: 60px; border-style: none; bottom: 12px; left: 25px; margin: 0px; padding: 0px; right: 25px; background: #f9f9f9; border: 1px solid #c1c1c1; border-radius: 3px;">
+                                <textarea id="g-recaptcha-response" name="g-recaptcha-response" class="g-recaptcha-response" style="width: 250px; height: 40px; border: 1px solid #c1c1c1; margin: 10px 25px; padding: 0px; resize: none;"></textarea>
+                            </div>
+                        </div>
+                    </noscript>
+                </div>
+            }
+            else if (_configurationService.Configuration.Administration.VerificationType == VerificationType.Turnstile)
+            {
+                <div>
+                    <div class="cf-turnstile" data-sitekey="@_configurationService.Configuration.Administration.VerificationPublicKey" data-size="flexible"></div>
+                </div>
+            }
+            <p class="center">
+                <button type="submit">Sign in</button>
+            </p>
+        </form>
+    </section>
+</main>
+
+<footer>
+    @await PartialAsync("/Views/Shared/Footer/ApplicationFooter.cshtml")
+</footer>
+
+@if (_configurationService.Configuration.Administration.VerificationType == VerificationType.ReCaptcha)
+{
+    <script src='https://www.google.com/recaptcha/api.js' async defer></script>
+}
+else if (_configurationService.Configuration.Administration.VerificationType == VerificationType.Turnstile)
+{
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+}

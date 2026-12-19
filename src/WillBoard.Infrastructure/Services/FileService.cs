@@ -27,8 +27,9 @@ namespace WillBoard.Infrastructure.Services
         public byte[] GetMD5(in IFormFile file)
         {
             using (var md5 = MD5.Create())
+            using (var stream = file.OpenReadStream())
             {
-                return md5.ComputeHash(file.OpenReadStream());
+                return md5.ComputeHash(stream);
             }
         }
 
@@ -63,10 +64,9 @@ namespace WillBoard.Infrastructure.Services
             if (post.FileMimeType == "image/jpeg" || post.FileMimeType == "image/png" || post.FileMimeType == "image/gif" || post.FileMimeType == "image/bmp")
             {
                 using (var inputStream = file.OpenReadStream())
+                using (var inputData = SKData.Create(inputStream))
+                using (var inputImage = SKImage.FromEncodedData(inputData))
                 {
-                    var inputData = SKData.Create(inputStream);
-                    var inputImage = SKImage.FromEncodedData(inputData);
-
                     if (inputImage == null)
                     {
                         return Status<string>.ErrorStatus(post.IsThread() ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
@@ -114,7 +114,7 @@ namespace WillBoard.Infrastructure.Services
                     post.FileWidth = inputImage.Width;
                     post.FileHeight = inputImage.Height;
 
-                    CalculatePreviewDemensions(inputImage.Width, inputImage.Height, previewWidthMax, previewHeightMax, out int previewWidth, out int previewHeight);
+                    CalculatePreviewDimensions(inputImage.Width, inputImage.Height, previewWidthMax, previewHeightMax, out int previewWidth, out int previewHeight);
 
                     post.FilePreviewWidth = previewWidth;
                     post.FilePreviewHeight = previewHeight;
@@ -160,7 +160,7 @@ namespace WillBoard.Infrastructure.Services
                         return Status<string>.ErrorStatus(post.IsThread() ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
                     }
 
-                    if (result.Value.Format.Name != "matroska,webm" || result.Value.Format.Name != "mov,mp4,m4a,3gp,3g2,mj2")
+                    if (result.Value.Format.Name == "matroska,webm" || result.Value.Format.Name == "mov,mp4,m4a,3gp,3g2,mj2")
                     {
                         // Uncomment when want to limit to only one video stream per file
                         //var videoCollection = result.Value.StreamCollection.Where(stream => stream.CodecType == FFinformationStreamCodecType.Video);
@@ -232,7 +232,7 @@ namespace WillBoard.Infrastructure.Services
                             post.FileHeight = video.Height;
                             post.FileDuration = result.Value.Format.Duration;
 
-                            CalculatePreviewDemensions(video.Width, video.Height, previewWidthMax, previewHeightMax, out int previewWidth, out int previewHeight);
+                            CalculatePreviewDimensions(video.Width, video.Height, previewWidthMax, previewHeightMax, out int previewWidth, out int previewHeight);
 
                             post.FilePreviewWidth = previewWidth;
                             post.FilePreviewHeight = previewHeight;
@@ -253,7 +253,7 @@ namespace WillBoard.Infrastructure.Services
                         }
                     }
 
-                    if (result.Value.Format.Name != "matroska,webm" || result.Value.Format.Name != "mp3")
+                    if (result.Value.Format.Name == "matroska,webm" || result.Value.Format.Name == "mp3")
                     {
                         var audio = result.Value.StreamCollection.FirstOrDefault(stream => stream.CodecType == FFinformationStreamCodecType.Audio);
                         if (audio != null)
@@ -273,7 +273,7 @@ namespace WillBoard.Infrastructure.Services
                             {
                                 if (result.Value.Format.Duration < board.ReplyFieldFileAudioDurationMin)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoDurationMin);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileAudioDurationMin);
                                 }
                                 if (result.Value.Format.Duration > board.ReplyFieldFileAudioDurationMax)
                                 {
@@ -311,7 +311,7 @@ namespace WillBoard.Infrastructure.Services
             return Status<string>.ErrorStatus(post.IsThread() ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
         }
 
-        private void CalculatePreviewDemensions(int width, int height, int widthMax, int heightMax, out int previewWidth, out int previewHeight)
+        private void CalculatePreviewDimensions(int width, int height, int widthMax, int heightMax, out int previewWidth, out int previewHeight)
         {
             if (width > widthMax || height > heightMax)
             {
@@ -376,7 +376,7 @@ namespace WillBoard.Infrastructure.Services
         {
             Span<byte> buffer = stackalloc byte[128];
 
-            stream.ReadExactly(buffer);
+            stream.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
 
             return GetMimeType(buffer, fileName);
         }
@@ -407,7 +407,6 @@ namespace WillBoard.Infrastructure.Services
                 if (file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xDB ||
                     file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xE2 ||
                     file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xE3 ||
-                    file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xE0 && file[6] == 0x70 && file[7] == 0x46 && file[8] == 0x49 && file[9] == 0x46 && file[10] == 0x00 && file[11] == 0x01 ||
                     file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xE0 && file[6] == 0x4A && file[7] == 0x46 && file[8] == 0x49 && file[9] == 0x46 && file[10] == 0x00 && file[11] == 0x01 ||
                     file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xE1 && file[6] == 0x45 && file[7] == 0x78 && file[8] == 0x69 && file[9] == 0x66 && file[10] == 0x00 && file[11] == 0x00 ||
                     file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xE8 && file[6] == 0x53 && file[7] == 0x50 && file[8] == 0x49 && file[9] == 0x46 && file[10] == 0x46 && file[11] == 0x00)

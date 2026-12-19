@@ -1,4 +1,4 @@
-﻿let passwordConfiguration = {
+let passwordConfiguration = {
     value: (Math.random() + 1).toString(36).substr(2, 10)
 };
 
@@ -10,7 +10,6 @@ else {
 }
 
 function updateValuePasswordConfiguration(event) {
-    console.log(event);
     passwordConfiguration.value = event.currentTarget.value;
     localStorage.setItem("passwordConfiguration", JSON.stringify(passwordConfiguration));
     updatePasswordInputs();

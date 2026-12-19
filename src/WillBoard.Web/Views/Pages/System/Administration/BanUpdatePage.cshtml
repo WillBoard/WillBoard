@@ -1,0 +1,93 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.System.Administration.View.Commands.UpdateBan
+@using WillBoard.Application.Handlers.System.Administration.View.Queries.GetUpdateBan
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Extensions
+@using WillBoard.Core.Managers
+@using WillBoard.Core.Utilities
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetUpdateBanViewModel>();
+    _viewModelManager.SetLayoutViewModel(new SystemAdministrationLayoutViewModel()
+    {
+        Title = "System - Administration - Ban Update"
+    });
+}
+
+<main>
+    <article>
+        <header>System - Administration - Ban Update</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(UpdateBanCommandHandlerRequest.BanId)" value="@pageViewModel.Ban.BanId" autocomplete="off">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(UpdateBanCommandHandlerRequest.IpVersion)</th>
+                            <td>
+                                <select name="@nameof(UpdateBanCommandHandlerRequest.IpVersion)" required>
+                                    <option value="@((int)IpVersion.None)" @(pageViewModel.Ban.IpVersion == IpVersion.None ? "selected" : "") disabled>@IpVersion.None</option>
+                                    <option value="@((int)IpVersion.IpVersion4)" @(pageViewModel.Ban.IpVersion == IpVersion.IpVersion4 ? "selected" : "")>@IpVersion.IpVersion4</option>
+                                    <option value="@((int)IpVersion.IpVersion6)" @(pageViewModel.Ban.IpVersion == IpVersion.IpVersion6 ? "selected" : "")>@IpVersion.IpVersion6</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBanCommandHandlerRequest.IpNumberFrom)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBanCommandHandlerRequest.IpNumberFrom)" value="@pageViewModel.Ban.IpNumberFrom" min="0" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBanCommandHandlerRequest.IpNumberTo)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBanCommandHandlerRequest.IpNumberTo)" value="@pageViewModel.Ban.IpNumberTo" min="0" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBanCommandHandlerRequest.ExclusionIpNumberCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBanCommandHandlerRequest.ExclusionIpNumberCollection)">@ArrayConversion.SerializeUInt128(pageViewModel.Ban.ExclusionIpNumberCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBanCommandHandlerRequest.Expiration)</th>
+                            <td>
+                                <input type="datetime-local" name="@nameof(UpdateBanCommandHandlerRequest.Expiration)" value="@pageViewModel.Ban.Expiration?.ToIso8601String()">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBanCommandHandlerRequest.Appeal)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBanCommandHandlerRequest.Appeal)" value="true" @(pageViewModel.Ban.Appeal ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBanCommandHandlerRequest.Reason)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBanCommandHandlerRequest.Reason)">@pageViewModel.Ban.Reason</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBanCommandHandlerRequest.Note)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBanCommandHandlerRequest.Note)">@pageViewModel.Ban.Note</textarea>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    <button type="submit">Update @pageViewModel.Ban.BanId</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

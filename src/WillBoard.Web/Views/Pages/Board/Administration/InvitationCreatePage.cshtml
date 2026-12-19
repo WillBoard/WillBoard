@@ -1,0 +1,50 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Administration.View.Commands.CreateInvitation
+@using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetCreateInvitation
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetCreateInvitationViewModel>();
+    _viewModelManager.SetLayoutViewModel(new BoardAdministrationLayoutViewModel()
+    {
+        Title = "Board - Administration - Invitation Create"
+    });
+}
+
+<main>
+    <article>
+        <header>Board - Administration - Invitation Create</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(CreateInvitationCommandHandlerRequest.BoardId)" value="@pageViewModel.Board.BoardId" autocomplete="off">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(CreateInvitationCommandHandlerRequest.AccountId)</th>
+                            <td>
+                                <input type="text" name="@nameof(CreateInvitationCommandHandlerRequest.AccountId)">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(CreateInvitationCommandHandlerRequest.Message)</th>
+                            <td>
+                                <textarea name="@nameof(CreateInvitationCommandHandlerRequest.Message)"></textarea>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    <button type="submit">Create</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

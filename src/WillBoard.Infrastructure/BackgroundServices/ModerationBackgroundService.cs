@@ -23,7 +23,7 @@ namespace WillBoard.Infrastructure.BackgroundServices
         private readonly IPostService _postService;
 
         public ModerationBackgroundService(
-            ILogger<ExcessiveBackgroundService> logger,
+            ILogger<ModerationBackgroundService> logger,
             ILockManager lockManager,
             IPostRepository postRepository,
             IBoardCache boardCache,

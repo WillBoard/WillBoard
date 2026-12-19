@@ -1,0 +1,74 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetAuthorizations
+@using WillBoard.Core.Entities
+@using WillBoard.Core.Extensions
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetAuthorizationsViewModel>();
+    _viewModelManager.SetLayoutViewModel(new BoardAdministrationLayoutViewModel()
+    {
+        Title = "Board - Administration - Authorizations"
+    });
+}
+
+<main>
+    <article>
+        <header>Board - Administration - Authorizations</header>
+        <section>
+            <table>
+                <tbody>
+                    <tr>
+                        <th>@nameof(Authorization.AuthorizationId)</th>
+                        <th>@nameof(Authorization.Creation)</th>
+                        <th>@nameof(Authorization.BoardId)</th>
+                        <th>@nameof(Authorization.AccountId)</th>
+                        <th>@nameof(Authorization.Name)</th>
+                        <th>Link action</th>
+                    </tr>
+                    @foreach (var authorization in pageViewModel.AuthorizationCollection)
+                    {
+                        <tr>
+                            <td>@authorization.AuthorizationId</td>
+                            <td>@authorization.Creation.ToRfc3339String()</td>
+                            <td>@authorization.BoardId</td>
+                            <td>@authorization.AccountId</td>
+                            <td>@authorization.Name</td>
+                            <td class="link-action">
+                                @if (@_accountManager.CheckPermission(authorization.BoardId, e => e.PermissionAuthorizationUpdate))
+                                {
+                                    <a href="@_linkGenerator.GetPathByName("Board.Administration.View.AuthorizationUpdate", new { boardId = authorization.BoardId, authorizationId = authorization.AuthorizationId })">Update</a>
+                                }
+                                @if (@_accountManager.CheckPermission(authorization.BoardId, e => e.PermissionAuthorizationDelete))
+                                {
+                                    <a href="@_linkGenerator.GetPathByName("Board.Administration.View.AuthorizationDelete", new { boardId = authorization.BoardId, authorizationId = authorization.AuthorizationId })">Delete</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+        <footer>
+            <nav>
+                @for (var i = 1; i <= pageViewModel.PageMax; i++)
+                {
+                    @if (i == pageViewModel.Page)
+                    {
+                        <a>@i</a>
+                    }
+                    else
+                    {
+                        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Authorizations", new { boardId = pageViewModel.Board.BoardId, page = i })">@i</a>
+                    }
+                }
+            </nav>
+        </footer>
+    </article>
+</main>

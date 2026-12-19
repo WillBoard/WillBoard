@@ -4,6 +4,7 @@
     <Project Path="src/WillBoard.Core/WillBoard.Core.csproj" />
     <Project Path="src/WillBoard.Infrastructure/WillBoard.Infrastructure.csproj" />
     <Project Path="src/WillBoard.Web/WillBoard.Web.csproj" />
+    <Project Path="src/WillBoard.Web.Generators/WillBoard.Web.Generators.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/WillBoard.Tools.ImportCountryIp/WillBoard.Tools.ImportCountryIp.csproj" />

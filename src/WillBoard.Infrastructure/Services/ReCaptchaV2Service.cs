@@ -23,8 +23,28 @@ namespace WillBoard.Infrastructure.Services
         public async Task<bool> VerifyAsync(string secret, string value)
         {
             var client = _httpClientFactory.CreateClient();
-            var response = await client.GetStringAsync($"https://www.google.com/recaptcha/api/siteverify?secret={secret}&response={value}");
-            var deserializeResponse = JsonSerializer.Deserialize<ReCaptchaV2Response>(response, _jsonSerializerOptions);
+
+            var parameters = new Dictionary<string, string>
+            {
+                { "secret", secret },
+                { "response", value }
+            };
+            var postContent = new FormUrlEncodedContent(parameters);
+            var response = await client.PostAsync("https://www.google.com/recaptcha/api/siteverify", postContent);
+            var stringContent = await response.Content.ReadAsStringAsync();
+
+            if (string.IsNullOrEmpty(stringContent))
+            {
+                return false;
+            }
+
+            var deserializeResponse = JsonSerializer.Deserialize<ReCaptchaV2Response>(stringContent, _jsonSerializerOptions);
+
+            if (deserializeResponse is null)
+            {
+                return false;
+            }
+
             return deserializeResponse.Success;
         }
 

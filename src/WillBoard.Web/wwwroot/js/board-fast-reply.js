@@ -1,4 +1,4 @@
-﻿let fastReplyConfiguration = {
+let fastReplyConfiguration = {
     availability: true
 };
 
@@ -52,18 +52,18 @@ function activateFastReply(event) {
         var form = document.querySelector("section.post form");
         var closeFastReply = document.createElement("aside");
         closeFastReply.classList.add("close-fast");
-        closeFastReply.innerText = "";
+        closeFastReply.innerText = "\uE711";
         closeFastReply.addEventListener('click', removeFastReply);
         form.appendChild(closeFastReply);
 
         let moveFastReply = document.createElement("aside");
         moveFastReply.classList.add("move-fast");
-        moveFastReply.innerText = "";
+        moveFastReply.innerText = "\uE759";
         moveFastReply.addEventListener("mousedown", formDragStart);
         moveFastReply.addEventListener("touchstart", formDragStart);
         form.appendChild(moveFastReply);
 
-        document.addEventListener("scroll", chceckRemoveFastReply);
+        document.addEventListener("scroll", checkRemoveFastReply);
     }
 
     event.preventDefault();
@@ -77,10 +77,10 @@ function removeFastReply() {
     document.querySelector("section.post").style.left = null;
     document.querySelector("section.post form").removeChild(document.querySelector("section.post form aside.close-fast"));
     document.querySelector("section.post form").removeChild(document.querySelector("section.post form aside.move-fast"));
-    document.removeEventListener("scroll", chceckRemoveFastReply);
+    document.removeEventListener("scroll", checkRemoveFastReply);
 }
 
-function chceckRemoveFastReply() {
+function checkRemoveFastReply() {
     if (fastReplyState === true && window.pageYOffset < document.querySelector("header").offsetHeight) {
         removeFastReply();
     }

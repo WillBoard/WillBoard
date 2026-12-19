@@ -94,21 +94,18 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         {
                             var incomingPost = new Post(currentIncomingPost);
 
-                            foreach (var outcomingPostMention in incomingPost.OutcomingPostMentionCollection)
+                            var postMention = new PostMention()
                             {
-                                var postMention = new PostMention()
-                                {
-                                    OutcomingBoardId = incomingPost.BoardId,
-                                    OutcomingPostId = incomingPost.PostId,
-                                    OutcomingThreadId = incomingPost.ThreadId,
-                                    IncomingBoardId = post.BoardId,
-                                    IncomingPostId = post.PostId,
-                                    IncomingThreadId = post.ThreadId,
-                                    Active = true
-                                };
+                                OutcomingBoardId = incomingPost.BoardId,
+                                OutcomingPostId = incomingPost.PostId,
+                                OutcomingThreadId = incomingPost.ThreadId,
+                                IncomingBoardId = post.BoardId,
+                                IncomingPostId = post.PostId,
+                                IncomingThreadId = post.ThreadId,
+                                Active = true
+                            };
 
-                                incomingPost.OutcomingPostMentionCollection = incomingPost.OutcomingPostMentionCollection.Append(postMention);
-                            }
+                            incomingPost.OutcomingPostMentionCollection = incomingPost.OutcomingPostMentionCollection.Append(postMention);
 
                             incomingPost.MessageDynamic = _markupService.MarkupDynamicCustomEncode(_markupService.MarkupDynamicEncode(incomingPost.BoardId, incomingPost.PostId, incomingPost.ThreadId, incomingPost.MessageStatic, incomingPost.OutcomingPostMentionCollection), board.MarkupDynamicCustomCollection);
 
@@ -201,7 +198,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
                             foreach (var currentIncomingPostMention in currentOutcomingPost.IncomingPostMentionCollection)
                             {
-                                if (!(currentIncomingPostMention.OutcomingBoardId == currentPost.BoardId || currentIncomingPostMention.OutcomingPostId == currentPost.PostId))
+                                if (!(currentIncomingPostMention.OutcomingBoardId == currentPost.BoardId && currentIncomingPostMention.OutcomingPostId == currentPost.PostId))
                                 {
                                     incomingPostMentionCollection.Add(currentIncomingPostMention);
                                 }
@@ -714,7 +711,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
         {
             var postCollection = await GetAdaptedCollectionAsync(board);
 
-            return postCollection.FirstOrDefault(e => e.FileHash == fileHash && e.FileDeleted == false);
+            return postCollection.FirstOrDefault(e => e.FileHash.SequenceEqual(fileHash) && e.FileDeleted == false);
         }
     }
 

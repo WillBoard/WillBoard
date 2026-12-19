@@ -96,7 +96,7 @@ namespace WillBoard.Infrastructure.BackgroundServices
 
                 foreach (var postExcessive in postExcessiveCollection)
                 {
-                    var synchronizationMessageExcessive = new SynchronizationMessage()
+                    var presentationSynchronizationMessage = new PresentationSynchronizationMessage()
                     {
                         Event = SynchronizationEvent.Delete,
                         Data = new
@@ -107,7 +107,7 @@ namespace WillBoard.Infrastructure.BackgroundServices
                         }
                     };
 
-                    var administrationSynchronizationMessageExcessive = new AdministrationSynchronizationMessage()
+                    var inspectionSynchronizationMessage = new InspectionSynchronizationMessage()
                     {
                         Event = SynchronizationEvent.Delete,
                         Data = new
@@ -118,8 +118,8 @@ namespace WillBoard.Infrastructure.BackgroundServices
                         }
                     };
 
-                    _synchronizationService.Notify(synchronizationMessageExcessive, board.BoardId);
-                    _synchronizationService.Notify(administrationSynchronizationMessageExcessive, board.BoardId);
+                    _synchronizationService.Notify(presentationSynchronizationMessage, board.BoardId);
+                    _synchronizationService.Notify(inspectionSynchronizationMessage, board.BoardId);
                 }
             }
             catch (Exception exception)

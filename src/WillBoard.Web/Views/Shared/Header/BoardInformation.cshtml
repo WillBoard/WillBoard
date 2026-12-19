@@ -1,0 +1,11 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using WillBoard.Core.Managers
+@{
+    var _boardManager = GetRequiredService<BoardManager>();
+    var board = _boardManager.GetBoard();
+}
+
+@if (!string.IsNullOrEmpty(board.InformationHeader))
+{
+    <aside>@Raw(board.InformationHeader)</aside>
+}

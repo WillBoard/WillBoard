@@ -74,9 +74,9 @@ namespace WillBoard.Infrastructure.Services.Instance
             return captchaKey;
         }
 
-        public ReadOnlySpan<byte> GenerateCaptha(out string captchaValue)
+        public ReadOnlySpan<byte> GenerateCaptcha(out string captchaValue)
         {
-            captchaValue = new string(Enumerable.Repeat(_chars, Random.Shared.Next(5, 6)).Select(s => s[Random.Shared.Next(s.Length)]).ToArray());
+            captchaValue = new string(Enumerable.Repeat(_chars, Random.Shared.Next(5, 7)).Select(s => s[Random.Shared.Next(s.Length)]).ToArray());
 
             using (var surface = SKSurface.Create(_captchaImageInfo))
             {
@@ -123,7 +123,7 @@ namespace WillBoard.Infrastructure.Services.Instance
                 {
                     linePaint.Style = SKPaintStyle.Stroke;
                     linePaint.Color = new SKColor((byte)Random.Shared.Next(0, 256), (byte)Random.Shared.Next(0, 256), (byte)Random.Shared.Next(0, 256));
-                    linePaint.StrokeWidth = Random.Shared.Next(1, 2);
+                    linePaint.StrokeWidth = Random.Shared.Next(1, 3);
                     linePaint.IsAntialias = true;
 
                     canvas.DrawLine(Random.Shared.Next(-32, 0), Random.Shared.Next(-32, 96), Random.Shared.Next(256, 288), Random.Shared.Next(-32, 96), linePaint);
@@ -133,7 +133,7 @@ namespace WillBoard.Infrastructure.Services.Instance
                 {
                     linePaint.Style = SKPaintStyle.Stroke;
                     linePaint.Color = new SKColor((byte)Random.Shared.Next(0, 256), (byte)Random.Shared.Next(0, 256), (byte)Random.Shared.Next(0, 256));
-                    linePaint.StrokeWidth = Random.Shared.Next(1, 2);
+                    linePaint.StrokeWidth = Random.Shared.Next(1, 3);
                     linePaint.IsAntialias = true;
 
                     canvas.DrawLine(Random.Shared.Next(-32, 0), Random.Shared.Next(-32, 96), Random.Shared.Next(256, 288), Random.Shared.Next(-32, 96), linePaint);
@@ -143,7 +143,7 @@ namespace WillBoard.Infrastructure.Services.Instance
                 {
                     linePaint.Style = SKPaintStyle.Stroke;
                     linePaint.Color = new SKColor((byte)Random.Shared.Next(0, 256), (byte)Random.Shared.Next(0, 256), (byte)Random.Shared.Next(0, 256));
-                    linePaint.StrokeWidth = Random.Shared.Next(1, 2);
+                    linePaint.StrokeWidth = Random.Shared.Next(1, 3);
                     linePaint.IsAntialias = true;
 
                     canvas.DrawLine(Random.Shared.Next(-32, 0), Random.Shared.Next(-32, 96), Random.Shared.Next(256, 288), Random.Shared.Next(-32, 96), linePaint);

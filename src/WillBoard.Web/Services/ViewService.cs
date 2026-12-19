@@ -2,10 +2,8 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using WillBoard.Application.Administration.Queries.BoardViewClassic;
-using WillBoard.Application.Board.Queries.Classic;
-using WillBoard.Application.ViewModels;
 using WillBoard.Core.Consts;
+using WillBoard.Core.Enums;
 using WillBoard.Core.Interfaces.Services;
 using WillBoard.Core.Managers;
 
@@ -29,27 +27,15 @@ namespace WillBoard.Web.Services
             _localizationService = localizationService;
         }
 
-        public string GenerateViewConfiguration(BoardViewModel model)
+        public string GenerateViewConfiguration(BoardViewType boardViewType, bool boardSynchronization)
         {
             using (var stream = new MemoryStream())
             {
                 using (var writer = new Utf8JsonWriter(stream, _jsonWriterOptions))
                 {
                     writer.WriteStartObject();
-                    writer.WriteNumber("viewType", ((uint)model.ViewType));
-                    writer.WriteNumber("boardViewType", ((uint)model.BoardViewType));
-
-                    var classicViewModel = model as ClassicViewModel;
-                    if (classicViewModel is not null)
-                    {
-                        writer.WriteNumber("pageCurrent", ((uint)classicViewModel.PageCurrent));
-                    }
-
-                    var boardViewClassicViewModel = model as BoardViewClassicViewModel;
-                    if (boardViewClassicViewModel is not null)
-                    {
-                        writer.WriteNumber("pageCurrent", ((uint)boardViewClassicViewModel.PageCurrent));
-                    }
+                    writer.WriteNumber("boardViewType", (uint)boardViewType);
+                    writer.WriteBoolean("boardSynchronization", boardSynchronization);
 
                     writer.WriteEndObject();
                 }
@@ -148,7 +134,7 @@ namespace WillBoard.Web.Services
                     writer.WriteStartObject();
                     writer.WriteString("name", "file");
                     writer.WriteBoolean("availability", board.ThreadFieldFileAvailability);
-                    if (board.ThreadFieldMessageAvailability)
+                    if (board.ThreadFieldFileAvailability)
                     {
                         writer.WriteBoolean("requirement", board.ThreadFieldFileRequirement);
                         writer.WriteString("typeCollection", string.Join(", ", board.ThreadFieldFileTypeCollection));
@@ -217,7 +203,7 @@ namespace WillBoard.Web.Services
                     writer.WriteStartObject();
                     writer.WriteString("name", "file");
                     writer.WriteBoolean("availability", board.ReplyFieldFileAvailability);
-                    if (board.ReplyFieldMessageAvailability)
+                    if (board.ReplyFieldFileAvailability)
                     {
                         writer.WriteBoolean("requirement", board.ReplyFieldFileRequirement);
                         writer.WriteString("typeCollection", string.Join(", ", board.ReplyFieldFileTypeCollection));
@@ -272,7 +258,7 @@ namespace WillBoard.Web.Services
             var name = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Name);
             var subject = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Subject);
             var email = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Email);
-            var password = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.ErrorPassword);
+            var password = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Password);
             var message = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Message);
             var captcha = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Captcha);
             var hidePreview = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.HidePreview);
@@ -325,7 +311,7 @@ namespace WillBoard.Web.Services
             }
         }
 
-        public async Task<string> GenerateAccount()
+        public string GenerateAccount()
         {
             var account = _accountManager.GetAccount();
 
@@ -345,7 +331,7 @@ namespace WillBoard.Web.Services
             }
         }
 
-        public async Task<string> GenerateAuthorization()
+        public string GenerateAuthorization()
         {
             var account = _accountManager.GetAccount();
             var board = _boardManager.GetBoard();

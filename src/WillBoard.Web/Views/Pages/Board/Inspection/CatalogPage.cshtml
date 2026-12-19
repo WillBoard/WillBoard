@@ -1,0 +1,39 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Inspection.View.Queries.GetCatalog
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Interfaces.Services
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _boardManager = GetRequiredService<BoardManager>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _localizationService = GetRequiredService<ILocalizationService>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardInspectionLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetCatalogViewModel>();
+    var board = _boardManager.GetBoard();
+    var reply = await _localizationService.GetLocalizationAsync(board.Language, "Reply");
+    _viewModelManager.SetLayoutViewModel(new BoardInspectionLayoutViewModel()
+    {
+        Title = $"/{board.BoardId}/ - {board.Name}",
+        BoardViewType = BoardViewType.Catalog
+    });
+}
+
+<main class="catalog">
+    @foreach (var thread in pageViewModel.ThreadCollection)
+    {
+        @await PartialAsync("/Views/Shared/Main/CatalogThread.cshtml", new PostViewModel()
+        {
+            Post = thread
+        })
+    }
+</main>
+
+<footer>
+    @await PartialAsync("/Views/Shared/Footer/BoardFooter.cshtml")
+    @await PartialAsync("/Views/Shared/Footer/ApplicationFooter.cshtml")
+</footer>
