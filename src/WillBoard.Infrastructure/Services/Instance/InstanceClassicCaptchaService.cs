@@ -88,33 +88,43 @@ namespace WillBoard.Infrastructure.Services.Instance
 
                 using (var textPaint = new SKPaint())
                 {
+
                     textPaint.IsAntialias = true;
 
-                    var textFont = new SKFont();
-                    textFont.Size = Random.Shared.Next(22, 26);
-                    textFont.Typeface = _typeface;
+                    using (var textFont = new SKFont())
+                    {
 
-                    float xCenter = _captchaImageInfo.Width / 2;
-                    float yCenter = _captchaImageInfo.Height / 2;
+                        textFont.Size = Random.Shared.Next(22, 26);
+                        textFont.Typeface = _typeface;
 
-                    textFont.MeasureText(captchaValue, out var textBounds, textPaint);
-                    float xText = xCenter - textBounds.MidX;
-                    float yText = yCenter - textBounds.MidY;
+                        float xCenter = _captchaImageInfo.Width / 2;
+                        float yCenter = _captchaImageInfo.Height / 2;
 
-                    textPaint.Shader = SKShader.CreateLinearGradient(
-                                new SKPoint(textBounds.Left, textBounds.Top),
-                                new SKPoint(textBounds.Right, textBounds.Bottom),
-                                new SKColor[] { new SKColor((byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(128, 160)),
-                                                new SKColor((byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(128, 160)) },
-                                null,
-                                SKShaderTileMode.Repeat);
+                        textFont.MeasureText(captchaValue, out var textBounds, textPaint);
+                        float xText = xCenter - textBounds.MidX;
+                        float yText = yCenter - textBounds.MidY;
 
-                    canvas.Translate(xCenter, yCenter);
-                    var xDegrees = (double)Random.Shared.Next(-20, 20);
-                    var yDegrees = (double)Random.Shared.Next(-20, 20);
-                    canvas.Skew((float)Math.Tan(Math.PI * xDegrees / 180), (float)Math.Tan(Math.PI * yDegrees / 180));
-                    canvas.Translate(-xCenter, -yCenter);
-                    canvas.DrawText(captchaValue, xText + Random.Shared.Next(-60, 60), yText, SKTextAlign.Left, textFont, textPaint);
+                        using (var textShader = SKShader.CreateLinearGradient(
+                                    new SKPoint(textBounds.Left, textBounds.Top),
+                                    new SKPoint(textBounds.Right, textBounds.Bottom),
+                                    new SKColor[]
+                                    {
+                                    new SKColor((byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(128, 160)),
+                                    new SKColor((byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(128, 160))
+                                    },
+                                    null,
+                                    SKShaderTileMode.Repeat))
+                        {
+                            textPaint.Shader = textShader;
+
+                            canvas.Translate(xCenter, yCenter);
+                            var xDegrees = (double)Random.Shared.Next(-20, 20);
+                            var yDegrees = (double)Random.Shared.Next(-20, 20);
+                            canvas.Skew((float)Math.Tan(Math.PI * xDegrees / 180), (float)Math.Tan(Math.PI * yDegrees / 180));
+                            canvas.Translate(-xCenter, -yCenter);
+                            canvas.DrawText(captchaValue, xText + Random.Shared.Next(-60, 60), yText, SKTextAlign.Left, textFont, textPaint);
+                        }
+                    }
                 }
 
                 canvas.ResetMatrix();
@@ -149,15 +159,15 @@ namespace WillBoard.Infrastructure.Services.Instance
                     canvas.DrawLine(Random.Shared.Next(-32, 0), Random.Shared.Next(-32, 96), Random.Shared.Next(256, 288), Random.Shared.Next(-32, 96), linePaint);
                 }
 
+                using (var noiseShader = SKShader.CreatePerlinNoiseTurbulence((float)Random.Shared.NextDouble(), (float)Random.Shared.NextDouble(), 1, (float)Random.Shared.NextDouble(), new SKPointI(256, 64)))
                 using (var noisePaint = new SKPaint())
                 {
-                    noisePaint.Shader = SKShader.CreatePerlinNoiseTurbulence((float)Random.Shared.NextDouble(), (float)Random.Shared.NextDouble(), 1, (float)Random.Shared.NextDouble(), new SKPointI(256, 64));
+                    noisePaint.Shader = noiseShader;
                     canvas.DrawRect(new SKRect(0, 0, 256, 64), noisePaint);
                 }
 
-                var imageOutput = surface.Snapshot();
-
-                using (SKData dataOutput = imageOutput.Encode(SKEncodedImageFormat.Png, 100))
+                using (var imageOutput = surface.Snapshot())
+                using (var dataOutput = imageOutput.Encode(SKEncodedImageFormat.Png, 100))
                 {
                     return new ReadOnlySpan<byte>(dataOutput.ToArray());
                 }

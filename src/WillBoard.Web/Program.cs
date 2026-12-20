@@ -129,16 +129,15 @@ namespace WillBoard.Web
 
                 webApplication.UseMiddleware<IpNumberMiddleware>();
 
-                Routings.System.PresentationRouting.RegisterView(webApplication);
-                Routings.System.IdentificationRouting.RegisterView(webApplication);
-                Routings.System.AdministrationRouting.RegisterApi(webApplication);
-                Routings.System.AdministrationRouting.RegisterView(webApplication);
+                Routings.System.Presentation.ViewRouting.Register(webApplication);
+                Routings.System.Identification.ViewRouting.Register(webApplication);
+                Routings.System.Administration.ViewRouting.Register(webApplication);
 
-                Routings.Board.PresentationRouting.RegisterApi(webApplication);
-                Routings.Board.PresentationRouting.RegisterView(webApplication);
-                Routings.Board.AdministrationRouting.RegisterView(webApplication);
-                Routings.Board.InspectionRouting.RegisterApi(webApplication);
-                Routings.Board.InspectionRouting.RegisterView(webApplication);
+                Routings.Board.Presentation.ApiRouting.Register(webApplication);
+                Routings.Board.Presentation.ViewRouting.Register(webApplication);
+                Routings.Board.Administration.ViewRouting.Register(webApplication);
+                Routings.Board.Inspection.ApiRouting.Register(webApplication);
+                Routings.Board.Inspection.ViewRouting.Register(webApplication);
 
                 webApplication.Run();
             }
