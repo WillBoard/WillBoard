@@ -68,7 +68,7 @@
                         <tr>
                             <th>@nameof(UpdateBanCommandHandlerRequest.Appeal)</th>
                             <td>
-                                <input type="checkbox" name="@nameof(UpdateBanCommandHandlerRequest.Appeal)" value="true" @(pageViewModel.Ban.Appeal ? "checked" : "") />
+                                <input type="checkbox" name="@nameof(UpdateBanCommandHandlerRequest.Appeal)" value="true" @(pageViewModel.Ban.Appeal == true ? "checked" : "") />
                             </td>
                         </tr>
                         <tr>

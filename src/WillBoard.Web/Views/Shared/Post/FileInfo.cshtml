@@ -1,5 +1,5 @@
 @inherits WillBoard.Web.Rendering.RazorView<Post>
-@using WillBoard.Core.Consts
+@using WillBoard.Core.Constants
 @using WillBoard.Core.Entities
 @using WillBoard.Core.Interfaces.Services
 @using WillBoard.Core.Managers
@@ -12,9 +12,9 @@
     var fileTitle = $@"{FormatUtility.FormatDataSize(Model.FileSize)}{(Model.FileWidth == 0 || Model.FileHeight == 0 ? "" : $@" {Model.FileWidth}x{Model.FileHeight}")}{(Model.FileDuration == 0 ? "" : $@" {String.Format("{0:0.00}", Model.FileDuration)}s")} ""{Model.FileNameOriginal}"" ({@Model.FileMimeType})";
 }
 
-@if (Model.File)
+@if (Model.File == true)
 {
-    if (!Model.FileDeleted)
+    if (Model.FileDeleted == false)
     {
         <a class="file" title="@fileTitle" href="/boards/@Model.BoardId/source/@Model.FileName">
             <span>@Model.FileNameOriginal.Substring(0, Model.FileNameOriginal.LastIndexOf("."))</span>

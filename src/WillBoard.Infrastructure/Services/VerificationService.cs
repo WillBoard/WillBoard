@@ -31,7 +31,7 @@ namespace WillBoard.Infrastructure.Services
 
         public async Task<bool> CheckAsync(bool thread, IpVersion ipVersion, UInt128 ipNumber, Board board)
         {
-            if (thread)
+            if (thread == true)
             {
                 if (board.ThreadFieldVerificationMode == VerificationMode.Always)
                 {
@@ -44,7 +44,7 @@ namespace WillBoard.Infrastructure.Services
                     {
                         var verificationCollection = await _verificationCache.GetBoardUnexpiredCollectionAsync(board.BoardId, ipVersion, ipNumber);
 
-                        if (verificationCollection.Any(v => v.Expiration > _dateTimeProvider.UtcNow))
+                        if (verificationCollection.Any(v => v.Expiration > _dateTimeProvider.UtcNow) == true)
                         {
                             return false;
                         }
@@ -57,7 +57,7 @@ namespace WillBoard.Infrastructure.Services
                     {
                         var verificationCollection = await _verificationCache.GetSystemUnexpiredCollectionAsync(ipVersion, ipNumber);
 
-                        if (verificationCollection.Any(v => v.Expiration > _dateTimeProvider.UtcNow))
+                        if (verificationCollection.Any(v => v.Expiration > _dateTimeProvider.UtcNow) == true)
                         {
                             return false;
                         }
@@ -81,7 +81,7 @@ namespace WillBoard.Infrastructure.Services
                     {
                         var verificationCollection = await _verificationCache.GetBoardUnexpiredCollectionAsync(board.BoardId, ipVersion, ipNumber);
 
-                        if (verificationCollection.Any(v => v.Expiration > _dateTimeProvider.UtcNow))
+                        if (verificationCollection.Any(v => v.Expiration > _dateTimeProvider.UtcNow) == true)
                         {
                             return false;
                         }
@@ -94,7 +94,7 @@ namespace WillBoard.Infrastructure.Services
                     {
                         var verificationCollection = await _verificationCache.GetSystemUnexpiredCollectionAsync(ipVersion, ipNumber);
 
-                        if (verificationCollection.Any(v => v.Expiration > _dateTimeProvider.UtcNow))
+                        if (verificationCollection.Any(v => v.Expiration > _dateTimeProvider.UtcNow) == true)
                         {
                             return false;
                         }
@@ -111,28 +111,29 @@ namespace WillBoard.Infrastructure.Services
 
         public async Task<bool> VerifyAsync(bool thread, IpVersion ipVersion, UInt128 ipNumber, Board board, string key, string value)
         {
-            if ((board.ReplyFieldVerificationMode == VerificationMode.None && !thread) || (board.ThreadFieldVerificationMode == VerificationMode.None && thread))
+            if ((board.ReplyFieldVerificationMode == VerificationMode.None && thread == false) || (board.ThreadFieldVerificationMode == VerificationMode.None && thread == true))
             {
                 return true;
             }
 
-            if ((board.ReplyFieldVerificationMode == VerificationMode.Always && !thread) || (board.ThreadFieldVerificationMode == VerificationMode.Always && thread))
+            if ((board.ReplyFieldVerificationMode == VerificationMode.Always && thread == false) || (board.ThreadFieldVerificationMode == VerificationMode.Always && thread == true))
             {
                 var verifyTypeResult = await VerifyTypeAsync(board.FieldVerificationType, key, value, board.VerificationSecretKey);
                 return verifyTypeResult;
             }
-            else if ((board.ReplyFieldVerificationMode == VerificationMode.Local && !thread) ||
-                (board.ReplyFieldVerificationMode == VerificationMode.Global && !thread) ||
-                (board.ThreadFieldVerificationMode == VerificationMode.Local && thread) ||
-                (board.ThreadFieldVerificationMode == VerificationMode.Global && thread))
+            else if ((board.ReplyFieldVerificationMode == VerificationMode.Local && thread == false) ||
+                (board.ReplyFieldVerificationMode == VerificationMode.Global && thread == false) ||
+                (board.ThreadFieldVerificationMode == VerificationMode.Local && thread == true) ||
+                (board.ThreadFieldVerificationMode == VerificationMode.Global && thread == true))
             {
-                if (!await CheckAsync(thread, ipVersion, ipNumber, board))
+                var isVerificationRequired = await CheckAsync(thread, ipVersion, ipNumber, board);
+                if (isVerificationRequired == false)
                 {
                     return true;
                 }
 
                 var verifyTypeResult = await VerifyTypeAsync(board.FieldVerificationType, key, value, board.VerificationSecretKey);
-                if (!verifyTypeResult)
+                if (verifyTypeResult == false)
                 {
                     return false;
                 }
@@ -145,10 +146,10 @@ namespace WillBoard.Infrastructure.Services
                     Creation = _dateTimeProvider.UtcNow
                 };
 
-                if ((board.ThreadFieldVerificationMode == VerificationMode.Local && thread) || (board.ReplyFieldVerificationMode == VerificationMode.Local && !thread))
+                if ((board.ThreadFieldVerificationMode == VerificationMode.Local && thread == true) || (board.ReplyFieldVerificationMode == VerificationMode.Local && thread == false))
                 {
                     verification.BoardId = board.BoardId;
-                    if (thread)
+                    if (thread == true)
                     {
                         verification.Expiration = verification.Creation.AddSeconds(board.ThreadFieldVerificationLocalTime);
                     }
@@ -165,7 +166,7 @@ namespace WillBoard.Infrastructure.Services
 
                 await _verificationRepository.CreateAsync(verification);
 
-                if (verification.BoardId == null)
+                if (verification.BoardId is null)
                 {
                     await _verificationCache.RemoveSystemUnexpiredCollectionAsync(verification.IpVersion, verification.IpNumber);
                 }
@@ -184,7 +185,7 @@ namespace WillBoard.Infrastructure.Services
         {
             if (verificationType == VerificationType.ClassicCaptcha)
             {
-                if (string.IsNullOrEmpty(key))
+                if (string.IsNullOrEmpty(key) == true)
                 {
                     return _classicCaptchaService.Verify(value, value);
                 }

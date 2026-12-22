@@ -18,9 +18,9 @@ namespace WillBoard.Infrastructure.TypeHandlers
 
         public override void SetValue(IDbDataParameter parameter, Guid value)
         {
-            byte[] guid = new byte[16];
-            NetworkByteOrder.WriteUuid(guid, value);
-            parameter.Value = guid;
+            byte[] guidByteArray = new byte[16];
+            NetworkByteOrder.WriteUuid(guidByteArray, value);
+            parameter.Value = guidByteArray;
         }
     }
 }

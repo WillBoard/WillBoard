@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Interfaces.Repositories;
@@ -28,18 +28,18 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Dele
         public async ValueTask<Status<InternalError>> Handle(DeleteInvitationCommandHandlerRequest request, CancellationToken cancellationToken)
         {
             var board = await _boardCache.GetAsync(request.BoardId);
-            if (board == null)
+            if (board is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionInvitationDelete))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionInvitationDelete) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var invitation = await _invitationCache.GetBoardAsync(board.BoardId, request.InvitationId);
-            if (invitation == null)
+            if (invitation is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }

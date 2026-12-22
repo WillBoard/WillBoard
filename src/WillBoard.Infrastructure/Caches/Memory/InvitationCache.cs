@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<Invitation> GetAccountAsync(Guid accountId, Guid invitationId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Account_{accountId}_{invitationId}", out Invitation invitation))
+            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Account_{accountId}_{invitationId}", out Invitation invitation) == true)
             {
                 return invitation;
             }
@@ -35,7 +35,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetInvitationLockAsync($"Cache_GetAccount_{accountId}_{invitationId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Account_{accountId}_{invitationId}", out invitation))
+                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Account_{accountId}_{invitationId}", out invitation) == true)
                     {
                         return invitation;
                     }
@@ -78,7 +78,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Invitation>> GetAccountCollectionAsync(Guid accountId, int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCollection_{accountId}_{skip}_{take}", out IEnumerable<Invitation> invitationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCollection_{accountId}_{skip}_{take}", out IEnumerable<Invitation> invitationCollection) == true)
             {
                 return invitationCollection;
             }
@@ -86,7 +86,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetInvitationLockAsync($"Cache_GetAccountCollection_{accountId}_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCollection_{accountId}_{skip}_{take}", out invitationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCollection_{accountId}_{skip}_{take}", out invitationCollection) == true)
                     {
                         return invitationCollection;
                     }
@@ -124,7 +124,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetAccountCountAsync(Guid accountId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCount_{accountId}", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCount_{accountId}", out int count) == true)
             {
                 return count;
             }
@@ -132,7 +132,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetInvitationLockAsync($"Cache_GetAccountCount_{accountId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCount_{accountId}", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCount_{accountId}", out count) == true)
                     {
                         return count;
                     }
@@ -167,7 +167,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<Invitation> GetBoardAsync(string boardId, Guid invitationId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Board_{boardId}_{invitationId}", out Invitation invitation))
+            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Board_{boardId}_{invitationId}", out Invitation invitation) == true)
             {
                 return invitation;
             }
@@ -175,7 +175,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetInvitationLockAsync($"Cache_GetBoard_{boardId}_{invitationId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Board_{boardId}_{invitationId}", out invitation))
+                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Board_{boardId}_{invitationId}", out invitation) == true)
                     {
                         return invitation;
                     }
@@ -210,7 +210,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Invitation>> GetBoardCollectionAsync(string boardId, int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Invitation> invitationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Invitation> invitationCollection) == true)
             {
                 return invitationCollection;
             }
@@ -218,7 +218,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetInvitationLockAsync($"Cache_GetBoardCollection_{boardId}_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCollection_{boardId}_{skip}_{take}", out invitationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCollection_{boardId}_{skip}_{take}", out invitationCollection) == true)
                     {
                         return invitationCollection;
                     }
@@ -248,7 +248,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetBoardCountAsync(string boardId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCount_{boardId}", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCount_{boardId}", out int count) == true)
             {
                 return count;
             }
@@ -256,7 +256,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetInvitationLockAsync($"Cache_GetBoardCount_{boardId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCount_{boardId}", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCount_{boardId}", out count) == true)
                     {
                         return count;
                     }

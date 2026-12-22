@@ -145,7 +145,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
 
             var post = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, PostId = postId }, transaction: transaction);
 
-            if (post == null)
+            if (post is null)
             {
                 return post;
             }
@@ -189,13 +189,13 @@ namespace WillBoard.Infrastructure.Repositories.MySql
             }
         }
 
-        public async Task<Post> ReadByFileHashAsync(string boardId, byte[] fileHash)
+        public async Task<Post> ReadByFileHashAsync(string boardId, byte[] fileHashByteArray)
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
                 var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND FileHash = @FileHash AND FileDeleted = 0 ORDER BY Creation DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
 
-                var result = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, FileHash = fileHash });
+                var result = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, FileHash = fileHashByteArray });
 
                 return result;
             }
@@ -237,9 +237,9 @@ namespace WillBoard.Infrastructure.Repositories.MySql
             }
         }
 
-        public async Task<IEnumerable<Post>> ReadExpiredExcessiveCollectionAsync(string boardId, int threadExcessiveTimeMax)
+        public async Task<IEnumerable<Post>> ReadExpiredExcessiveCollectionAsync(string boardId, int threadExcessiveTimeMaximum)
         {
-            var result = new List<Post>();
+            var expiredPostCollection = new List<Post>();
 
             using (var dbConnection = _sqlConnectionService.Connection)
             {
@@ -247,28 +247,28 @@ namespace WillBoard.Infrastructure.Repositories.MySql
 
                 var threadCollection = await dbConnection.QueryAsync<Post>(sql, new { BoardId = boardId });
 
-                var expiredThreadCollection = threadCollection.Where(e => e.Excessive != null && e.Excessive.Value.AddSeconds(threadExcessiveTimeMax) < _dateTimeProvider.UtcNow).ToList();
+                var expiredThreadCollection = threadCollection.Where(p => p.Excessive is not null && p.Excessive.Value.AddSeconds(threadExcessiveTimeMaximum) < _dateTimeProvider.UtcNow).ToList();
 
-                result.AddRange(expiredThreadCollection);
+                expiredPostCollection.AddRange(expiredThreadCollection);
 
-                var expiredThreadIdCollection = expiredThreadCollection.Select(e => e.PostId);
+                var expiredThreadIdCollection = expiredThreadCollection.Select(p => p.PostId);
 
                 var sqlReply = $"SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IN @ThreadId";
 
                 var replyCollection = await dbConnection.QueryAsync<Post>(sqlReply, new { BoardId = boardId, ThreadId = expiredThreadIdCollection });
 
-                result.AddRange(replyCollection);
+                expiredPostCollection.AddRange(replyCollection);
 
-                return result;
+                return expiredPostCollection;
             }
         }
 
-        public async Task<IEnumerable<Post>> ReadUnanonymizedCollectionAsync(string boardId, int anonymizationTimeMax)
+        public async Task<IEnumerable<Post>> ReadUnanonymizedCollectionAsync(string boardId, int anonymizationTimeMaximum)
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
                 var dateTime = _dateTimeProvider.UtcNow;
-                dateTime = dateTime.AddSeconds(anonymizationTimeMax * -1);
+                dateTime = dateTime.AddSeconds(anonymizationTimeMaximum * -1);
 
                 var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND IpNumber != 0 AND Creation < @DateTime;";
 

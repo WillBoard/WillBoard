@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<Authentication> GetAsync(Guid accountId, Guid authenticationId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Authentication)}_{accountId}_{authenticationId}", out Authentication authentication))
+            if (_memoryCache.TryGetValue($"{nameof(Authentication)}_{accountId}_{authenticationId}", out Authentication authentication) == true)
             {
                 return authentication;
             }
@@ -35,7 +35,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAuthenticationLockAsync($"Cache_Get_{accountId}_{authenticationId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Authentication)}_{accountId}_{authenticationId}", out authentication))
+                    if (_memoryCache.TryGetValue($"{nameof(Authentication)}_{accountId}_{authenticationId}", out authentication) == true)
                     {
                         return authentication;
                     }
@@ -70,7 +70,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Authentication>> GetCollectionAsync(Guid accountId, int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Authentication)}_Collection_{accountId}_{skip}_{take}", out IEnumerable<Authentication> authenticationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Authentication)}_Collection_{accountId}_{skip}_{take}", out IEnumerable<Authentication> authenticationCollection) == true)
             {
                 return authenticationCollection;
             }
@@ -78,7 +78,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAuthenticationLockAsync($"Cache_GetCollection_{accountId}_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Authentication)}_Collection_{accountId}_{skip}_{take}", out authenticationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Authentication)}_Collection_{accountId}_{skip}_{take}", out authenticationCollection) == true)
                     {
                         return authenticationCollection;
                     }
@@ -108,7 +108,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetCountAsync(Guid accountId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Authentication)}_Count_{accountId}", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Authentication)}_Count_{accountId}", out int count) == true)
             {
                 return count;
             }
@@ -116,7 +116,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAuthenticationLockAsync($"Cache_GetCount_{accountId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Authentication)}_Count_{accountId}", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Authentication)}_Count_{accountId}", out count) == true)
                     {
                         return count;
                     }

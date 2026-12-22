@@ -28,13 +28,13 @@ namespace WillBoard.Infrastructure.Caches.Memory
         public async Task<Navigation> GetAsync(Guid navigationId)
         {
             var navigationCollection = await GetCollectionAsync();
-            var navigation = navigationCollection.Where(e => e.NavigationId == navigationId).FirstOrDefault();
+            var navigation = navigationCollection.Where(n => n.NavigationId == navigationId).FirstOrDefault();
             return navigation;
         }
 
         public async Task<IEnumerable<Navigation>> GetCollectionAsync()
         {
-            if (_memoryCache.TryGetValue($"{nameof(Navigation)}_Collection", out IEnumerable<Navigation> navigationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Navigation)}_Collection", out IEnumerable<Navigation> navigationCollection) == true)
             {
                 return navigationCollection;
             }
@@ -42,7 +42,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetNavigationLockAsync($"Cache_GetCollection"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Navigation)}_Collection", out navigationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Navigation)}_Collection", out navigationCollection) == true)
                     {
                         return navigationCollection;
                     }

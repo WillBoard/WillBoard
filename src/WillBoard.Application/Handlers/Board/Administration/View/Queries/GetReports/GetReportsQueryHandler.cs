@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -30,25 +30,25 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetRe
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Result<GetReportsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionReportRead))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionReportRead) == false)
             {
                 return Result<GetReportsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var reportCount = await _reportCache.GetBoardCountAsync(board.BoardId);
-            var pageMax = 1;
+            var pageTotal = 1;
 
             if (reportCount > 0)
             {
-                pageMax = ((reportCount - 1) / 100) + 1;
+                pageTotal = ((reportCount - 1) / 100) + 1;
             }
 
-            if (request.Page < 1 || request.Page > pageMax)
+            if (request.Page < 1 || request.Page > pageTotal)
             {
                 return Result<GetReportsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -66,8 +66,8 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetRe
             {
                 Board = board,
                 ReportDictionary = reportDictionary,
-                Page = request.Page,
-                PageMax = pageMax
+                PageCurrent = request.Page,
+                PageTotal = pageTotal
             };
 
             var response = new GetReportsQueryHandlerResponse()

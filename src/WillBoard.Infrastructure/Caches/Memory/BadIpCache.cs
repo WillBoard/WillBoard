@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<BadIp> GetAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BadIp)}_{ipVersion}_{ipNumber}", out BadIp badIp))
+            if (_memoryCache.TryGetValue($"{nameof(BadIp)}_{ipVersion}_{ipNumber}", out BadIp badIp) == true)
             {
                 return badIp;
             }
@@ -35,7 +35,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBadIpLockAsync($"Cache_Get_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BadIp)}_{ipVersion}_{ipNumber}", out badIp))
+                    if (_memoryCache.TryGetValue($"{nameof(BadIp)}_{ipVersion}_{ipNumber}", out badIp) == true)
                     {
                         return badIp;
                     }

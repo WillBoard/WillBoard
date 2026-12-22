@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Managers;
@@ -24,12 +24,12 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetCr
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Result<GetCreateInvitationQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionInvitationCreate))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionInvitationCreate) == false)
             {
                 return Result<GetCreateInvitationQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(403, TranslationKey.ErrorForbidden));
             }

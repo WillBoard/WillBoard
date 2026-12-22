@@ -4,13 +4,13 @@ namespace WillBoard.Core.Utilities
 {
     public static class HashUtility
     {
-        public static string Serialize(byte[] hash)
+        public static string Serialize(byte[] hashByteArray)
         {
             StringBuilder stringBuilder = new StringBuilder();
 
-            for (int i = 0; i < hash.Length; i++)
+            for (int hi = 0; hi < hashByteArray.Length; hi++)
             {
-                stringBuilder.Append(hash[i].ToString("x2"));
+                stringBuilder.Append(hashByteArray[hi].ToString("x2"));
             }
 
             return stringBuilder.ToString();

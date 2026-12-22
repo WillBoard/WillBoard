@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -26,7 +26,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetDe
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Result<GetDeleteIpPostsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -36,12 +36,12 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetDe
                 return Result<GetDeleteIpPostsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorInvalidIpVersion));
             }
 
-            if (!UInt128.TryParse(request.IpNumber, out UInt128 ipNumber))
+            if (UInt128.TryParse(request.IpNumber, out UInt128 ipNumber) == false)
             {
                 return Result<GetDeleteIpPostsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorInvalidIpNumber));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionIpDeletePosts))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionIpDeletePosts) == false)
             {
                 return Result<GetDeleteIpPostsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(403, TranslationKey.ErrorForbidden));
             }

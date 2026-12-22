@@ -1,7 +1,7 @@
 @inherits WillBoard.Web.Rendering.RazorView
 @using Microsoft.AspNetCore.Routing
 @using WillBoard.Application.Handlers.Board.Presentation.View.Queries.GetCreateReport
-@using WillBoard.Core.Consts
+@using WillBoard.Core.Constants
 @using WillBoard.Core.Interfaces.Caches
 @using WillBoard.Core.Interfaces.Services
 @using WillBoard.Core.Managers
@@ -34,8 +34,8 @@
                 <input type="text" name="reason" placeholder="@await _localizationService.GetLocalizationAsync(board.Language, "Reason")" />
             </p>
             <p class="center">
-                <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.ReportBoard", new { boardId = pageViewModel.Post.BoardId, postId = pageViewModel.Post.PostId })" @(board.ReportBoardAvailability ? "" : "disabled")>@await _localizationService.GetLocalizationAsync(board.Language, "Board")</button>
-                <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.ReportSystem", new { boardId = pageViewModel.Post.BoardId, postId = pageViewModel.Post.PostId })" @(reportSystemAvailability.Value ? "" : "disabled")>@await _localizationService.GetLocalizationAsync(board.Language, "System")</button>
+                <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.ReportBoard", new { boardId = pageViewModel.Post.BoardId, postId = pageViewModel.Post.PostId })" @(board.ReportBoardAvailability == true ? "" : "disabled")>@await _localizationService.GetLocalizationAsync(board.Language, "Board")</button>
+                <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.ReportSystem", new { boardId = pageViewModel.Post.BoardId, postId = pageViewModel.Post.PostId })" @(reportSystemAvailability.Value == true ? "" : "disabled")>@await _localizationService.GetLocalizationAsync(board.Language, "System")</button>
             </p>
         </form>
     </section>

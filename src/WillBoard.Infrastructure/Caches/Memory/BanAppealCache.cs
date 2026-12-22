@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<BanAppeal> GetSystemAsync(Guid banAppealId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_System_{banAppealId}", out BanAppeal banAppeal))
+            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_System_{banAppealId}", out BanAppeal banAppeal) == true)
             {
                 return banAppeal;
             }
@@ -35,7 +35,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanAppealLockAsync($"Cache_GetSystem_{banAppealId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_System_{banAppealId}", out banAppeal))
+                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_System_{banAppealId}", out banAppeal) == true)
                     {
                         return banAppeal;
                     }
@@ -70,20 +70,20 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<BanAppeal>> GetSystemBanCollectionAsync(Guid banId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_SystemBanCollection_{banId}", out IEnumerable<BanAppeal> banAppeal))
+            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_SystemBanCollection_{banId}", out IEnumerable<BanAppeal> banAppealCollection) == true)
             {
-                return banAppeal;
+                return banAppealCollection;
             }
             else
             {
                 using (await _lockManager.GetBanAppealLockAsync($"Cache_GetSystemBanCollection_{banId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_SystemBanCollection_{banId}", out banAppeal))
+                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_SystemBanCollection_{banId}", out banAppealCollection) == true)
                     {
-                        return banAppeal;
+                        return banAppealCollection;
                     }
 
-                    banAppeal = await _banAppealRepository.ReadSystemBanCollectionAsync(banId);
+                    banAppealCollection = await _banAppealRepository.ReadSystemBanCollectionAsync(banId);
 
                     var memoryCacheEntryOptions = new MemoryCacheEntryOptions()
                     {
@@ -94,9 +94,9 @@ namespace WillBoard.Infrastructure.Caches.Memory
                     var cancellationTokenSource = _cancellationTokenManager.GetBanAppealCancellationTokenSource("Cache_GetSystemBanCollection");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
-                    _memoryCache.Set($"{nameof(BanAppeal)}_SystemBanCollection_{banId}", banAppeal, memoryCacheEntryOptions);
+                    _memoryCache.Set($"{nameof(BanAppeal)}_SystemBanCollection_{banId}", banAppealCollection, memoryCacheEntryOptions);
 
-                    return banAppeal;
+                    return banAppealCollection;
                 }
             }
         }
@@ -113,7 +113,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<BanAppeal>> GetSystemCollectionAsync(int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_SystemCollection_{skip}_{take}", out IEnumerable<BanAppeal> banAppealCollection))
+            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_SystemCollection_{skip}_{take}", out IEnumerable<BanAppeal> banAppealCollection) == true)
             {
                 return banAppealCollection;
             }
@@ -121,7 +121,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanAppealLockAsync($"Cache_GetSystemCollection_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_SystemCollection_{skip}_{take}", out banAppealCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_SystemCollection_{skip}_{take}", out banAppealCollection) == true)
                     {
                         return banAppealCollection;
                     }
@@ -151,7 +151,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetSystemCountAsync()
         {
-            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_SystemCount", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_SystemCount", out int count) == true)
             {
                 return count;
             }
@@ -159,7 +159,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanAppealLockAsync($"Cache_GetSystemCount"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_SystemCount", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_SystemCount", out count) == true)
                     {
                         return count;
                     }
@@ -184,7 +184,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<BanAppeal> GetBoardAsync(string boardId, Guid banAppealId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_Board_{boardId}_{banAppealId}", out BanAppeal banAppeal))
+            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_Board_{boardId}_{banAppealId}", out BanAppeal banAppeal) == true)
             {
                 return banAppeal;
             }
@@ -192,7 +192,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanAppealLockAsync($"Cache_GetBoard_{boardId}_{banAppealId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_Board_{boardId}_{banAppealId}", out banAppeal))
+                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_Board_{boardId}_{banAppealId}", out banAppeal) == true)
                     {
                         return banAppeal;
                     }
@@ -227,20 +227,20 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<BanAppeal>> GetBoardBanCollectionAsync(string boardId, Guid banId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_BoardBanCollection_{boardId}_{banId}", out IEnumerable<BanAppeal> banAppeal))
+            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_BoardBanCollection_{boardId}_{banId}", out IEnumerable<BanAppeal> banAppealCollection) == true)
             {
-                return banAppeal;
+                return banAppealCollection;
             }
             else
             {
                 using (await _lockManager.GetBanAppealLockAsync($"Cache_GetBoardBanCollection_{boardId}_{banId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_BoardBanCollection_{boardId}_{banId}", out banAppeal))
+                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_BoardBanCollection_{boardId}_{banId}", out banAppealCollection) == true)
                     {
-                        return banAppeal;
+                        return banAppealCollection;
                     }
 
-                    banAppeal = await _banAppealRepository.ReadBoardBanCollectionAsync(boardId, banId);
+                    banAppealCollection = await _banAppealRepository.ReadBoardBanCollectionAsync(boardId, banId);
 
                     var memoryCacheEntryOptions = new MemoryCacheEntryOptions()
                     {
@@ -251,9 +251,9 @@ namespace WillBoard.Infrastructure.Caches.Memory
                     var cancellationTokenSource = _cancellationTokenManager.GetBanAppealCancellationTokenSource($"Cache_GetBoardBanCollection_{boardId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
-                    _memoryCache.Set($"{nameof(BanAppeal)}_BoardBanCollection_{boardId}_{banId}", banAppeal, memoryCacheEntryOptions);
+                    _memoryCache.Set($"{nameof(BanAppeal)}_BoardBanCollection_{boardId}_{banId}", banAppealCollection, memoryCacheEntryOptions);
 
-                    return banAppeal;
+                    return banAppealCollection;
                 }
             }
         }
@@ -270,7 +270,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<BanAppeal>> GetBoardCollectionAsync(string boardId, int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<BanAppeal> banAppealCollection))
+            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<BanAppeal> banAppealCollection) == true)
             {
                 return banAppealCollection;
             }
@@ -278,7 +278,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanAppealLockAsync($"Cache_GetBoardCollection_{boardId}_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_BoardCollection_{boardId}_{skip}_{take}", out banAppealCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_BoardCollection_{boardId}_{skip}_{take}", out banAppealCollection) == true)
                     {
                         return banAppealCollection;
                     }
@@ -308,7 +308,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetBoardCountAsync(string boardId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_BoardCount_{boardId}", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_BoardCount_{boardId}", out int count) == true)
             {
                 return count;
             }
@@ -316,7 +316,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanAppealLockAsync($"Cache_GetBoardCount_{boardId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_BoardCount_{boardId}", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(BanAppeal)}_BoardCount_{boardId}", out count) == true)
                     {
                         return count;
                     }

@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Interfaces.Repositories;
@@ -32,19 +32,19 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Dele
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionPostDeleteFile))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionPostDeleteFile) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var post = await _postCache.GetAdaptedAsync(board, request.PostId);
 
-            if (post == null)
+            if (post is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }

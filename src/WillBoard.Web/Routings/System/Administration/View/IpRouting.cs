@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using WillBoard.Application.Handlers.System.Administration.View.Commands.DeleteIpPosts;
 using WillBoard.Application.Handlers.System.Administration.View.Queries.GetDeleteIpPosts;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Web.Extensions;
@@ -31,7 +31,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -52,7 +52,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }

@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -36,12 +36,12 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Crea
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionBanCreate))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionBanCreate) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
@@ -61,7 +61,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Crea
 
             if (ban.IpVersion == IpVersion.IpVersion4)
             {
-                if (!UInt32.TryParse(request.IpNumber, out UInt32 ipNumber))
+                if (UInt32.TryParse(request.IpNumber, out UInt32 ipNumber) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpNumber));
                 }
@@ -71,14 +71,14 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Crea
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
                 }
 
-                var ipNumberRange = IpRange.IpVersion4NumberWithCidrToRange(ipNumber, request.Cidr);
-                ban.IpNumberFrom = ipNumberRange[0];
-                ban.IpNumberTo = ipNumberRange[1];
+                var ipNumberRangeArray = IpRange.IpVersion4NumberWithCidrToRange(ipNumber, request.Cidr);
+                ban.IpNumberFrom = ipNumberRangeArray[0];
+                ban.IpNumberTo = ipNumberRangeArray[1];
             }
 
             if (ban.IpVersion == IpVersion.IpVersion6)
             {
-                if (!UInt128.TryParse(request.IpNumber, out UInt128 ipNumber))
+                if (UInt128.TryParse(request.IpNumber, out UInt128 ipNumber) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpNumber));
                 }
@@ -88,9 +88,9 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Crea
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
                 }
 
-                var ipNumberRange = IpRange.IpVersion6NumberWithCidrToRange(ipNumber, request.Cidr);
-                ban.IpNumberFrom = ipNumberRange[0];
-                ban.IpNumberTo = ipNumberRange[1];
+                var ipNumberRangeArray = IpRange.IpVersion6NumberWithCidrToRange(ipNumber, request.Cidr);
+                ban.IpNumberFrom = ipNumberRangeArray[0];
+                ban.IpNumberTo = ipNumberRangeArray[1];
             }
 
             ban.ExclusionIpNumberCollection = ArrayConversion.DeserializeUInt128(request.ExclusionIpNumberCollection);

@@ -5,17 +5,17 @@
 @{
     var _boardManager = GetRequiredService<BoardManager>();
     var board = _boardManager.GetBoard();
-    var filePreviewHeightMax = Model.IsThread() ? board.ThreadFilePreviewHeightMax : board.ReplyFilePreviewHeightMax;
-    var filePreviewWidthMax = Model.IsThread() ? board.ThreadFilePreviewWidthMax : board.ReplyFilePreviewWidthMax;
+    var filePreviewHeightMaximum = Model.IsThread() == true ? board.ThreadFilePreviewHeightMaximum : board.ReplyFilePreviewHeightMaximum;
+    var filePreviewWidthMaximum = Model.IsThread() == true ? board.ThreadFilePreviewWidthMaximum : board.ReplyFilePreviewWidthMaximum;
 }
 
-@if (Model.File && !Model.FileDeleted)
+@if (Model.File == true && Model.FileDeleted == false)
 {
-    <div class="file" data-mime="@Model.FileMimeType" data-spoiler="@(Model.FileSpoiler ? "true" : "false")" data-hash="@HashUtility.Serialize(Model.FileHash)">
+    <div class="file" data-mime="@Model.FileMimeType" data-spoiler="@(Model.FileSpoiler == true ? "true" : "false")" data-hash="@HashUtility.Serialize(Model.FileHash)">
         <a href="/boards/@Model.BoardId/source/@Model.FileName">
-            @if (Model.FileSpoiler)
+            @if (Model.FileSpoiler == true)
             {
-                <img height="@(filePreviewHeightMax + "px")" width="@(filePreviewWidthMax + "px")" src="/img/spoiler.svg" data-preview-src="/boards/@Model.BoardId/preview/@Model.FilePreviewName" data-preview-height="@(Model.FilePreviewHeight + "px")" data-preview-width="@(Model.FilePreviewWidth + "px")" alt="">
+                <img height="@(filePreviewHeightMaximum + "px")" width="@(filePreviewWidthMaximum + "px")" src="/img/spoiler.svg" data-preview-src="/boards/@Model.BoardId/preview/@Model.FilePreviewName" data-preview-height="@(Model.FilePreviewHeight + "px")" data-preview-width="@(Model.FilePreviewWidth + "px")" alt="">
             }
             else
             {

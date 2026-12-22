@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -45,12 +45,12 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cha
 
             var account = await _accountCache.GetAsync(request.AccountId);
 
-            if (account == null)
+            if (account is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (request.NewPassword == null || request.NewPassword.Length < 8 || request.NewPassword.Length > 64)
+            if (request.NewPassword is null || request.NewPassword.Length < 8 || request.NewPassword.Length > 64)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorNewPassword));
             }
@@ -60,12 +60,12 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cha
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorNewPasswordConfirmation));
             }
 
-            if (request.CurrentPassword == null || request.CurrentPassword.Length < 8 || request.CurrentPassword.Length > 64)
+            if (request.CurrentPassword is null || request.CurrentPassword.Length < 8 || request.CurrentPassword.Length > 64)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorCurrentPassword));
             }
 
-            if (!_passwordService.VerifyPassword(account.Password, request.CurrentPassword))
+            if (_passwordService.VerifyPassword(account.Password, request.CurrentPassword) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorCurrentPassword));
             }

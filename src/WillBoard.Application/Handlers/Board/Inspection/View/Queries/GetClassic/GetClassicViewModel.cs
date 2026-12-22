@@ -8,6 +8,6 @@ namespace WillBoard.Application.Handlers.Board.Inspection.View.Queries.GetClassi
         public bool Verification { get; set; }
         public IDictionary<Post, Post[]> PostDictionary { get; set; }
         public int PageCurrent { get; set; }
-        public int PageMax { get; set; }
+        public int PageTotal { get; set; }
     }
 }

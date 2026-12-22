@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -45,50 +45,50 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Crea
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionInvitationCreate))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionInvitationCreate) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var user = await _accountCache.GetAsync(request.AccountId);
 
-            if (user == null)
+            if (user is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!user.Active)
+            if (user.Active == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (string.IsNullOrEmpty(request.Message))
+            if (string.IsNullOrEmpty(request.Message) == true)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvitationFieldMessageRequirement));
             }
 
-            var invitationLengthMin = await _configurationCache.GetAsync(ConfigurationKey.InvitationLengthMin);
-            if (request.Message.Length < invitationLengthMin.Value)
+            var invitationLengthMinimum = await _configurationCache.GetAsync(ConfigurationKey.InvitationLengthMinimum);
+            if (request.Message.Length < invitationLengthMinimum.Value)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvitationFieldMessageLengthMin));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvitationFieldMessageLengthMinimum));
             }
 
-            var invitationLengthMax = await _configurationCache.GetAsync(ConfigurationKey.InvitationLengthMax);
-            if (request.Message.Length > invitationLengthMax.Value)
+            var invitationLengthMaximum = await _configurationCache.GetAsync(ConfigurationKey.InvitationLengthMaximum);
+            if (request.Message.Length > invitationLengthMaximum.Value)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvitationFieldMessageLengthMax));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvitationFieldMessageLengthMaximum));
             }
 
             var count = await _invitationCache.GetBoardCountAsync(board.BoardId);
-            var invitationBoardMax = await _configurationCache.GetAsync(ConfigurationKey.InvitationBoardMax);
-            if (count >= invitationBoardMax.Value)
+            var invitationBoardMaximum = await _configurationCache.GetAsync(ConfigurationKey.InvitationBoardMaximum);
+            if (count >= invitationBoardMaximum.Value)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvitationBoardMax));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvitationBoardMaximum));
             }
 
             var invitation = new Invitation()

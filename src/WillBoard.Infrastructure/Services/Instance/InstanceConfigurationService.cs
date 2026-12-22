@@ -28,23 +28,23 @@ namespace WillBoard.Infrastructure.Services.Instance
 
         private Configuration ReadConfiguration(string contentRootPath)
         {
-            var options = new JsonSerializerOptions()
+            var jsonSerializerOptions = new JsonSerializerOptions()
             {
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
                 ReadCommentHandling = JsonCommentHandling.Skip,
                 WriteIndented = true
             };
 
-            options.Converters.Add(new JsonStringEnumConverter());
+            jsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 
             var path = contentRootPath + "/configuration.json";
 
-            if (!File.Exists(path))
+            if (File.Exists(path) == false)
             {
                 throw new Exception("Could not find instance configuration file (configuration.json).");
             }
 
-            var configuration = JsonSerializer.Deserialize<Configuration>(File.ReadAllText(path), options);
+            var configuration = JsonSerializer.Deserialize<Configuration>(File.ReadAllText(path), jsonSerializerOptions);
 
             if (configuration is null)
             {

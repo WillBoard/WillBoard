@@ -31,8 +31,8 @@ namespace WillBoard.Infrastructure.Services
         {
             try
             {
-                var dns = await Dns.GetHostEntryAsync(ipAddress);
-                return dns.HostName;
+                var ipHostEntry = await Dns.GetHostEntryAsync(ipAddress);
+                return ipHostEntry.HostName;
             }
             catch (Exception exception)
             {
@@ -44,7 +44,7 @@ namespace WillBoard.Infrastructure.Services
         public async Task<string> GetCountryIpAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
             var countryIp = await _countryIpCache.GetAsync(ipVersion, ipNumber);
-            if (countryIp == null)
+            if (countryIp is null)
             {
                 return "ZZ";
             }
@@ -57,7 +57,7 @@ namespace WillBoard.Infrastructure.Services
         public async Task<bool> GetBadIpAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
             var badIp = await _badIpCache.GetAsync(ipVersion, ipNumber);
-            if (badIp == null)
+            if (badIp is null)
             {
                 return false;
             }
@@ -69,7 +69,7 @@ namespace WillBoard.Infrastructure.Services
 
         public async Task<bool> GetDnsBlockListIpVersion4Async(string boardId, UInt32 ipNumber, IEnumerable<BlockList> blockListCollection, bool cache)
         {
-            if (cache)
+            if (cache == true)
             {
                 return await _blockListCache.GetBoardDnsBlockListIpVersion4Async(boardId, ipNumber, blockListCollection);
             }
@@ -79,7 +79,7 @@ namespace WillBoard.Infrastructure.Services
 
         public async Task<bool> GetDnsBlockListIpVersion6Async(string boardId, UInt128 ipNumber, IEnumerable<BlockList> blockListCollection, bool cache)
         {
-            if (cache)
+            if (cache == true)
             {
                 return await _blockListCache.GetBoardDnsBlockListIpVersion6Async(boardId, ipNumber, blockListCollection);
             }
@@ -89,7 +89,7 @@ namespace WillBoard.Infrastructure.Services
 
         public async Task<bool> GetApiBlockListIpVersion4Async(string boardId, UInt32 ipNumber, IEnumerable<BlockList> blockListCollection, bool cache)
         {
-            if (cache)
+            if (cache == true)
             {
                 return await _blockListCache.GetBoardApiBlockListIpVersion4Async(boardId, ipNumber, blockListCollection);
             }
@@ -99,7 +99,7 @@ namespace WillBoard.Infrastructure.Services
 
         public async Task<bool> GetApiBlockListIpVersion6Async(string boardId, UInt128 ipNumber, IEnumerable<BlockList> blockListCollection, bool cache)
         {
-            if (cache)
+            if (cache == true)
             {
                 return await _blockListCache.GetBoardApiBlockListIpVersion6Async(boardId, ipNumber, blockListCollection);
             }

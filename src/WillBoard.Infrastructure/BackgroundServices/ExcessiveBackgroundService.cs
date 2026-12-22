@@ -49,7 +49,7 @@ namespace WillBoard.Infrastructure.BackgroundServices
         {
             _logger.LogInformation($"{nameof(ExecuteAsync)} in {nameof(ExcessiveBackgroundService)} started.");
 
-            while (!cancellationToken.IsCancellationRequested)
+            while (cancellationToken.IsCancellationRequested == false)
             {
                 try
                 {
@@ -78,9 +78,9 @@ namespace WillBoard.Infrastructure.BackgroundServices
 
                 using (await _lockManager.GetPostLockAsync($"Database_{board.BoardId}"))
                 {
-                    postExcessiveCollection = await _postRepository.ReadExpiredExcessiveCollectionAsync(board.BoardId, board.ThreadExcessiveTimeMax);
+                    postExcessiveCollection = await _postRepository.ReadExpiredExcessiveCollectionAsync(board.BoardId, board.ThreadExcessiveTimeMaximum);
 
-                    if (postExcessiveCollection.Any())
+                    if (postExcessiveCollection.Any() == true)
                     {
                         await _postService.DeleteCollectionAsync(postExcessiveCollection);
                     }

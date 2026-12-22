@@ -26,7 +26,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -42,7 +42,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
             {
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }

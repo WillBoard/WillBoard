@@ -18,7 +18,7 @@ namespace WillBoard.Infrastructure.Services.Instance
 
         public void CreateDirectory(string directoryPath)
         {
-            if (Directory.Exists(directoryPath))
+            if (Directory.Exists(directoryPath) == true)
             {
                 _logger.LogWarning("Can not create directory \"{DirectoryPath}\" because directory already exists.", directoryPath);
                 return;
@@ -29,7 +29,7 @@ namespace WillBoard.Infrastructure.Services.Instance
 
         public void DeleteDirectory(string directoryPath)
         {
-            if (!Directory.Exists(directoryPath))
+            if (Directory.Exists(directoryPath) == false)
             {
                 _logger.LogWarning("Can not delete directory \"{DirectoryPath}\" because directory does not exist.", directoryPath);
                 return;
@@ -56,7 +56,7 @@ namespace WillBoard.Infrastructure.Services.Instance
 
         public void DeleteFile(string filePath)
         {
-            if (!File.Exists(filePath))
+            if (File.Exists(filePath) == false)
             {
                 _logger.LogWarning("Can not delete file \"{FilePath}\" because file does not exist.", filePath);
                 return;
@@ -89,7 +89,7 @@ namespace WillBoard.Infrastructure.Services.Instance
 
         public void CopyFile(string filePath, string destinationFilePath)
         {
-            if (!File.Exists(filePath))
+            if (File.Exists(filePath) == false)
             {
                 _logger.LogWarning("Can not copy file from \"{FilePath}\" to \"{DestinationFilePath}\" because file does not exist.", filePath, destinationFilePath);
                 return;

@@ -52,12 +52,12 @@ namespace WillBoard.Web.Rendering
 
         public IHtmlContent RenderBody()
         {
-            if (_body == null)
+            if (_body is null)
             {
                 throw new InvalidOperationException($"RenderBody was called by a view that is not a layout ({GetType().Name}).");
             }
 
-            if (BodyRendered)
+            if (BodyRendered == true)
             {
                 throw new InvalidOperationException($"RenderBody was called more than once ({GetType().Name}).");
             }
@@ -74,7 +74,7 @@ namespace WillBoard.Web.Rendering
 
             await view.RenderAsync(HttpContext, _output, null);
 
-            if (view.Layout != null)
+            if (view.Layout is not null)
             {
                 throw new InvalidOperationException($"Partial view '{path}' must not set Layout.");
             }
@@ -89,7 +89,7 @@ namespace WillBoard.Web.Rendering
 
         public void WriteLiteral(string value)
         {
-            if (!string.IsNullOrEmpty(value))
+            if (string.IsNullOrEmpty(value) == false)
             {
                 _output.Write(value);
             }
@@ -97,7 +97,7 @@ namespace WillBoard.Web.Rendering
 
         public void Write(string value)
         {
-            if (!string.IsNullOrEmpty(value))
+            if (string.IsNullOrEmpty(value) == false)
             {
                 Encoder.Encode(_output, value);
             }
@@ -126,28 +126,28 @@ namespace WillBoard.Web.Rendering
 
         private void WriteFormattable(ISpanFormattable formattable)
         {
-            Span<char> formatted = stackalloc char[64];
+            Span<char> formattedCharSpan = stackalloc char[64];
 
-            if (!formattable.TryFormat(formatted, out var formattedLength, default, CultureInfo.InvariantCulture))
+            if (formattable.TryFormat(formattedCharSpan, out var formattedLength, default, CultureInfo.InvariantCulture) == false)
             {
                 Write(formattable.ToString(null, CultureInfo.InvariantCulture));
                 return;
             }
 
-            ReadOnlySpan<char> source = formatted.Slice(0, formattedLength);
-            Span<char> encoded = stackalloc char[256];
+            ReadOnlySpan<char> sourceCharSpan = formattedCharSpan.Slice(0, formattedLength);
+            Span<char> encodedCharSpan = stackalloc char[256];
 
             while (true)
             {
-                var status = Encoder.Encode(source, encoded, out var charsConsumed, out var charsWritten, isFinalBlock: true);
-                _output.Write(encoded.Slice(0, charsWritten));
+                var status = Encoder.Encode(sourceCharSpan, encodedCharSpan, out var charsConsumed, out var charsWritten, isFinalBlock: true);
+                _output.Write(encodedCharSpan.Slice(0, charsWritten));
 
                 if (status == OperationStatus.Done)
                 {
                     return;
                 }
 
-                source = source.Slice(charsConsumed);
+                sourceCharSpan = sourceCharSpan.Slice(charsConsumed);
             }
         }
 
@@ -171,28 +171,34 @@ namespace WillBoard.Web.Rendering
             {
                 bool valueStandsAlone = string.IsNullOrEmpty(prefix);
 
-                if (valueStandsAlone && (value == null || value is false))
+                if (valueStandsAlone == true)
                 {
-                    _attributeSuppressed = true;
-                    return;
-                }
+                    var booleanValue = value as bool?;
 
-                if (valueStandsAlone && value is true)
-                {
-                    value = _attributeName;
+                    if (value is null || booleanValue == false)
+                    {
+                        _attributeSuppressed = true;
+                        return;
+                    }
+
+                    if (booleanValue == true)
+                    {
+                        value = _attributeName;
+                    }
                 }
 
                 WriteLiteral(_attributePrefix);
             }
 
-            if (value == null)
+            if (value is null)
             {
                 return;
             }
 
             WriteLiteral(prefix);
 
-            if (isLiteral && value is string literal)
+            var literal = value as string;
+            if (isLiteral == true && literal is not null)
             {
                 WriteLiteral(literal);
             }
@@ -204,7 +210,7 @@ namespace WillBoard.Web.Rendering
 
         public void EndWriteAttribute()
         {
-            if (!_attributeSuppressed)
+            if (_attributeSuppressed == false)
             {
                 WriteLiteral(_attributeSuffix);
             }

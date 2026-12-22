@@ -31,7 +31,7 @@
                         <tr>
                             <th>@nameof(UpdateThreadReplyLockCommandHandlerRequest.ReplyLock)</th>
                             <td>
-                                <input type="checkbox" name="@nameof(UpdateThreadReplyLockCommandHandlerRequest.ReplyLock)" value="true" @(pageViewModel.Post.ReplyLock ? "checked" : "") />
+                                <input type="checkbox" name="@nameof(UpdateThreadReplyLockCommandHandlerRequest.ReplyLock)" value="true" @(pageViewModel.Post.ReplyLock == true ? "checked" : "") />
                             </td>
                         </tr>
                     </tbody>

@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -32,18 +32,18 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Upda
         public async ValueTask<Status<InternalError>> Handle(UpdateBanCommandHandlerRequest request, CancellationToken cancellationToken)
         {
             var board = await _boardCache.GetAsync(request.BoardId);
-            if (board == null)
+            if (board is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionBanUpdate))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionBanUpdate) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var ban = await _banCache.GetBoardAsync(request.BoardId, request.BanId);
-            if (ban == null || ban.BoardId != request.BoardId)
+            if (ban is null || ban.BoardId != request.BoardId)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -53,12 +53,12 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Upda
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpVersion));
             }
 
-            if (!UInt128.TryParse(request.IpNumberFrom, out UInt128 ipNumberFrom))
+            if (UInt128.TryParse(request.IpNumberFrom, out UInt128 ipNumberFrom) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpNumberFrom));
             }
 
-            if (!UInt128.TryParse(request.IpNumberTo, out UInt128 ipNumberTo))
+            if (UInt128.TryParse(request.IpNumberTo, out UInt128 ipNumberTo) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpNumberTo));
             }

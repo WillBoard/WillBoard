@@ -9,20 +9,20 @@
     var _linkGenerator = GetRequiredService<LinkGenerator>();
     var _accountManager = GetRequiredService<AccountManager>();
     var _localizationService = GetRequiredService<ILocalizationService>();
-    var permissionBoardView = _accountManager.CheckPermission(Model.BoardId, e => e.PermissionBoardView);
+    var permissionBoardView = _accountManager.CheckPermission(Model.BoardId, a => a.PermissionBoardView);
 }
 
-@foreach (var reference in Model.IncomingPostMentionCollection)
+@foreach (var incomingPostMention in Model.IncomingPostMentionCollection)
 {
-    if (reference.Active == true)
+    if (incomingPostMention.Active == true)
     {
-        if (reference.OutcomingBoardId == Model.BoardId)
+        if (incomingPostMention.OutcomingBoardId == Model.BoardId)
         {
-            <a class="incoming-post-mention" data-boardid="@reference.OutcomingBoardId" data-postid="@reference.OutcomingPostId" href="@_linkGenerator.GetPathToClassicThread(reference.OutcomingBoardId, reference.OutcomingThreadId, reference.OutcomingPostId, AnchorType.Default, inspection: permissionBoardView)">&gt;&gt;@reference.OutcomingPostId</a>
+            <a class="incoming-post-mention" data-boardid="@incomingPostMention.OutcomingBoardId" data-postid="@incomingPostMention.OutcomingPostId" href="@_linkGenerator.GetPathToClassicThread(incomingPostMention.OutcomingBoardId, incomingPostMention.OutcomingThreadId, incomingPostMention.OutcomingPostId, AnchorType.Default, inspection: permissionBoardView)">&gt;&gt;@incomingPostMention.OutcomingPostId</a>
         }
         else
         {
-            <a class="incoming-post-mention" data-boardid="@reference.OutcomingBoardId" data-postid="@reference.OutcomingPostId" href="@_linkGenerator.GetPathToClassicThread(reference.OutcomingBoardId, reference.OutcomingThreadId, reference.OutcomingPostId, AnchorType.Default, inspection: permissionBoardView)">&gt;&gt;&gt;@reference.OutcomingBoardId/@reference.OutcomingPostId</a>
+            <a class="incoming-post-mention" data-boardid="@incomingPostMention.OutcomingBoardId" data-postid="@incomingPostMention.OutcomingPostId" href="@_linkGenerator.GetPathToClassicThread(incomingPostMention.OutcomingBoardId, incomingPostMention.OutcomingThreadId, incomingPostMention.OutcomingPostId, AnchorType.Default, inspection: permissionBoardView)">&gt;&gt;&gt;@incomingPostMention.OutcomingBoardId/@incomingPostMention.OutcomingPostId</a>
         }
     }
 }

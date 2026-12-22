@@ -2,23 +2,23 @@
 @using WillBoard.Core.Entities
 @using WillBoard.Core.Extensions
 
-@if (Model.ReplyLock)
+@if (Model.ReplyLock == true)
 {
     <span class="icon">&#xE72E;</span>
 }
-@if (Model.Pin)
+@if (Model.Pin == true)
 {
     <span class="icon">&#xE840;</span>
 }
-@if (Model.ForceCountry)
+@if (Model.ForceCountry == true)
 {
     <span class="icon">&#xE128;</span>
 }
-@if (Model.ForceUserId)
+@if (Model.ForceUserId == true)
 {
     <span class="icon">&#xE125;</span>
 }
-@if (Model.Excessive != null)
+@if (Model.Excessive is not null)
 {
     <span title="@Model.Excessive.Value.ToRfc3339String() (UTC)" class="icon">&#xE107;</span>
 }

@@ -24,7 +24,7 @@
     {
         <link rel="stylesheet" href="@cssExternal">
     }
-    @if (!string.IsNullOrEmpty(board.CssInline))
+    @if (string.IsNullOrEmpty(board.CssInline) == false)
     {
         <style>@Raw(board.CssInline)</style>
     }
@@ -66,7 +66,7 @@
     {
         <script src="@jsExternal" defer></script>
     }
-    @if (!string.IsNullOrEmpty(board.JsInline))
+    @if (string.IsNullOrEmpty(board.JsInline) == false)
     {
         <script>@Raw(board.JsInline)</script>
     }

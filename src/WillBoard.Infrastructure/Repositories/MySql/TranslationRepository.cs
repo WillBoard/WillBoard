@@ -34,11 +34,11 @@ namespace WillBoard.Infrastructure.Repositories.MySql
                 var sql = "SELECT * FROM `Translation` WHERE `Language` = @Language;";
 
                 dbConnection.Open();
-                var collection = await dbConnection.QueryAsync<Translation>(sql, new { Language = language });
+                var translationCollection = await dbConnection.QueryAsync<Translation>(sql, new { Language = language });
 
-                var dictionary = collection.ToDictionary(x => x.Key, x => x.Value);
+                var translationDictionary = translationCollection.ToDictionary(t => t.Key, t => t.Value);
 
-                return dictionary;
+                return translationDictionary;
             }
         }
 

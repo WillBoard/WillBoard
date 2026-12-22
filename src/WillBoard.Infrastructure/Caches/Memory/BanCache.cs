@@ -28,7 +28,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<Ban> GetSystemAsync(Guid banId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_System_{banId}", out Ban ban))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_System_{banId}", out Ban ban) == true)
             {
                 return ban;
             }
@@ -36,7 +36,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetSystem_{banId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_System_{banId}", out ban))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_System_{banId}", out ban) == true)
                     {
                         return ban;
                     }
@@ -71,7 +71,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Ban>> GetSystemUnexpiredCollectionAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out IEnumerable<Ban> banCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out IEnumerable<Ban> banCollection) == true)
             {
                 return banCollection;
             }
@@ -79,7 +79,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetSystemUnexpiredCollection_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out banCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out banCollection) == true)
                     {
                         return banCollection;
                     }
@@ -109,7 +109,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Ban>> GetSystemCollectionAsync(int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCollection_{skip}_{take}", out IEnumerable<Ban> banCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCollection_{skip}_{take}", out IEnumerable<Ban> banCollection) == true)
             {
                 return banCollection;
             }
@@ -117,7 +117,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetSystemCollection_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCollection_{skip}_{take}", out banCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCollection_{skip}_{take}", out banCollection) == true)
                     {
                         return banCollection;
                     }
@@ -147,7 +147,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetSystemCountAsync()
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCount", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCount", out int count) == true)
             {
                 return count;
             }
@@ -155,7 +155,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetSystemCount"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCount", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCount", out count) == true)
                     {
                         return count;
                     }
@@ -180,7 +180,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<Ban> GetBoardAsync(string boardId, Guid banId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_Board_{boardId}_{banId}", out Ban ban))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_Board_{boardId}_{banId}", out Ban ban) == true)
             {
                 return ban;
             }
@@ -188,7 +188,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetBoard_{boardId}_{banId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_Board_{boardId}_{banId}", out ban))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_Board_{boardId}_{banId}", out ban) == true)
                     {
                         return ban;
                     }
@@ -223,7 +223,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Ban>> GetBoardUnexpiredCollectionAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out IEnumerable<Ban> banCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out IEnumerable<Ban> banCollection) == true)
             {
                 return banCollection;
             }
@@ -231,7 +231,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetBoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out banCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out banCollection) == true)
                     {
                         return banCollection;
                     }
@@ -261,7 +261,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Ban>> GetBoardCollectionAsync(string boardId, int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Ban> banCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Ban> banCollection) == true)
             {
                 return banCollection;
             }
@@ -269,7 +269,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetBoardCollection_{boardId}_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCollection_{boardId}_{skip}_{take}", out banCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCollection_{boardId}_{skip}_{take}", out banCollection) == true)
                     {
                         return banCollection;
                     }
@@ -299,7 +299,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetBoardCountAsync(string boardId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCount_{boardId}", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCount_{boardId}", out int count) == true)
             {
                 return count;
             }
@@ -307,7 +307,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetBoardCount_{boardId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCount_{boardId}", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCount_{boardId}", out count) == true)
                     {
                         return count;
                     }

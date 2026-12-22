@@ -46,101 +46,101 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Upda
         public bool UserIdRequirement { get; set; }
         public bool CountryRequirement { get; set; }
 
-        public int PageMax { get; set; }
-        public int PageThreadMax { get; set; }
+        public int PageMaximum { get; set; }
+        public int PageThreadMaximum { get; set; }
 
         public bool PostAvailability { get; set; }
 
-        public int ThreadReplyPreviewMax { get; set; }
-        public int ThreadPinReplyPreviewMax { get; set; }
+        public int ThreadReplyPreviewMaximum { get; set; }
+        public int ThreadPinReplyPreviewMaximum { get; set; }
 
-        public int ThreadBumpLockReplyMax { get; set; }
-        public int ThreadBumpLockTimeMax { get; set; }
+        public int ThreadBumpLockReplyMaximum { get; set; }
+        public int ThreadBumpLockTimeMaximum { get; set; }
 
-        public int ThreadExcessiveTimeMax { get; set; }
+        public int ThreadExcessiveTimeMaximum { get; set; }
 
         public bool ReplyFieldNameAvailability { get; set; }
         public bool ReplyFieldNameRequirement { get; set; }
-        public int ReplyFieldNameLengthMin { get; set; }
-        public int ReplyFieldNameLengthMax { get; set; }
+        public int ReplyFieldNameLengthMinimum { get; set; }
+        public int ReplyFieldNameLengthMaximum { get; set; }
         public bool ThreadFieldNameAvailability { get; set; }
         public bool ThreadFieldNameRequirement { get; set; }
-        public int ThreadFieldNameLengthMin { get; set; }
-        public int ThreadFieldNameLengthMax { get; set; }
+        public int ThreadFieldNameLengthMinimum { get; set; }
+        public int ThreadFieldNameLengthMaximum { get; set; }
 
         public bool ReplyFieldEmailAvailability { get; set; }
         public bool ReplyFieldEmailRequirement { get; set; }
-        public int ReplyFieldEmailLengthMin { get; set; }
-        public int ReplyFieldEmailLengthMax { get; set; }
+        public int ReplyFieldEmailLengthMinimum { get; set; }
+        public int ReplyFieldEmailLengthMaximum { get; set; }
         public bool ThreadFieldEmailAvailability { get; set; }
         public bool ThreadFieldEmailRequirement { get; set; }
-        public int ThreadFieldEmailLengthMin { get; set; }
-        public int ThreadFieldEmailLengthMax { get; set; }
+        public int ThreadFieldEmailLengthMinimum { get; set; }
+        public int ThreadFieldEmailLengthMaximum { get; set; }
 
         public bool ReplyFieldSubjectAvailability { get; set; }
         public bool ReplyFieldSubjectRequirement { get; set; }
-        public int ReplyFieldSubjectLengthMin { get; set; }
-        public int ReplyFieldSubjectLengthMax { get; set; }
+        public int ReplyFieldSubjectLengthMinimum { get; set; }
+        public int ReplyFieldSubjectLengthMaximum { get; set; }
         public bool ThreadFieldSubjectAvailability { get; set; }
         public bool ThreadFieldSubjectRequirement { get; set; }
-        public int ThreadFieldSubjectLengthMin { get; set; }
-        public int ThreadFieldSubjectLengthMax { get; set; }
+        public int ThreadFieldSubjectLengthMinimum { get; set; }
+        public int ThreadFieldSubjectLengthMaximum { get; set; }
 
         public bool ReplyFieldMessageAvailability { get; set; }
         public bool ReplyFieldMessageRequirement { get; set; }
-        public int ReplyFieldMessageLengthMin { get; set; }
-        public int ReplyFieldMessageLengthMax { get; set; }
-        public int ReplyFieldMessageLineMax { get; set; }
-        public int ReplyFieldMessageLinkMax { get; set; }
-        public int ReplyFieldMessageMentionMax { get; set; }
+        public int ReplyFieldMessageLengthMinimum { get; set; }
+        public int ReplyFieldMessageLengthMaximum { get; set; }
+        public int ReplyFieldMessageLineMaximum { get; set; }
+        public int ReplyFieldMessageLinkMaximum { get; set; }
+        public int ReplyFieldMessageMentionMaximum { get; set; }
         public bool ThreadFieldMessageAvailability { get; set; }
         public bool ThreadFieldMessageRequirement { get; set; }
-        public int ThreadFieldMessageLengthMin { get; set; }
-        public int ThreadFieldMessageLengthMax { get; set; }
-        public int ThreadFieldMessageLineMax { get; set; }
-        public int ThreadFieldMessageLinkMax { get; set; }
-        public int ThreadFieldMessageMentionMax { get; set; }
+        public int ThreadFieldMessageLengthMinimum { get; set; }
+        public int ThreadFieldMessageLengthMaximum { get; set; }
+        public int ThreadFieldMessageLineMaximum { get; set; }
+        public int ThreadFieldMessageLinkMaximum { get; set; }
+        public int ThreadFieldMessageMentionMaximum { get; set; }
 
         public bool ReplyFieldFileAvailability { get; set; }
         public bool ReplyFieldFileRequirement { get; set; }
-        public long ReplyFieldFileSizeMin { get; set; }
-        public long ReplyFieldFileSizeMax { get; set; }
+        public long ReplyFieldFileSizeMinimum { get; set; }
+        public long ReplyFieldFileSizeMaximum { get; set; }
         public bool ReplyFieldFileOriginality { get; set; }
         public string ReplyFieldFileTypeCollection { get; set; }
-        public int ReplyFieldFileImageWidthMin { get; set; }
-        public int ReplyFieldFileImageWidthMax { get; set; }
-        public int ReplyFieldFileImageHeightMin { get; set; }
-        public int ReplyFieldFileImageHeightMax { get; set; }
-        public int ReplyFieldFileVideoWidthMin { get; set; }
-        public int ReplyFieldFileVideoWidthMax { get; set; }
-        public int ReplyFieldFileVideoHeightMax { get; set; }
-        public int ReplyFieldFileVideoHeightMin { get; set; }
-        public int ReplyFieldFileVideoDurationMin { get; set; }
-        public int ReplyFieldFileVideoDurationMax { get; set; }
-        public int ReplyFieldFileAudioDurationMin { get; set; }
-        public int ReplyFieldFileAudioDurationMax { get; set; }
-        public int ReplyFilePreviewWidthMax { get; set; }
-        public int ReplyFilePreviewHeightMax { get; set; }
+        public int ReplyFieldFileImageWidthMinimum { get; set; }
+        public int ReplyFieldFileImageWidthMaximum { get; set; }
+        public int ReplyFieldFileImageHeightMinimum { get; set; }
+        public int ReplyFieldFileImageHeightMaximum { get; set; }
+        public int ReplyFieldFileVideoWidthMinimum { get; set; }
+        public int ReplyFieldFileVideoWidthMaximum { get; set; }
+        public int ReplyFieldFileVideoHeightMaximum { get; set; }
+        public int ReplyFieldFileVideoHeightMinimum { get; set; }
+        public int ReplyFieldFileVideoDurationMinimum { get; set; }
+        public int ReplyFieldFileVideoDurationMaximum { get; set; }
+        public int ReplyFieldFileAudioDurationMinimum { get; set; }
+        public int ReplyFieldFileAudioDurationMaximum { get; set; }
+        public int ReplyFilePreviewWidthMaximum { get; set; }
+        public int ReplyFilePreviewHeightMaximum { get; set; }
         public bool ThreadFieldFileAvailability { get; set; }
         public bool ThreadFieldFileRequirement { get; set; }
-        public long ThreadFieldFileSizeMin { get; set; }
-        public long ThreadFieldFileSizeMax { get; set; }
+        public long ThreadFieldFileSizeMinimum { get; set; }
+        public long ThreadFieldFileSizeMaximum { get; set; }
         public bool ThreadFieldFileOriginality { get; set; }
         public string ThreadFieldFileTypeCollection { get; set; }
-        public int ThreadFieldFileImageWidthMin { get; set; }
-        public int ThreadFieldFileImageWidthMax { get; set; }
-        public int ThreadFieldFileImageHeightMin { get; set; }
-        public int ThreadFieldFileImageHeightMax { get; set; }
-        public int ThreadFieldFileVideoWidthMin { get; set; }
-        public int ThreadFieldFileVideoWidthMax { get; set; }
-        public int ThreadFieldFileVideoHeightMax { get; set; }
-        public int ThreadFieldFileVideoHeightMin { get; set; }
-        public int ThreadFieldFileVideoDurationMin { get; set; }
-        public int ThreadFieldFileVideoDurationMax { get; set; }
-        public int ThreadFieldFileAudioDurationMin { get; set; }
-        public int ThreadFieldFileAudioDurationMax { get; set; }
-        public int ThreadFilePreviewWidthMax { get; set; }
-        public int ThreadFilePreviewHeightMax { get; set; }
+        public int ThreadFieldFileImageWidthMinimum { get; set; }
+        public int ThreadFieldFileImageWidthMaximum { get; set; }
+        public int ThreadFieldFileImageHeightMinimum { get; set; }
+        public int ThreadFieldFileImageHeightMaximum { get; set; }
+        public int ThreadFieldFileVideoWidthMinimum { get; set; }
+        public int ThreadFieldFileVideoWidthMaximum { get; set; }
+        public int ThreadFieldFileVideoHeightMaximum { get; set; }
+        public int ThreadFieldFileVideoHeightMinimum { get; set; }
+        public int ThreadFieldFileVideoDurationMinimum { get; set; }
+        public int ThreadFieldFileVideoDurationMaximum { get; set; }
+        public int ThreadFieldFileAudioDurationMinimum { get; set; }
+        public int ThreadFieldFileAudioDurationMaximum { get; set; }
+        public int ThreadFilePreviewWidthMaximum { get; set; }
+        public int ThreadFilePreviewHeightMaximum { get; set; }
 
         public bool ReplyFieldOptionSpoilerAvailability { get; set; }
         public bool ReplyFieldOptionSageAvailability { get; set; }
@@ -152,35 +152,35 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Upda
 
         public bool ReplyFieldPasswordAvailability { get; set; }
         public bool ReplyFieldPasswordRequirement { get; set; }
-        public int ReplyFieldPasswordLengthMin { get; set; }
-        public int ReplyFieldPasswordLengthMax { get; set; }
+        public int ReplyFieldPasswordLengthMinimum { get; set; }
+        public int ReplyFieldPasswordLengthMaximum { get; set; }
         public bool ThreadFieldPasswordAvailability { get; set; }
         public bool ThreadFieldPasswordRequirement { get; set; }
-        public int ThreadFieldPasswordLengthMin { get; set; }
-        public int ThreadFieldPasswordLengthMax { get; set; }
+        public int ThreadFieldPasswordLengthMinimum { get; set; }
+        public int ThreadFieldPasswordLengthMaximum { get; set; }
 
-        public int ReplyTimeMin { get; set; }
-        public int ThreadTimeMin { get; set; }
+        public int ReplyTimeMinimum { get; set; }
+        public int ThreadTimeMinimum { get; set; }
 
         public bool ReplyDeleteAvailability { get; set; }
-        public int ReplyDeleteTimeMin { get; set; }
-        public int ReplyDeleteTimeMax { get; set; }
+        public int ReplyDeleteTimeMinimum { get; set; }
+        public int ReplyDeleteTimeMaximum { get; set; }
         public bool ThreadDeleteAvailability { get; set; }
-        public int ThreadDeleteTimeMin { get; set; }
-        public int ThreadDeleteTimeMax { get; set; }
+        public int ThreadDeleteTimeMinimum { get; set; }
+        public int ThreadDeleteTimeMaximum { get; set; }
 
         public bool ReplyFileDeleteAvailability { get; set; }
-        public int ReplyFileDeleteTimeMin { get; set; }
-        public int ReplyFileDeleteTimeMax { get; set; }
+        public int ReplyFileDeleteTimeMinimum { get; set; }
+        public int ReplyFileDeleteTimeMaximum { get; set; }
         public bool ThreadFileDeleteAvailability { get; set; }
-        public int ThreadFileDeleteTimeMin { get; set; }
-        public int ThreadFileDeleteTimeMax { get; set; }
+        public int ThreadFileDeleteTimeMinimum { get; set; }
+        public int ThreadFileDeleteTimeMaximum { get; set; }
 
         public bool ReportBoardAvailability { get; set; }
-        public int ReportBoardLengthMin { get; set; }
-        public int ReportBoardLengthMax { get; set; }
-        public int ReportBoardIpMax { get; set; }
-        public int ReportBoardTimeMin { get; set; }
+        public int ReportBoardLengthMinimum { get; set; }
+        public int ReportBoardLengthMaximum { get; set; }
+        public int ReportBoardIpMaximum { get; set; }
+        public int ReportBoardTimeMinimum { get; set; }
 
         public bool CountryIpVersion4BlockAvailability { get; set; }
         public string CountryIpVersion4BlockCollection { get; set; }
@@ -233,7 +233,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Upda
         public bool CatalogAvailability { get; set; }
 
         public bool AnonymizationAvailability { get; set; }
-        public int AnonymizationTimeMax { get; set; }
+        public int AnonymizationTimeMaximum { get; set; }
 
         public UpdateBoardCommandHandlerRequest()
         {
@@ -277,98 +277,98 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Upda
             UserIdRequirement = false;
             CountryRequirement = false;
 
-            PageMax = 0;
-            PageThreadMax = 0;
+            PageMaximum = 0;
+            PageThreadMaximum = 0;
 
-            ThreadReplyPreviewMax = 0;
-            ThreadPinReplyPreviewMax = 0;
+            ThreadReplyPreviewMaximum = 0;
+            ThreadPinReplyPreviewMaximum = 0;
 
-            ThreadBumpLockReplyMax = 0;
-            ThreadBumpLockTimeMax = 0;
-            ThreadExcessiveTimeMax = 0;
+            ThreadBumpLockReplyMaximum = 0;
+            ThreadBumpLockTimeMaximum = 0;
+            ThreadExcessiveTimeMaximum = 0;
 
             ReplyFieldNameAvailability = false;
             ReplyFieldNameRequirement = false;
-            ReplyFieldNameLengthMin = 0;
-            ReplyFieldNameLengthMax = 0;
+            ReplyFieldNameLengthMinimum = 0;
+            ReplyFieldNameLengthMaximum = 0;
             ThreadFieldNameAvailability = false;
             ThreadFieldNameRequirement = false;
-            ThreadFieldNameLengthMin = 0;
-            ThreadFieldNameLengthMax = 0;
+            ThreadFieldNameLengthMinimum = 0;
+            ThreadFieldNameLengthMaximum = 0;
 
             ReplyFieldEmailAvailability = false;
             ReplyFieldEmailRequirement = false;
-            ReplyFieldEmailLengthMin = 0;
-            ReplyFieldEmailLengthMax = 0;
+            ReplyFieldEmailLengthMinimum = 0;
+            ReplyFieldEmailLengthMaximum = 0;
             ThreadFieldEmailAvailability = false;
             ThreadFieldEmailRequirement = false;
-            ThreadFieldEmailLengthMin = 0;
-            ThreadFieldEmailLengthMax = 0;
+            ThreadFieldEmailLengthMinimum = 0;
+            ThreadFieldEmailLengthMaximum = 0;
 
             ReplyFieldSubjectAvailability = false;
             ReplyFieldSubjectRequirement = false;
-            ReplyFieldSubjectLengthMin = 0;
-            ReplyFieldSubjectLengthMax = 0;
+            ReplyFieldSubjectLengthMinimum = 0;
+            ReplyFieldSubjectLengthMaximum = 0;
             ThreadFieldSubjectAvailability = false;
             ThreadFieldSubjectRequirement = false;
-            ThreadFieldSubjectLengthMin = 0;
-            ThreadFieldSubjectLengthMax = 0;
+            ThreadFieldSubjectLengthMinimum = 0;
+            ThreadFieldSubjectLengthMaximum = 0;
 
             ReplyFieldMessageAvailability = false;
             ReplyFieldMessageRequirement = false;
-            ReplyFieldMessageLengthMin = 0;
-            ReplyFieldMessageLengthMax = 0;
-            ReplyFieldMessageLineMax = 0;
-            ReplyFieldMessageLinkMax = 0;
-            ReplyFieldMessageMentionMax = 0;
+            ReplyFieldMessageLengthMinimum = 0;
+            ReplyFieldMessageLengthMaximum = 0;
+            ReplyFieldMessageLineMaximum = 0;
+            ReplyFieldMessageLinkMaximum = 0;
+            ReplyFieldMessageMentionMaximum = 0;
             ThreadFieldMessageAvailability = false;
             ThreadFieldMessageRequirement = false;
-            ThreadFieldMessageLengthMin = 0;
-            ThreadFieldMessageLengthMax = 0;
-            ThreadFieldMessageLineMax = 0;
-            ThreadFieldMessageLinkMax = 0;
-            ThreadFieldMessageMentionMax = 0;
+            ThreadFieldMessageLengthMinimum = 0;
+            ThreadFieldMessageLengthMaximum = 0;
+            ThreadFieldMessageLineMaximum = 0;
+            ThreadFieldMessageLinkMaximum = 0;
+            ThreadFieldMessageMentionMaximum = 0;
 
             ReplyFieldFileAvailability = false;
             ReplyFieldFileRequirement = false;
-            ReplyFieldFileSizeMin = 0;
-            ReplyFieldFileSizeMax = 0;
+            ReplyFieldFileSizeMinimum = 0;
+            ReplyFieldFileSizeMaximum = 0;
             ReplyFieldFileOriginality = false;
             ReplyFieldFileTypeCollection = "";
-            ReplyFieldFileImageWidthMin = 0;
-            ReplyFieldFileImageWidthMax = 0;
-            ReplyFieldFileImageHeightMin = 0;
-            ReplyFieldFileImageHeightMax = 0;
-            ReplyFieldFileVideoWidthMin = 0;
-            ReplyFieldFileVideoWidthMax = 0;
-            ReplyFieldFileVideoHeightMax = 0;
-            ReplyFieldFileVideoHeightMin = 0;
-            ReplyFieldFileVideoDurationMin = 0;
-            ReplyFieldFileVideoDurationMax = 0;
-            ReplyFieldFileAudioDurationMin = 0;
-            ReplyFieldFileAudioDurationMax = 0;
-            ReplyFilePreviewWidthMax = 0;
-            ReplyFilePreviewHeightMax = 0;
+            ReplyFieldFileImageWidthMinimum = 0;
+            ReplyFieldFileImageWidthMaximum = 0;
+            ReplyFieldFileImageHeightMinimum = 0;
+            ReplyFieldFileImageHeightMaximum = 0;
+            ReplyFieldFileVideoWidthMinimum = 0;
+            ReplyFieldFileVideoWidthMaximum = 0;
+            ReplyFieldFileVideoHeightMaximum = 0;
+            ReplyFieldFileVideoHeightMinimum = 0;
+            ReplyFieldFileVideoDurationMinimum = 0;
+            ReplyFieldFileVideoDurationMaximum = 0;
+            ReplyFieldFileAudioDurationMinimum = 0;
+            ReplyFieldFileAudioDurationMaximum = 0;
+            ReplyFilePreviewWidthMaximum = 0;
+            ReplyFilePreviewHeightMaximum = 0;
             ThreadFieldFileAvailability = false;
             ThreadFieldFileRequirement = false;
-            ThreadFieldFileSizeMin = 0;
-            ThreadFieldFileSizeMax = 0;
+            ThreadFieldFileSizeMinimum = 0;
+            ThreadFieldFileSizeMaximum = 0;
             ThreadFieldFileOriginality = false;
             ThreadFieldFileTypeCollection = "";
-            ThreadFieldFileImageWidthMin = 0;
-            ThreadFieldFileImageWidthMax = 0;
-            ThreadFieldFileImageHeightMin = 0;
-            ThreadFieldFileImageHeightMax = 0;
-            ThreadFieldFileVideoWidthMin = 0;
-            ThreadFieldFileVideoWidthMax = 0;
-            ThreadFieldFileVideoHeightMax = 0;
-            ThreadFieldFileVideoHeightMin = 0;
-            ThreadFieldFileVideoDurationMin = 0;
-            ThreadFieldFileVideoDurationMax = 0;
-            ThreadFieldFileAudioDurationMin = 0;
-            ThreadFieldFileAudioDurationMax = 0;
-            ThreadFilePreviewWidthMax = 0;
-            ThreadFilePreviewHeightMax = 0;
+            ThreadFieldFileImageWidthMinimum = 0;
+            ThreadFieldFileImageWidthMaximum = 0;
+            ThreadFieldFileImageHeightMinimum = 0;
+            ThreadFieldFileImageHeightMaximum = 0;
+            ThreadFieldFileVideoWidthMinimum = 0;
+            ThreadFieldFileVideoWidthMaximum = 0;
+            ThreadFieldFileVideoHeightMaximum = 0;
+            ThreadFieldFileVideoHeightMinimum = 0;
+            ThreadFieldFileVideoDurationMinimum = 0;
+            ThreadFieldFileVideoDurationMaximum = 0;
+            ThreadFieldFileAudioDurationMinimum = 0;
+            ThreadFieldFileAudioDurationMaximum = 0;
+            ThreadFilePreviewWidthMaximum = 0;
+            ThreadFilePreviewHeightMaximum = 0;
 
             ReplyFieldOptionSpoilerAvailability = false;
             ReplyFieldOptionSageAvailability = false;
@@ -380,35 +380,35 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Upda
 
             ReplyFieldPasswordAvailability = false;
             ReplyFieldPasswordRequirement = false;
-            ReplyFieldPasswordLengthMin = 0;
-            ReplyFieldPasswordLengthMax = 0;
+            ReplyFieldPasswordLengthMinimum = 0;
+            ReplyFieldPasswordLengthMaximum = 0;
             ThreadFieldPasswordAvailability = false;
             ThreadFieldPasswordRequirement = false;
-            ThreadFieldPasswordLengthMin = 0;
-            ThreadFieldPasswordLengthMax = 0;
+            ThreadFieldPasswordLengthMinimum = 0;
+            ThreadFieldPasswordLengthMaximum = 0;
 
-            ReplyTimeMin = 0;
-            ThreadTimeMin = 0;
+            ReplyTimeMinimum = 0;
+            ThreadTimeMinimum = 0;
 
             ReplyDeleteAvailability = false;
-            ReplyDeleteTimeMin = 0;
-            ReplyDeleteTimeMax = 0;
+            ReplyDeleteTimeMinimum = 0;
+            ReplyDeleteTimeMaximum = 0;
             ThreadDeleteAvailability = false;
-            ThreadDeleteTimeMin = 0;
-            ThreadDeleteTimeMax = 0;
+            ThreadDeleteTimeMinimum = 0;
+            ThreadDeleteTimeMaximum = 0;
 
             ReplyFileDeleteAvailability = false;
-            ReplyFileDeleteTimeMin = 0;
-            ReplyFileDeleteTimeMax = 0;
+            ReplyFileDeleteTimeMinimum = 0;
+            ReplyFileDeleteTimeMaximum = 0;
             ThreadFileDeleteAvailability = false;
-            ThreadFileDeleteTimeMin = 0;
-            ThreadFileDeleteTimeMax = 0;
+            ThreadFileDeleteTimeMinimum = 0;
+            ThreadFileDeleteTimeMaximum = 0;
 
             ReportBoardAvailability = false;
-            ReportBoardLengthMin = 0;
-            ReportBoardLengthMax = 0;
-            ReportBoardIpMax = 0;
-            ReportBoardTimeMin = 0;
+            ReportBoardLengthMinimum = 0;
+            ReportBoardLengthMaximum = 0;
+            ReportBoardIpMaximum = 0;
+            ReportBoardTimeMinimum = 0;
 
             CountryIpVersion4BlockAvailability = false;
             CountryIpVersion4BlockCollection = "";
@@ -461,7 +461,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Upda
             CatalogAvailability = false;
 
             AnonymizationAvailability = false;
-            AnonymizationTimeMax = 0;
+            AnonymizationTimeMaximum = 0;
         }
     }
 }

@@ -31,7 +31,7 @@
                         <tr>
                             <th>@nameof(UpdateThreadPinCommandHandlerRequest.Pin)</th>
                             <td>
-                                <input type="checkbox" name="@nameof(UpdateThreadPinCommandHandlerRequest.Pin)" value="true" @(pageViewModel.Post.Pin ? "checked" : "") />
+                                <input type="checkbox" name="@nameof(UpdateThreadPinCommandHandlerRequest.Pin)" value="true" @(pageViewModel.Post.Pin == true ? "checked" : "") />
                             </td>
                         </tr>
                     </tbody>

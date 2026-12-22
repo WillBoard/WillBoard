@@ -8,12 +8,13 @@ namespace WillBoard.Web.Extensions
     {
         public static ExternalError ToExternalError(this Exception exception)
         {
-            if (exception is ErrorException errorException && exception.GetType() == typeof(ErrorException))
+            var errorException = exception as ErrorException;
+            if (errorException is null)
             {
-                return new ExternalError(errorException.Status, errorException.Code, errorException.Message);
+                return new ExternalError(500, "InternalServerError", "Internal server error");
             }
 
-            return new ExternalError(500, "InternalServerError", "Internal server error");
+            return new ExternalError(errorException.Status, errorException.Code, errorException.Message);
         }
     }
 }

@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -36,13 +36,13 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Rej
 
             var account = await _accountCache.GetAsync(request.AccountId);
 
-            if (account == null)
+            if (account is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
             var invitation = await _invitationCache.GetAccountAsync(account.AccountId, request.InvitationId);
-            if (invitation == null)
+            if (invitation is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }

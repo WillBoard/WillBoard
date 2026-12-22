@@ -8,7 +8,7 @@ using Mediator;
 using Microsoft.Extensions.Logging;
 using WillBoard.Application.Models.DataModels;
 using WillBoard.Core.Classes;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -82,13 +82,40 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
         public async ValueTask<Result<CreatePostCommandHandlerResponse, InternalError>> Handle(CreatePostCommandHandlerRequest request, CancellationToken cancellationToken)
         {
-            request.Name ??= string.Empty;
-            request.Email ??= string.Empty;
-            request.Subject ??= string.Empty;
-            request.Message ??= string.Empty;
-            request.Password ??= string.Empty;
-            request.VerificationKey ??= string.Empty;
-            request.VerificationValue ??= string.Empty;
+            if (request.Name is null)
+            {
+                request.Name = string.Empty;
+            }
+
+            if (request.Email is null)
+            {
+                request.Email = string.Empty;
+            }
+
+            if (request.Subject is null)
+            {
+                request.Subject = string.Empty;
+            }
+
+            if (request.Message is null)
+            {
+                request.Message = string.Empty;
+            }
+
+            if (request.Password is null)
+            {
+                request.Password = string.Empty;
+            }
+
+            if (request.VerificationKey is null)
+            {
+                request.VerificationKey = string.Empty;
+            }
+
+            if (request.VerificationValue is null)
+            {
+                request.VerificationValue = string.Empty;
+            }
 
             var post = new Post();
 
@@ -96,7 +123,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
             {
                 var board = _boardManager.GetBoard();
 
-                if (!board.PostAvailability)
+                if (board.PostAvailability == false)
                 {
                     return Result<CreatePostCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorPostAvailability));
                 }
@@ -111,41 +138,44 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
                 if (post.IpVersion == IpVersion.IpVersion4)
                 {
-                    if (board.CountryIpVersion4BlockAvailability)
+                    if (board.CountryIpVersion4BlockAvailability == true)
                     {
-                        if (board.CountryIpVersion4BlockCollection.Any(x => x == post.Country))
+                        if (board.CountryIpVersion4BlockCollection.Any(cipv4b => cipv4b == post.Country) == true)
                         {
-                            if (!board.CountryIpVersion4ExclusionIpNumberCollection.Any(x => x == post.IpNumber))
+                            if (board.CountryIpVersion4ExclusionIpNumberCollection.Any(cipv4eipn => cipv4eipn == post.IpNumber) == false)
                             {
                                 return Result<CreatePostCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorCountryIpVersion4Block, post.Country));
                             }
                         }
                     }
-                    if (board.BadIpVersion4BlockAvailability)
+                    if (board.BadIpVersion4BlockAvailability == true)
                     {
-                        if (!board.BadIpVersion4BlockExclusionIpNumberCollection.Any(x => x == post.IpNumber))
+                        if (board.BadIpVersion4BlockExclusionIpNumberCollection.Any(bipv4beipn => bipv4beipn == post.IpNumber) == false)
                         {
-                            if (await _ipService.GetBadIpAsync(post.IpVersion, post.IpNumber))
+                            var isBadIp = await _ipService.GetBadIpAsync(post.IpVersion, post.IpNumber);
+                            if (isBadIp == true)
                             {
                                 return Result<CreatePostCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorBadIpVersion4Block));
                             }
                         }
                     }
-                    if (board.DnsBlockListIpVersion4Availability)
+                    if (board.DnsBlockListIpVersion4Availability == true)
                     {
-                        if (!board.DnsBlockListIpVersion4ExclusionIpNumberCollection.Any(x => x == post.IpNumber))
+                        if (board.DnsBlockListIpVersion4ExclusionIpNumberCollection.Any(dnsblipv4eipn => dnsblipv4eipn == post.IpNumber) == false)
                         {
-                            if (await _ipService.GetDnsBlockListIpVersion4Async(board.BoardId, (uint)post.IpNumber, board.DnsBlockListIpVersion4Collection, board.DnsBlockListIpVersion4Cache))
+                            var isListedInDnsBlockList = await _ipService.GetDnsBlockListIpVersion4Async(board.BoardId, (uint)post.IpNumber, board.DnsBlockListIpVersion4Collection, board.DnsBlockListIpVersion4Cache);
+                            if (isListedInDnsBlockList == true)
                             {
                                 return Result<CreatePostCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorDnsBlockListIpVersion4));
                             }
                         }
                     }
-                    if (board.ApiBlockListIpVersion4Availability)
+                    if (board.ApiBlockListIpVersion4Availability == true)
                     {
-                        if (!board.ApiBlockListIpVersion4ExclusionIpNumberCollection.Any(x => x == post.IpNumber))
+                        if (board.ApiBlockListIpVersion4ExclusionIpNumberCollection.Any(apiblipv4eipn => apiblipv4eipn == post.IpNumber) == false)
                         {
-                            if (await _ipService.GetApiBlockListIpVersion4Async(board.BoardId, (uint)post.IpNumber, board.ApiBlockListIpVersion4Collection, board.ApiBlockListIpVersion4Cache))
+                            var isListedInApiBlockList = await _ipService.GetApiBlockListIpVersion4Async(board.BoardId, (uint)post.IpNumber, board.ApiBlockListIpVersion4Collection, board.ApiBlockListIpVersion4Cache);
+                            if (isListedInApiBlockList == true)
                             {
                                 return Result<CreatePostCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorApiBlockListIpVersion4));
                             }
@@ -155,41 +185,44 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
                 if (post.IpVersion == IpVersion.IpVersion6)
                 {
-                    if (board.CountryIpVersion6BlockAvailability)
+                    if (board.CountryIpVersion6BlockAvailability == true)
                     {
-                        if (board.CountryIpVersion6BlockCollection.Any(x => x == post.Country))
+                        if (board.CountryIpVersion6BlockCollection.Any(cipv6b => cipv6b == post.Country) == true)
                         {
-                            if (!board.CountryIpVersion6ExclusionIpNumberCollection.Any(x => x == post.IpNumber))
+                            if (board.CountryIpVersion6ExclusionIpNumberCollection.Any(cipv6eipn => cipv6eipn == post.IpNumber) == false)
                             {
                                 return Result<CreatePostCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorCountryIpVersion6Block, post.Country));
                             }
                         }
                     }
-                    if (board.BadIpVersion6BlockAvailability)
+                    if (board.BadIpVersion6BlockAvailability == true)
                     {
-                        if (!board.BadIpVersion6BlockExclusionIpNumberCollection.Any(x => x == post.IpNumber))
+                        if (board.BadIpVersion6BlockExclusionIpNumberCollection.Any(bipv6beipn => bipv6beipn == post.IpNumber) == false)
                         {
-                            if (await _ipService.GetBadIpAsync(post.IpVersion, post.IpNumber))
+                            var isBadIp = await _ipService.GetBadIpAsync(post.IpVersion, post.IpNumber);
+                            if (isBadIp == true)
                             {
                                 return Result<CreatePostCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorBadIpVersion6Block));
                             }
                         }
                     }
-                    if (board.DnsBlockListIpVersion6Availability)
+                    if (board.DnsBlockListIpVersion6Availability == true)
                     {
-                        if (!board.DnsBlockListIpVersion6ExclusionIpNumberCollection.Any(x => x == post.IpNumber))
+                        if (board.DnsBlockListIpVersion6ExclusionIpNumberCollection.Any(dnsblipv6eipn => dnsblipv6eipn == post.IpNumber) == false)
                         {
-                            if (await _ipService.GetDnsBlockListIpVersion6Async(board.BoardId, post.IpNumber, board.DnsBlockListIpVersion6Collection, board.DnsBlockListIpVersion6Cache))
+                            var isListedInDnsBlockList = await _ipService.GetDnsBlockListIpVersion6Async(board.BoardId, post.IpNumber, board.DnsBlockListIpVersion6Collection, board.DnsBlockListIpVersion6Cache);
+                            if (isListedInDnsBlockList == true)
                             {
                                 return Result<CreatePostCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorDnsBlockListIpVersion6));
                             }
                         }
                     }
-                    if (board.ApiBlockListIpVersion6Availability)
+                    if (board.ApiBlockListIpVersion6Availability == true)
                     {
-                        if (!board.ApiBlockListIpVersion6ExclusionIpNumberCollection.Any(x => x == post.IpNumber))
+                        if (board.ApiBlockListIpVersion6ExclusionIpNumberCollection.Any(apiblipv6eipn => apiblipv6eipn == post.IpNumber) == false)
                         {
-                            if (await _ipService.GetApiBlockListIpVersion6Async(board.BoardId, post.IpNumber, board.ApiBlockListIpVersion6Collection, board.ApiBlockListIpVersion6Cache))
+                            var isListedInApiBlockList = await _ipService.GetApiBlockListIpVersion6Async(board.BoardId, post.IpNumber, board.ApiBlockListIpVersion6Collection, board.ApiBlockListIpVersion6Cache);
+                            if (isListedInApiBlockList == true)
                             {
                                 return Result<CreatePostCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorApiBlockListIpVersion6));
                             }
@@ -198,29 +231,30 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
                 }
 
                 var globalBanCollection = await _banCache.GetSystemUnexpiredCollectionAsync(post.IpVersion, post.IpNumber);
-                if (globalBanCollection.Any(b => (b.Expiration == null || b.Expiration > _dateTimeProvider.UtcNow) && !b.ExclusionIpNumberCollection.Contains(post.IpNumber)))
+                if (globalBanCollection.Any(b => (b.Expiration is null || b.Expiration > _dateTimeProvider.UtcNow) && b.ExclusionIpNumberCollection.Contains(post.IpNumber) == false) == true)
                 {
                     return Result<CreatePostCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorBan));
                 }
 
                 var localBanCollection = await _banCache.GetBoardUnexpiredCollectionAsync(board.BoardId, post.IpVersion, post.IpNumber);
-                if (localBanCollection.Any(b => (b.Expiration == null || b.Expiration > _dateTimeProvider.UtcNow) && !b.ExclusionIpNumberCollection.Contains(post.IpNumber)))
+                if (localBanCollection.Any(b => (b.Expiration is null || b.Expiration > _dateTimeProvider.UtcNow) && b.ExclusionIpNumberCollection.Contains(post.IpNumber) == false) == true)
                 {
                     return Result<CreatePostCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorBan));
                 }
 
-                if (!await _verificationService.VerifyAsync(post.IsThread(), post.IpVersion, post.IpNumber, board, request.VerificationKey, request.VerificationValue))
+                var isVerified = await _verificationService.VerifyAsync(post.IsThread(), post.IpVersion, post.IpNumber, board, request.VerificationKey, request.VerificationValue);
+                if (isVerified == false)
                 {
                     return Result<CreatePostCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorVerification));
                 }
 
-                if (post.IsThread())
+                if (post.IsThread() == true)
                 {
                     var createResult = await CreateThread(request, board, post);
 
-                    if (!createResult.Success)
+                    if (createResult.Success == false)
                     {
-                        if (post.File)
+                        if (post.File == true)
                         {
                             _storageService.DeletePreviewFile(post.BoardId, post.FilePreviewName);
                             _storageService.DeleteSourceFile(post.BoardId, post.FileName);
@@ -233,9 +267,9 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
                 {
                     var createResult = await CreateReply(request, board, post);
 
-                    if (!createResult.Success)
+                    if (createResult.Success == false)
                     {
-                        if (post.File)
+                        if (post.File == true)
                         {
                             _storageService.DeletePreviewFile(post.BoardId, post.FilePreviewName);
                             _storageService.DeleteSourceFile(post.BoardId, post.FileName);
@@ -279,7 +313,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
             }
             catch (Exception exception)
             {
-                if (post.File)
+                if (post.File == true)
                 {
                     _storageService.DeletePreviewFile(post.BoardId, post.FilePreviewName);
                     _storageService.DeleteSourceFile(post.BoardId, post.FileName);
@@ -292,194 +326,194 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
         private async ValueTask<Status<InternalError>> CreateThread(CreatePostCommandHandlerRequest request, Core.Entities.Board board, Post post)
         {
-            if (!board.ThreadFieldNameAvailability)
+            if (board.ThreadFieldNameAvailability == false)
             {
-                if (!string.IsNullOrEmpty(request.Name))
+                if (string.IsNullOrEmpty(request.Name) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldNameAvailability));
                 }
             }
             else
             {
-                if (string.IsNullOrEmpty(request.Name))
+                if (string.IsNullOrEmpty(request.Name) == true)
                 {
-                    if (board.ThreadFieldNameRequirement)
+                    if (board.ThreadFieldNameRequirement == true)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldNameRequirement));
                     }
                 }
                 else
                 {
-                    if (request.Name.Length < board.ThreadFieldNameLengthMin)
+                    if (request.Name.Length < board.ThreadFieldNameLengthMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldNameLengthMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldNameLengthMinimum));
                     }
-                    if (request.Name.Length > board.ThreadFieldNameLengthMax)
+                    if (request.Name.Length > board.ThreadFieldNameLengthMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldNameLengthMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldNameLengthMaximum));
                     }
                 }
             }
 
-            if (!board.ThreadFieldEmailAvailability)
+            if (board.ThreadFieldEmailAvailability == false)
             {
-                if (!string.IsNullOrEmpty(request.Email))
+                if (string.IsNullOrEmpty(request.Email) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldEmailAvailability));
                 }
             }
             else
             {
-                if (string.IsNullOrEmpty(request.Email))
+                if (string.IsNullOrEmpty(request.Email) == true)
                 {
-                    if (board.ThreadFieldEmailRequirement)
+                    if (board.ThreadFieldEmailRequirement == true)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldEmailRequirement));
                     }
                 }
                 else
                 {
-                    if (request.Email.Length < board.ThreadFieldEmailLengthMin)
+                    if (request.Email.Length < board.ThreadFieldEmailLengthMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldEmailLengthMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldEmailLengthMinimum));
                     }
-                    if (request.Email.Length > board.ThreadFieldEmailLengthMax)
+                    if (request.Email.Length > board.ThreadFieldEmailLengthMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldEmailLengthMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldEmailLengthMaximum));
                     }
                 }
             }
 
-            if (!board.ThreadFieldSubjectAvailability)
+            if (board.ThreadFieldSubjectAvailability == false)
             {
-                if (!string.IsNullOrEmpty(request.Subject))
+                if (string.IsNullOrEmpty(request.Subject) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldSubjectAvailability));
                 }
             }
             else
             {
-                if (string.IsNullOrEmpty(request.Subject))
+                if (string.IsNullOrEmpty(request.Subject) == true)
                 {
-                    if (board.ThreadFieldSubjectRequirement)
+                    if (board.ThreadFieldSubjectRequirement == true)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldSubjectRequirement));
                     }
                 }
                 else
                 {
-                    if (request.Subject.Length < board.ThreadFieldSubjectLengthMin)
+                    if (request.Subject.Length < board.ThreadFieldSubjectLengthMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldSubjectLengthMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldSubjectLengthMinimum));
                     }
-                    if (request.Subject.Length > board.ThreadFieldSubjectLengthMax)
+                    if (request.Subject.Length > board.ThreadFieldSubjectLengthMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldSubjectLengthMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldSubjectLengthMaximum));
                     }
                 }
             }
 
-            if (!board.ThreadFieldPasswordAvailability)
+            if (board.ThreadFieldPasswordAvailability == false)
             {
-                if (!string.IsNullOrEmpty(request.Password))
+                if (string.IsNullOrEmpty(request.Password) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldPasswordAvailability));
                 }
             }
             else
             {
-                if (string.IsNullOrEmpty(request.Password))
+                if (string.IsNullOrEmpty(request.Password) == true)
                 {
-                    if (board.ThreadFieldPasswordRequirement)
+                    if (board.ThreadFieldPasswordRequirement == true)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldPasswordRequirement));
                     }
                 }
                 else
                 {
-                    if (request.Password.Length < board.ThreadFieldPasswordLengthMin)
+                    if (request.Password.Length < board.ThreadFieldPasswordLengthMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldPasswordLengthMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldPasswordLengthMinimum));
                     }
-                    if (request.Password.Length > board.ThreadFieldPasswordLengthMax)
+                    if (request.Password.Length > board.ThreadFieldPasswordLengthMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldPasswordLengthMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldPasswordLengthMaximum));
                     }
                 }
             }
 
-            if (!board.ThreadFieldMessageAvailability)
+            if (board.ThreadFieldMessageAvailability == false)
             {
-                if (!string.IsNullOrEmpty(request.Message))
+                if (string.IsNullOrEmpty(request.Message) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldMessageAvailability));
                 }
             }
             else
             {
-                if (string.IsNullOrEmpty(request.Message))
+                if (string.IsNullOrEmpty(request.Message) == true)
                 {
-                    if (board.ThreadFieldMessageRequirement)
+                    if (board.ThreadFieldMessageRequirement == true)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldMessageRequirement));
                     }
                 }
                 else
                 {
-                    if (request.Message.Length < board.ThreadFieldMessageLengthMin)
+                    if (request.Message.Length < board.ThreadFieldMessageLengthMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldMessageLengthMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldMessageLengthMinimum));
                     }
-                    if (request.Message.Length > board.ThreadFieldMessageLengthMax)
+                    if (request.Message.Length > board.ThreadFieldMessageLengthMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldMessageLengthMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldMessageLengthMaximum));
                     }
 
                     var lineMatchCollection = Regex.Matches(request.Message, RegexLine);
-                    if (lineMatchCollection.Count > board.ThreadFieldMessageLineMax)
+                    if (lineMatchCollection.Count > board.ThreadFieldMessageLineMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldMessageLinesMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldMessageLineMaximum));
                     }
                 }
             }
 
-            if (!board.ThreadFieldFileAvailability)
+            if (board.ThreadFieldFileAvailability == false)
             {
-                if (request.File != null)
+                if (request.File is not null)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileAvailability));
                 }
             }
             else
             {
-                if (request.File == null)
+                if (request.File is null)
                 {
-                    if (board.ThreadFieldFileRequirement)
+                    if (board.ThreadFieldFileRequirement == true)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileRequirement));
                     }
                 }
                 else
                 {
-                    if (request.File.Length < board.ThreadFieldFileSizeMin)
+                    if (request.File.Length < board.ThreadFieldFileSizeMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileSizeMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileSizeMinimum));
                     }
-                    if (request.File.Length > board.ThreadFieldFileSizeMax)
+                    if (request.File.Length > board.ThreadFieldFileSizeMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileSizeMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileSizeMaximum));
                     }
                     if (request.File.FileName.Length < 1)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileNameLengthMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileNameLengthMinimum));
                     }
                     if (request.File.FileName.Length > 255)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileNameLengthMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileNameLengthMaximum));
                     }
 
                     post.FileMimeType = _fileService.GetMimeType(request.File);
-                    if (!board.ThreadFieldFileTypeCollection.Contains(post.FileMimeType))
+                    if (board.ThreadFieldFileTypeCollection.Contains(post.FileMimeType) == false)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileType));
                     }
@@ -490,12 +524,12 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
             post.Bump = post.Creation;
 
             var postLatest = await _postCache.GetAdaptedThreadLastByIpNumberAsync(board, post.IpVersion, post.IpNumber);
-            if (postLatest != null)
+            if (postLatest is not null)
             {
-                var threadTimeMin = postLatest.Creation.AddSeconds(board.ThreadTimeMin);
-                if (post.Creation < threadTimeMin)
+                var threadTimeMinimum = postLatest.Creation.AddSeconds(board.ThreadTimeMinimum);
+                if (post.Creation < threadTimeMinimum)
                 {
-                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadTimeMin));
+                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadTimeMinimum));
                 }
             }
 
@@ -509,47 +543,47 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
             post.UserId = IdentifierUtility.Generate(10);
 
             var linkMatchCollection = Regex.Matches(post.MessageStatic, RegexLink);
-            if (linkMatchCollection.Count > board.ThreadFieldMessageLinkMax)
+            if (linkMatchCollection.Count > board.ThreadFieldMessageLinkMaximum)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldMessageLinkMax));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldMessageLinkMaximum));
             }
 
             var boardMentionMatchCollection = Regex.Matches(post.MessageStatic, RegexMention);
-            if (boardMentionMatchCollection.Count > board.ThreadFieldMessageMentionMax)
+            if (boardMentionMatchCollection.Count > board.ThreadFieldMessageMentionMaximum)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldMessageMentionMax));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldMessageMentionMaximum));
             }
 
             GenerateOutcomingMentionCollection(post);
 
-            if (board.ThreadFieldOptionSpoilerAvailability && request.OptionSpoiler)
+            if (board.ThreadFieldOptionSpoilerAvailability == true && request.OptionSpoiler == true)
             {
                 post.FileSpoiler = true;
             }
 
-            if (board.ThreadFieldOptionSageAvailability && request.OptionSage || post.Email == "sage")
+            if (board.ThreadFieldOptionSageAvailability == true && request.OptionSage == true || post.Email == "sage")
             {
                 post.Sage = true;
                 post.Email = "sage";
             }
 
-            if (board.ThreadFieldOptionUserIdAvailability && request.OptionUserId)
+            if (board.ThreadFieldOptionUserIdAvailability == true && request.OptionUserId == true)
             {
                 post.ForceUserId = true;
             }
 
-            if (board.ThreadFieldOptionCountryAvailability && request.OptionCountry)
+            if (board.ThreadFieldOptionCountryAvailability == true && request.OptionCountry == true)
             {
                 post.ForceCountry = true;
             }
 
-            if (request.File != null)
+            if (request.File is not null)
             {
-                post.FileHash = _fileService.GetMD5(request.File);
-                if (board.ThreadFieldFileOriginality)
+                post.FileHash = _fileService.GetMd5(request.File);
+                if (board.ThreadFieldFileOriginality == true)
                 {
                     var postWithFileHash = await _postCache.GetAdaptedByFileHashAsync(board, post.FileHash);
-                    if (postWithFileHash != null)
+                    if (postWithFileHash is not null)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileOriginality));
                     }
@@ -557,7 +591,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
                 var resultFile = await _fileService.AddFileAsync(board, post, request.File);
 
-                if (!resultFile.Success)
+                if (resultFile.Success == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, resultFile.Error));
                 }
@@ -569,19 +603,19 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
                 post.Bump = post.Creation;
 
                 var postLatestLock = await _postRepository.ReadThreadLastByIpAsync(board.BoardId, post.IpVersion, post.IpNumber);
-                if (postLatestLock != null)
+                if (postLatestLock is not null)
                 {
-                    var threadTimeMin = postLatestLock.Creation.AddSeconds(board.ThreadTimeMin);
-                    if (post.Creation < threadTimeMin)
+                    var threadTimeMinimum = postLatestLock.Creation.AddSeconds(board.ThreadTimeMinimum);
+                    if (post.Creation < threadTimeMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadTimeMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadTimeMinimum));
                     }
                 }
 
-                if (board.ThreadFieldFileOriginality && request.File != null)
+                if (board.ThreadFieldFileOriginality == true && request.File is not null)
                 {
                     var postWithFileHashLock = await _postRepository.ReadByFileHashAsync(board.BoardId, post.FileHash);
-                    if (postWithFileHashLock != null)
+                    if (postWithFileHashLock is not null)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFieldFileOriginality));
                     }
@@ -589,7 +623,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
                 await _postService.CreateAsync(post);
 
-                var unmarkedExcessiveThreadCollection = await _postRepository.ReadUnmarkedExcessiveThreadCollectionAsync(board.BoardId, board.PageMax * board.PageThreadMax);
+                var unmarkedExcessiveThreadCollection = await _postRepository.ReadUnmarkedExcessiveThreadCollectionAsync(board.BoardId, board.PageMaximum * board.PageThreadMaximum);
 
                 var excessive = _dateTimeProvider.UtcNow;
 
@@ -605,194 +639,194 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
         private async ValueTask<Status<InternalError>> CreateReply(CreatePostCommandHandlerRequest request, Core.Entities.Board board, Post post)
         {
-            if (!board.ReplyFieldNameAvailability)
+            if (board.ReplyFieldNameAvailability == false)
             {
-                if (!string.IsNullOrEmpty(request.Name))
+                if (string.IsNullOrEmpty(request.Name) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldNameAvailability));
                 }
             }
             else
             {
-                if (string.IsNullOrEmpty(request.Name))
+                if (string.IsNullOrEmpty(request.Name) == true)
                 {
-                    if (board.ReplyFieldNameRequirement)
+                    if (board.ReplyFieldNameRequirement == true)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldNameRequirement));
                     }
                 }
                 else
                 {
-                    if (request.Name.Length < board.ReplyFieldNameLengthMin)
+                    if (request.Name.Length < board.ReplyFieldNameLengthMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldNameLengthMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldNameLengthMinimum));
                     }
-                    if (request.Name.Length > board.ReplyFieldNameLengthMax)
+                    if (request.Name.Length > board.ReplyFieldNameLengthMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldNameLengthMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldNameLengthMaximum));
                     }
                 }
             }
 
-            if (!board.ReplyFieldEmailAvailability)
+            if (board.ReplyFieldEmailAvailability == false)
             {
-                if (!string.IsNullOrEmpty(request.Email))
+                if (string.IsNullOrEmpty(request.Email) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldEmailAvailability));
                 }
             }
             else
             {
-                if (string.IsNullOrEmpty(request.Email))
+                if (string.IsNullOrEmpty(request.Email) == true)
                 {
-                    if (board.ReplyFieldEmailRequirement)
+                    if (board.ReplyFieldEmailRequirement == true)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldEmailRequirement));
                     }
                 }
                 else
                 {
-                    if (request.Email.Length < board.ReplyFieldEmailLengthMin)
+                    if (request.Email.Length < board.ReplyFieldEmailLengthMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldEmailLengthMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldEmailLengthMinimum));
                     }
-                    if (request.Email.Length > board.ReplyFieldEmailLengthMax)
+                    if (request.Email.Length > board.ReplyFieldEmailLengthMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldEmailLengthMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldEmailLengthMaximum));
                     }
                 }
             }
 
-            if (!board.ReplyFieldSubjectAvailability)
+            if (board.ReplyFieldSubjectAvailability == false)
             {
-                if (!string.IsNullOrEmpty(request.Subject))
+                if (string.IsNullOrEmpty(request.Subject) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldSubjectAvailability));
                 }
             }
             else
             {
-                if (string.IsNullOrEmpty(request.Subject))
+                if (string.IsNullOrEmpty(request.Subject) == true)
                 {
-                    if (board.ReplyFieldSubjectRequirement)
+                    if (board.ReplyFieldSubjectRequirement == true)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldSubjectRequirement));
                     }
                 }
                 else
                 {
-                    if (request.Subject.Length < board.ReplyFieldSubjectLengthMin)
+                    if (request.Subject.Length < board.ReplyFieldSubjectLengthMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldSubjectLengthMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldSubjectLengthMinimum));
                     }
-                    if (request.Subject.Length > board.ReplyFieldSubjectLengthMax)
+                    if (request.Subject.Length > board.ReplyFieldSubjectLengthMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldSubjectLengthMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldSubjectLengthMaximum));
                     }
                 }
             }
 
-            if (!board.ReplyFieldPasswordAvailability)
+            if (board.ReplyFieldPasswordAvailability == false)
             {
-                if (!string.IsNullOrEmpty(request.Password))
+                if (string.IsNullOrEmpty(request.Password) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldPasswordAvailability));
                 }
             }
             else
             {
-                if (string.IsNullOrEmpty(request.Password))
+                if (string.IsNullOrEmpty(request.Password) == true)
                 {
-                    if (board.ReplyFieldPasswordRequirement)
+                    if (board.ReplyFieldPasswordRequirement == true)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldPasswordRequirement));
                     }
                 }
                 else
                 {
-                    if (request.Password.Length < board.ReplyFieldPasswordLengthMin)
+                    if (request.Password.Length < board.ReplyFieldPasswordLengthMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldPasswordLengthMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldPasswordLengthMinimum));
                     }
-                    if (request.Password.Length > board.ReplyFieldPasswordLengthMax)
+                    if (request.Password.Length > board.ReplyFieldPasswordLengthMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldPasswordLengthMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldPasswordLengthMaximum));
                     }
                 }
             }
 
-            if (!board.ReplyFieldMessageAvailability)
+            if (board.ReplyFieldMessageAvailability == false)
             {
-                if (!string.IsNullOrEmpty(request.Message))
+                if (string.IsNullOrEmpty(request.Message) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldMessageAvailability));
                 }
             }
             else
             {
-                if (string.IsNullOrEmpty(request.Message))
+                if (string.IsNullOrEmpty(request.Message) == true)
                 {
-                    if (board.ReplyFieldMessageRequirement)
+                    if (board.ReplyFieldMessageRequirement == true)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldMessageRequirement));
                     }
                 }
                 else
                 {
-                    if (request.Message.Length < board.ReplyFieldMessageLengthMin)
+                    if (request.Message.Length < board.ReplyFieldMessageLengthMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldMessageLengthMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldMessageLengthMinimum));
                     }
-                    if (request.Message.Length > board.ReplyFieldMessageLengthMax)
+                    if (request.Message.Length > board.ReplyFieldMessageLengthMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldMessageLengthMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldMessageLengthMaximum));
                     }
 
                     var lineMatchCollection = Regex.Matches(request.Message, RegexLine);
-                    if (lineMatchCollection.Count > board.ReplyFieldMessageLineMax)
+                    if (lineMatchCollection.Count > board.ReplyFieldMessageLineMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldMessageLinesMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldMessageLineMaximum));
                     }
                 }
             }
 
-            if (!board.ReplyFieldFileAvailability)
+            if (board.ReplyFieldFileAvailability == false)
             {
-                if (request.File != null)
+                if (request.File is not null)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileAvailability));
                 }
             }
             else
             {
-                if (request.File == null)
+                if (request.File is null)
                 {
-                    if (board.ReplyFieldFileRequirement)
+                    if (board.ReplyFieldFileRequirement == true)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileRequirement));
                     }
                 }
                 else
                 {
-                    if (request.File.Length < board.ReplyFieldFileSizeMin)
+                    if (request.File.Length < board.ReplyFieldFileSizeMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileSizeMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileSizeMinimum));
                     }
-                    if (request.File.Length > board.ReplyFieldFileSizeMax)
+                    if (request.File.Length > board.ReplyFieldFileSizeMaximum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileSizeMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileSizeMaximum));
                     }
                     if (request.File.FileName.Length < 1)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileNameLengthMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileNameLengthMinimum));
                     }
                     if (request.File.FileName.Length > 255)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileNameLengthMax));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileNameLengthMaximum));
                     }
 
                     post.FileMimeType = _fileService.GetMimeType(request.File);
-                    if (!board.ReplyFieldFileTypeCollection.Contains(post.FileMimeType))
+                    if (board.ReplyFieldFileTypeCollection.Contains(post.FileMimeType) == false)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileType));
                     }
@@ -803,33 +837,33 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
             var adaptedThread = await _postCache.GetAdaptedAsync(board, request.ThreadId.Value);
 
-            if (adaptedThread == null)
+            if (adaptedThread is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyNotFoundThread));
             }
 
-            if (!adaptedThread.IsThread())
+            if (adaptedThread.IsThread() == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyNotFoundThread));
             }
 
-            if (adaptedThread.ReplyLock)
+            if (adaptedThread.ReplyLock == true)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyThreadReplyLock));
             }
 
-            if (adaptedThread.Excessive != null)
+            if (adaptedThread.Excessive is not null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyThreadExcessive));
             }
 
             var adaptedReplyLast = await _postCache.GetAdaptedReplyLastByIpNumberAsync(board, post.IpVersion, post.IpNumber);
-            if (adaptedReplyLast != null)
+            if (adaptedReplyLast is not null)
             {
-                var replyTimeMin = adaptedReplyLast.Creation.AddSeconds(board.ReplyTimeMin);
-                if (post.Creation < replyTimeMin)
+                var replyTimeMinimum = adaptedReplyLast.Creation.AddSeconds(board.ReplyTimeMinimum);
+                if (post.Creation < replyTimeMinimum)
                 {
-                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyTimeMin));
+                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyTimeMinimum));
                 }
             }
 
@@ -841,44 +875,44 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
             post.Password = request.Password;
 
             var linkMatchCollection = Regex.Matches(post.MessageStatic, RegexLink);
-            if (linkMatchCollection.Count > board.ReplyFieldMessageLinkMax)
+            if (linkMatchCollection.Count > board.ReplyFieldMessageLinkMaximum)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldMessageLinkMax));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldMessageLinkMaximum));
             }
 
             var boardMentionMatchCollection = Regex.Matches(post.MessageStatic, RegexMention);
-            if (boardMentionMatchCollection.Count > board.ReplyFieldMessageMentionMax)
+            if (boardMentionMatchCollection.Count > board.ReplyFieldMessageMentionMaximum)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldMessageMentionMax));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldMessageMentionMaximum));
             }
 
             GenerateOutcomingMentionCollection(post);
 
-            if (board.ReplyFieldOptionSpoilerAvailability && request.OptionSpoiler)
+            if (board.ReplyFieldOptionSpoilerAvailability == true && request.OptionSpoiler == true)
             {
                 post.FileSpoiler = true;
             }
 
-            if (board.ReplyFieldOptionSageAvailability && request.OptionSage || post.Email == "sage")
+            if (board.ReplyFieldOptionSageAvailability == true && request.OptionSage == true || post.Email == "sage")
             {
                 post.Sage = true;
                 post.Email = "sage";
             }
 
-            if (request.File != null)
+            if (request.File is not null)
             {
-                post.FileHash = _fileService.GetMD5(request.File);
-                if (board.ReplyFieldFileOriginality)
+                post.FileHash = _fileService.GetMd5(request.File);
+                if (board.ReplyFieldFileOriginality == true)
                 {
                     var postWithFileHash = await _postCache.GetAdaptedByFileHashAsync(board, post.FileHash);
-                    if (postWithFileHash != null)
+                    if (postWithFileHash is not null)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileOriginality));
                     }
                 }
 
                 var resultFile = await _fileService.AddFileAsync(board, post, request.File);
-                if (!resultFile.Success)
+                if (resultFile.Success == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, resultFile.Error));
                 }
@@ -890,40 +924,40 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
                 var thread = await _postRepository.ReadAsync(board.BoardId, request.ThreadId.Value);
 
-                if (thread == null)
+                if (thread is null)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyNotFoundThread));
                 }
 
-                if (!thread.IsThread())
+                if (thread.IsThread() == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyNotFoundThread));
                 }
 
-                if (thread.ReplyLock)
+                if (thread.ReplyLock == true)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyThreadReplyLock));
                 }
 
-                if (thread.Excessive != null)
+                if (thread.Excessive is not null)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyThreadExcessive));
                 }
 
                 var replyLast = await _postRepository.ReadReplyLastByIpAsync(board.BoardId, post.IpVersion, post.IpNumber);
-                if (replyLast != null)
+                if (replyLast is not null)
                 {
-                    var replyTimeMin = replyLast.Creation.AddSeconds(board.ReplyTimeMin);
-                    if (post.Creation < replyTimeMin)
+                    var replyTimeMinimum = replyLast.Creation.AddSeconds(board.ReplyTimeMinimum);
+                    if (post.Creation < replyTimeMinimum)
                     {
-                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyTimeMin));
+                        return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyTimeMinimum));
                     }
                 }
 
-                if (board.ReplyFieldFileOriginality && request.File != null)
+                if (board.ReplyFieldFileOriginality == true && request.File is not null)
                 {
                     var postWithFileHash = await _postRepository.ReadByFileHashAsync(board.BoardId, post.FileHash);
-                    if (postWithFileHash != null)
+                    if (postWithFileHash is not null)
                     {
                         return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFieldFileOriginality));
                     }
@@ -933,7 +967,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
                 {
                     post.UserId = thread.UserId;
                 }
-                else if (replyLast != null && replyLast.ThreadId == thread.PostId)
+                else if (replyLast is not null && replyLast.ThreadId == thread.PostId)
                 {
                     post.UserId = replyLast.UserId;
                 }
@@ -941,7 +975,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
                 {
                     var postUserId = await _postCache.GetAdaptedReplyUserIdAsync(board, request.ThreadId.Value, post.IpVersion, post.IpNumber);
 
-                    if (postUserId == null)
+                    if (postUserId is null)
                     {
                         post.UserId = IdentifierUtility.Generate(10);
                     }
@@ -951,17 +985,17 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
                     }
                 }
 
-                if (thread.BumpLock || thread.ReplyCount >= board.ThreadBumpLockReplyMax || thread.Creation.AddSeconds(board.ThreadBumpLockTimeMax) < post.Creation)
+                if (thread.BumpLock == true || thread.ReplyCount >= board.ThreadBumpLockReplyMaximum || thread.Creation.AddSeconds(board.ThreadBumpLockTimeMaximum) < post.Creation)
                 {
                     post.Sage = true;
                 }
 
-                if (thread.ForceUserId)
+                if (thread.ForceUserId == true)
                 {
                     post.ForceUserId = true;
                 }
 
-                if (thread.ForceCountry)
+                if (thread.ForceCountry == true)
                 {
                     post.ForceCountry = true;
                 }
@@ -976,9 +1010,9 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
         {
             var mentionCollection = new List<PostMention>();
             var boardMentionMatchCollection = Regex.Matches(post.MessageStatic, RegexMention);
-            foreach (Match match in boardMentionMatchCollection)
+            foreach (Match boardMentionMatch in boardMentionMatchCollection)
             {
-                if (int.TryParse(match.Groups[1].Value, out int quotelinkPostId))
+                if (int.TryParse(boardMentionMatch.Groups[1].Value, out int quotelinkPostId) == true)
                 {
                     var mention = new PostMention()
                     {
@@ -986,7 +1020,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
                         IncomingPostId = quotelinkPostId
                     };
 
-                    if (!mentionCollection.Any(e => e.IncomingBoardId == mention.IncomingBoardId && e.IncomingPostId == mention.IncomingPostId))
+                    if (mentionCollection.Any(pm => pm.IncomingBoardId == mention.IncomingBoardId && pm.IncomingPostId == mention.IncomingPostId) == false)
                     {
                         mentionCollection.Add(mention);
                     }

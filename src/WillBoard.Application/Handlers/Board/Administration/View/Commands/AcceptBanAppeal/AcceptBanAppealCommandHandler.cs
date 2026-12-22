@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Interfaces.Repositories;
@@ -30,18 +30,18 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Acce
         public async ValueTask<Status<InternalError>> Handle(AcceptBanAppealCommandHandlerRequest request, CancellationToken cancellationToken)
         {
             var board = await _boardCache.GetAsync(request.BoardId);
-            if (board == null)
+            if (board is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionBanAppealAccept))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionBanAppealAccept) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var banAppeal = await _banAppealCache.GetBoardAsync(board.BoardId, request.BanAppealId);
-            if (banAppeal == null)
+            if (banAppeal is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }

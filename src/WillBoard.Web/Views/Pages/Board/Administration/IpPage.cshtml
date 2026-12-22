@@ -53,17 +53,17 @@
                     {
                         <tr>
                             <td><a href="@_linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardId = post.BoardId })">@post.BoardId</a></td>
-                            <td><a href="@_linkGenerator.GetPathByName("Board.Inspection.View.ClassicThread", new { boardId = post.BoardId, threadId = post.ThreadId == null ? post.PostId : post.ThreadId })">@(post.ThreadId == null ? post.PostId : post.ThreadId)</a></td>
-                            <td><a href="@_linkGenerator.GetPathByName("Board.Inspection.View.ClassicThread", new { boardId = post.BoardId, threadId = post.ThreadId == null ? post.PostId : post.ThreadId })@(post.ThreadId == null ? "" : $"#{post.PostId}")">@post.PostId</a></td>
+                            <td><a href="@_linkGenerator.GetPathByName("Board.Inspection.View.ClassicThread", new { boardId = post.BoardId, threadId = post.ThreadId is null ? post.PostId : post.ThreadId })">@(post.ThreadId is null ? post.PostId : post.ThreadId)</a></td>
+                            <td><a href="@_linkGenerator.GetPathByName("Board.Inspection.View.ClassicThread", new { boardId = post.BoardId, threadId = post.ThreadId is null ? post.PostId : post.ThreadId })@(post.ThreadId is null ? "" : $"#{post.PostId}")">@post.PostId</a></td>
                             <td><p title="@post.UserAgent">@post.UserAgent.Substring(0, Math.Min(post.UserAgent.Length, 20))</p></td>
                             <td>@post.Creation.ToRfc3339String()</td>
                             <td>@post.Subject</td>
                             <td>@post.Name</td>
                             <td class="message">@Raw(post.MessageDynamic)</td>
                             <td class="file">
-                                @if (post.File)
+                                @if (post.File == true)
                                 {
-                                    if (!post.FileDeleted)
+                                    if (post.FileDeleted == false)
                                     {
                                         <a class="file" title="@($@"{FormatUtility.FormatDataSize(post.FileSize)}{(post.FileWidth == 0 || post.FileHeight == 0 ? "" : $@" {post.FileWidth}x{post.FileHeight}")}{(post.FileDuration == 0 ? "" : $@" {post.FileDuration}s")} ""{post.FileNameOriginal}"" ({@post.FileMimeType})")" href="/boards/@post.BoardId/source/@post.FileName">
                                             <span>@post.FileNameOriginal.Substring(0, post.FileNameOriginal.LastIndexOf("."))</span><span>@post.FileNameOriginal.Substring(post.FileNameOriginal.LastIndexOf("."))</span>

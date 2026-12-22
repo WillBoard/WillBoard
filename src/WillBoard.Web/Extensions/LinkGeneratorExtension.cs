@@ -6,11 +6,11 @@ namespace WillBoard.Web.Extensions
     {
         public static string GetPathToClassicThread(this LinkGenerator linkGenerator, string boardId, int? threadId, int postId, AnchorType anchorType = AnchorType.None, int? last = null, bool inspection = false)
         {
-            var endpointName = inspection ? "Board.Inspection.View.ClassicThread" : "Board.Presentation.View.ClassicThread";
+            var endpointName = inspection == true ? "Board.Inspection.View.ClassicThread" : "Board.Presentation.View.ClassicThread";
 
             var link = linkGenerator.GetPathByName(endpointName, new { boardId = boardId, threadId = threadId ?? postId, last = last });
 
-            if (link == null)
+            if (link is null)
             {
                 return null;
             }
@@ -22,7 +22,7 @@ namespace WillBoard.Web.Extensions
 
             var anchor = GetAnchor(anchorType);
 
-            if (anchor == null)
+            if (anchor is null)
             {
                 return link;
             }

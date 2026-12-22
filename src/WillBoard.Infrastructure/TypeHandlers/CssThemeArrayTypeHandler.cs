@@ -22,7 +22,7 @@ namespace WillBoard.Infrastructure.TypeHandlers
 
         public override CssTheme[] Parse(object value)
         {
-            if (value == null)
+            if (value is null)
             {
                 return Array.Empty<CssTheme>();
             }

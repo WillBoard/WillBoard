@@ -16,37 +16,36 @@ namespace WillBoard.Infrastructure
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfigurationService configurationService)
+        public static IServiceCollection AddInfrastructure(this IServiceCollection serviceCollection, IConfigurationService configurationService)
         {
-            services.AddHttpClient();
+            serviceCollection.AddHttpClient();
+            serviceCollection.AddMemoryCache();
 
-            services.AddMemoryCache();
-
-            services.AddTransient<IDateTimeProvider, DateTimeProvider>();
+            serviceCollection.AddTransient<IDateTimeProvider, DateTimeProvider>();
 
             switch (configurationService.Configuration.Database.Type)
             {
                 case DatabaseType.MySQL:
-                    services.AddSingleton<ISqlConnectionService, Repositories.MySqlConnectionService>();
+                    serviceCollection.AddSingleton<ISqlConnectionService, Repositories.MySqlConnectionService>();
 
-                    services.AddSingleton<IAccountRepository, Repositories.MySql.AccountRepository>();
-                    services.AddSingleton<IAuthenticationRepository, Repositories.MySql.AuthenticationRepository>();
-                    services.AddSingleton<IAuthorizationRepository, Repositories.MySql.AuthorizationRepository>();
-                    services.AddSingleton<IBadIpRepository, Repositories.MySql.BadIpRepository>();
-                    services.AddSingleton<IBanAppealRepository, Repositories.MySql.BanAppealRepository>();
-                    services.AddSingleton<IBanRepository, Repositories.MySql.BanRepository>();
-                    services.AddSingleton<IBoardRepository, Repositories.MySql.BoardRepository>();
-                    services.AddSingleton<IConfigurationRepository, Repositories.MySql.ConfigurationRepository>();
-                    services.AddSingleton<ICountryIpRepository, Repositories.MySql.CountryIpRepository>();
-                    services.AddSingleton<IInvitationRepository, Repositories.MySql.InvitationRepository>();
-                    services.AddSingleton<ILogRepository, Repositories.MySql.LogRepository>();
-                    services.AddSingleton<INavigationRepository, Repositories.MySql.NavigationRepository>();
-                    services.AddSingleton<IPostRepository, Repositories.MySql.PostRepository>();
-                    services.AddSingleton<IPostIdentityRepository, Repositories.MySql.PostIdentityRepository>();
-                    services.AddSingleton<IPostMentionRepository, Repositories.MySql.PostMentionRepository>();
-                    services.AddSingleton<IReportRepository, Repositories.MySql.ReportRepository>();
-                    services.AddSingleton<ITranslationRepository, Repositories.MySql.TranslationRepository>();
-                    services.AddSingleton<IVerificationRepository, Repositories.MySql.VerificationRepository>();
+                    serviceCollection.AddSingleton<IAccountRepository, Repositories.MySql.AccountRepository>();
+                    serviceCollection.AddSingleton<IAuthenticationRepository, Repositories.MySql.AuthenticationRepository>();
+                    serviceCollection.AddSingleton<IAuthorizationRepository, Repositories.MySql.AuthorizationRepository>();
+                    serviceCollection.AddSingleton<IBadIpRepository, Repositories.MySql.BadIpRepository>();
+                    serviceCollection.AddSingleton<IBanAppealRepository, Repositories.MySql.BanAppealRepository>();
+                    serviceCollection.AddSingleton<IBanRepository, Repositories.MySql.BanRepository>();
+                    serviceCollection.AddSingleton<IBoardRepository, Repositories.MySql.BoardRepository>();
+                    serviceCollection.AddSingleton<IConfigurationRepository, Repositories.MySql.ConfigurationRepository>();
+                    serviceCollection.AddSingleton<ICountryIpRepository, Repositories.MySql.CountryIpRepository>();
+                    serviceCollection.AddSingleton<IInvitationRepository, Repositories.MySql.InvitationRepository>();
+                    serviceCollection.AddSingleton<ILogRepository, Repositories.MySql.LogRepository>();
+                    serviceCollection.AddSingleton<INavigationRepository, Repositories.MySql.NavigationRepository>();
+                    serviceCollection.AddSingleton<IPostRepository, Repositories.MySql.PostRepository>();
+                    serviceCollection.AddSingleton<IPostIdentityRepository, Repositories.MySql.PostIdentityRepository>();
+                    serviceCollection.AddSingleton<IPostMentionRepository, Repositories.MySql.PostMentionRepository>();
+                    serviceCollection.AddSingleton<IReportRepository, Repositories.MySql.ReportRepository>();
+                    serviceCollection.AddSingleton<ITranslationRepository, Repositories.MySql.TranslationRepository>();
+                    serviceCollection.AddSingleton<IVerificationRepository, Repositories.MySql.VerificationRepository>();
                     break;
 
                 default:
@@ -56,68 +55,52 @@ namespace WillBoard.Infrastructure
             switch (configurationService.Configuration.Cache.Type)
             {
                 case CacheType.Memory:
-                    services.AddSingleton<ILockManager, MemoryLockManager>();
-                    services.AddSingleton<ICancellationTokenManager, MemoryCancellationTokenManager>();
+                    serviceCollection.AddSingleton<ILockManager, MemoryLockManager>();
+                    serviceCollection.AddSingleton<ICancellationTokenManager, MemoryCancellationTokenManager>();
 
-                    services.AddSingleton<IAccountCache, Infrastructure.Caches.Memory.AccountCache>();
-                    services.AddSingleton<IAuthenticationCache, Infrastructure.Caches.Memory.AuthenticationCache>();
-                    services.AddSingleton<IAuthorizationCache, Infrastructure.Caches.Memory.AuthorizationCache>();
-                    services.AddSingleton<IBadIpCache, Infrastructure.Caches.Memory.BadIpCache>();
-                    services.AddSingleton<IBanAppealCache, Infrastructure.Caches.Memory.BanAppealCache>();
-                    services.AddSingleton<IBanCache, Infrastructure.Caches.Memory.BanCache>();
-                    services.AddSingleton<IBoardCache, Infrastructure.Caches.Memory.BoardCache>();
-                    services.AddSingleton<IConfigurationCache, Infrastructure.Caches.Memory.ConfigurationCache>();
-                    services.AddSingleton<ICountryIpCache, Infrastructure.Caches.Memory.CountryIpCache>();
-                    services.AddSingleton<IInvitationCache, Infrastructure.Caches.Memory.InvitationCache>();
-                    services.AddSingleton<INavigationCache, Infrastructure.Caches.Memory.NavigationCache>();
-                    services.AddSingleton<IPostCache, Infrastructure.Caches.Memory.PostCache>();
-                    services.AddSingleton<IReportCache, Infrastructure.Caches.Memory.ReportCache>();
-                    services.AddSingleton<ITranslationCache, Infrastructure.Caches.Memory.TranslationCache>();
-                    services.AddSingleton<IVerificationCache, Infrastructure.Caches.Memory.VerificationCache>();
-                    services.AddSingleton<IBlockListCache, Infrastructure.Caches.Memory.BlockListCache>();
+                    serviceCollection.AddSingleton<IAccountCache, Infrastructure.Caches.Memory.AccountCache>();
+                    serviceCollection.AddSingleton<IAuthenticationCache, Infrastructure.Caches.Memory.AuthenticationCache>();
+                    serviceCollection.AddSingleton<IAuthorizationCache, Infrastructure.Caches.Memory.AuthorizationCache>();
+                    serviceCollection.AddSingleton<IBadIpCache, Infrastructure.Caches.Memory.BadIpCache>();
+                    serviceCollection.AddSingleton<IBanAppealCache, Infrastructure.Caches.Memory.BanAppealCache>();
+                    serviceCollection.AddSingleton<IBanCache, Infrastructure.Caches.Memory.BanCache>();
+                    serviceCollection.AddSingleton<IBoardCache, Infrastructure.Caches.Memory.BoardCache>();
+                    serviceCollection.AddSingleton<IConfigurationCache, Infrastructure.Caches.Memory.ConfigurationCache>();
+                    serviceCollection.AddSingleton<ICountryIpCache, Infrastructure.Caches.Memory.CountryIpCache>();
+                    serviceCollection.AddSingleton<IInvitationCache, Infrastructure.Caches.Memory.InvitationCache>();
+                    serviceCollection.AddSingleton<INavigationCache, Infrastructure.Caches.Memory.NavigationCache>();
+                    serviceCollection.AddSingleton<IPostCache, Infrastructure.Caches.Memory.PostCache>();
+                    serviceCollection.AddSingleton<IReportCache, Infrastructure.Caches.Memory.ReportCache>();
+                    serviceCollection.AddSingleton<ITranslationCache, Infrastructure.Caches.Memory.TranslationCache>();
+                    serviceCollection.AddSingleton<IVerificationCache, Infrastructure.Caches.Memory.VerificationCache>();
+                    serviceCollection.AddSingleton<IBlockListCache, Infrastructure.Caches.Memory.BlockListCache>();
                     break;
 
                 default:
                     throw new NotSupportedException($@"Cache type ""{configurationService.Configuration.Cache.Type}"" is not supported.");
             }
 
-            services.AddTransient<IPasswordService, PasswordService>();
+            serviceCollection.AddTransient<IPasswordService, PasswordService>();
+            serviceCollection.AddTransient<IAuthenticationTokenService, AuthenticationTokenService>();
+            serviceCollection.AddTransient<IStorageService, InstanceStorageService>();
+            serviceCollection.AddTransient<IFFtoolService, InstanceFFtoolService>();
+            serviceCollection.AddSingleton<ISynchronizationService, InstanceSynchronizationService>();
+            serviceCollection.AddSingleton<IOnlineCounterService, InstanceOnlineCounterService>();
+            serviceCollection.AddSingleton<IClassicCaptchaService, InstanceClassicCaptchaService>();
+            serviceCollection.AddTransient<IFileService, FileService>();
+            serviceCollection.AddTransient<IPostService, PostService>();
+            serviceCollection.AddTransient<IVerificationService, VerificationService>();
+            serviceCollection.AddTransient<ILocalizationService, LocalizationService>();
+            serviceCollection.AddTransient<IBlockListService, BlockListService>();
+            serviceCollection.AddTransient<IIpService, IpService>();
+            serviceCollection.AddTransient<IReCaptchaV2Service, ReCaptchaV2Service>();
+            serviceCollection.AddTransient<ITurnstileService, TurnstileService>();
 
-            services.AddTransient<IAuthenticationTokenService, AuthenticationTokenService>();
+            serviceCollection.AddHostedService<ExcessiveBackgroundService>();
+            serviceCollection.AddHostedService<AnonymizationBackgroundService>();
+            serviceCollection.AddHostedService<ModerationBackgroundService>();
 
-            services.AddTransient<IStorageService, InstanceStorageService>();
-
-            services.AddTransient<IFFtoolService, InstanceFFtoolService>();
-
-            services.AddSingleton<ISynchronizationService, InstanceSynchronizationService>();
-
-            services.AddSingleton<IOnlineCounterService, InstanceOnlineCounterService>();
-
-            services.AddSingleton<IClassicCaptchaService, InstanceClassicCaptchaService>();
-
-            services.AddTransient<IFileService, FileService>();
-
-            services.AddTransient<IPostService, PostService>();
-
-            services.AddTransient<IVerificationService, VerificationService>();
-
-            services.AddTransient<ILocalizationService, LocalizationService>();
-
-            services.AddTransient<IBlockListService, BlockListService>();
-
-            services.AddTransient<IIpService, IpService>();
-
-            services.AddTransient<IReCaptchaV2Service, ReCaptchaV2Service>();
-
-            services.AddTransient<ITurnstileService, TurnstileService>();
-
-            services.AddHostedService<ExcessiveBackgroundService>();
-
-            services.AddHostedService<AnonymizationBackgroundService>();
-
-            services.AddHostedService<ModerationBackgroundService>();
-
-            return services;
+            return serviceCollection;
         }
     }
 }

@@ -35,10 +35,13 @@ namespace WillBoard.Core.Classes
 
         public override void Notify(object data)
         {
-            if (data is T genericData)
+            var genericData = data as T;
+            if (genericData is null)
             {
-                _deliveryChannel.Writer.TryWrite(genericData);
+                return;
             }
+
+            _deliveryChannel.Writer.TryWrite(genericData);
         }
 
         public IAsyncEnumerable<T> ReadAllData(CancellationToken cancellationToken)

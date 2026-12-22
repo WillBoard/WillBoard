@@ -21,7 +21,7 @@ namespace WillBoard.Infrastructure.TypeHandlers
 
         public override string[] Parse(object value)
         {
-            if (value == null)
+            if (value is null)
             {
                 return Array.Empty<string>();
             }

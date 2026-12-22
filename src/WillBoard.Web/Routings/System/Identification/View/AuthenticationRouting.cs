@@ -28,7 +28,7 @@ namespace WillBoard.Web.Routings.System.Identification.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemIdentificationViewErrorAsync(result.Error);
                 }
@@ -54,7 +54,7 @@ namespace WillBoard.Web.Routings.System.Identification.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemIdentificationViewErrorAsync(result.Error);
                 }
@@ -79,7 +79,7 @@ namespace WillBoard.Web.Routings.System.Identification.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemIdentificationViewErrorAsync(result.Error);
                 }

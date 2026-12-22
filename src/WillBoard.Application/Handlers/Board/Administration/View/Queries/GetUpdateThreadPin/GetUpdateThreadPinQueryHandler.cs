@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Managers;
@@ -26,19 +26,19 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetUp
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Result<GetUpdateThreadPinQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionThreadPin))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionThreadPin) == false)
             {
                 return Result<GetUpdateThreadPinQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var post = await _postCache.GetAdaptedAsync(board, request.PostId);
 
-            if (post == null || post.ThreadId != null)
+            if (post is null || post.ThreadId is not null)
             {
                 return Result<GetUpdateThreadPinQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }

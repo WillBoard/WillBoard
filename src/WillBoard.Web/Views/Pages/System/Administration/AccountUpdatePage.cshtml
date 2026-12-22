@@ -37,7 +37,7 @@
                         <tr>
                             <th>@nameof(UpdateAccountCommandHandlerRequest.Active)</th>
                             <td>
-                                <input type="checkbox" value="true" name="@nameof(UpdateAccountCommandHandlerRequest.Active)" @(pageViewModel.Account.Active ? "checked" : "")>
+                                <input type="checkbox" value="true" name="@nameof(UpdateAccountCommandHandlerRequest.Active)" @(pageViewModel.Account.Active == true ? "checked" : "")>
                             </td>
                         </tr>
                     </tbody>

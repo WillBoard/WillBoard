@@ -66,7 +66,7 @@ namespace WillBoard.Core.Utilities
         // More about IPv6 address formats https://www.ibm.com/docs/en/i/7.2?topic=concepts-ipv6-address-formats
         public static string IpVersion6NumberToIpVersion6AddressString(UInt128 ipNumber, bool omitLeadingZeros = true)
         {
-            var format = omitLeadingZeros ? "X" : "X4";
+            var format = omitLeadingZeros == true ? "X" : "X4";
             return ((int)((ipNumber / BigInteger.Pow(65536, 7)) % 65536)).ToString(format) + ":" + ((int)((ipNumber / BigInteger.Pow(65536, 6)) % 65536)).ToString(format) + ":" + ((int)((ipNumber / BigInteger.Pow(65536, 5)) % 65536)).ToString(format) + ":" + ((int)((ipNumber / BigInteger.Pow(65536, 4)) % 65536)).ToString(format) + ":" + ((int)((ipNumber / BigInteger.Pow(65536, 3)) % 65536)).ToString(format) + ":" + ((int)((ipNumber / BigInteger.Pow(65536, 2)) % 65536)).ToString(format) + ":" + ((int)((ipNumber / 65536) % 65536)).ToString(format) + ":" + ((int)(ipNumber % 65536)).ToString(format);
         }
 

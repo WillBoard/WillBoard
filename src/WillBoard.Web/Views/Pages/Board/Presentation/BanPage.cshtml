@@ -1,7 +1,7 @@
 @inherits WillBoard.Web.Rendering.RazorView
 @using Microsoft.AspNetCore.Routing
 @using WillBoard.Application.Handlers.Board.Presentation.View.Queries.GetBans
-@using WillBoard.Core.Consts
+@using WillBoard.Core.Constants
 @using WillBoard.Core.Extensions
 @using WillBoard.Core.Interfaces.Services
 @using WillBoard.Core.Managers
@@ -37,50 +37,50 @@
         }
         else
         {
-            foreach (var banItem in pageViewModel.BanDictionary)
+            foreach (var currentBan in pageViewModel.BanDictionary)
             {
                 <div>
-                    @if (banItem.Key.BoardId == null)
+                    @if (currentBan.Key.BoardId is null)
                     {
                         <p>@await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.YourIpAddressIsBannedOnAllBoardsForTheFollowingReason, ipAddress)</p>
                     }
                     else
                     {
-                        <p>@await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.YourIpAddressIsBannedOnForTheFollowingReason, ipAddress, banItem.Key.BoardId)</p>
+                        <p>@await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.YourIpAddressIsBannedOnForTheFollowingReason, ipAddress, currentBan.Key.BoardId)</p>
                     }
-                    <p style="white-space: pre-wrap;">@banItem.Key.Reason</p>
-                    @if (banItem.Key.Expiration == null)
+                    <p style="white-space: pre-wrap;">@currentBan.Key.Reason</p>
+                    @if (currentBan.Key.Expiration is null)
                     {
-                        <p>@await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.BanWasCreatedOnUtcAndWillNeverExpire, banItem.Key.Creation.ToRfc3339String())</p>
+                        <p>@await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.BanWasCreatedOnUtcAndWillNeverExpire, currentBan.Key.Creation.ToRfc3339String())</p>
                     }
                     else
                     {
-                        <p>@await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.BanWasCreatedOnUtcAndWillExpireOnUtc, banItem.Key.Creation.ToRfc3339String(), banItem.Key.Expiration.Value.ToRfc3339String())</p>
+                        <p>@await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.BanWasCreatedOnUtcAndWillExpireOnUtc, currentBan.Key.Creation.ToRfc3339String(), currentBan.Key.Expiration.Value.ToRfc3339String())</p>
                     }
-                    @if (banItem.Key.Appeal)
+                    @if (currentBan.Key.Appeal == true)
                     {
-                        if (banItem.Value == null)
+                        if (currentBan.Value is null)
                         {
                             <p>@await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.YouCanAppealForTheBanEnterJustificationBelow)</p>
                             <form method="post">
                                 <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
                                 <input type="hidden" name="boardId" value="@board.BoardId" autocomplete="off">
-                                <input type="hidden" name="banId" value="@banItem.Key.BanId" autocomplete="off">
+                                <input type="hidden" name="banId" value="@currentBan.Key.BanId" autocomplete="off">
                                 <p><textarea name="message" maxlength="255"></textarea></p>
-                                @if (banItem.Key.BoardId == null)
+                                @if (currentBan.Key.BoardId is null)
                                 {
-                                    <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.BanAppealSystem", new { boardId = board.BoardId, banId = banItem.Key.BanId })">@submit</button>
+                                    <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.BanAppealSystem", new { boardId = board.BoardId, banId = currentBan.Key.BanId })">@submit</button>
                                 }
                                 else
                                 {
-                                    <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.BanAppealBoard", new { boardId = board.BoardId, banId = banItem.Key.BanId })">@submit</button>
+                                    <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.BanAppealBoard", new { boardId = board.BoardId, banId = currentBan.Key.BanId })">@submit</button>
                                 }
                             </form>
                         }
                         else
                         {
                             <p>@await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.YouAlreadyAppealedAppeal)</p>
-                            <p style="white-space: pre-wrap;">@banItem.Value.Message</p>
+                            <p style="white-space: pre-wrap;">@currentBan.Value.Message</p>
                         }
                     }
                     else

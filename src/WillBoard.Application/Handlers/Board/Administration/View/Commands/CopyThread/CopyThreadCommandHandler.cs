@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Mediator;
 using WillBoard.Application.Models.DataModels;
 using WillBoard.Core.Classes;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -42,33 +42,33 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Copy
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionThreadCopy))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionThreadCopy) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var postCollection = await _postCache.GetAdaptedCollectionAsync(board);
 
-            var thread = postCollection.FirstOrDefault(e => e.PostId == request.PostId);
+            var thread = postCollection.FirstOrDefault(p => p.PostId == request.PostId);
 
-            if (thread == null || thread.ThreadId != null)
+            if (thread is null || thread.ThreadId is not null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
             var destinationBoard = await _boardCache.GetAsync(request.DestinationBoardId);
 
-            if (destinationBoard == null)
+            if (destinationBoard is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(destinationBoard.BoardId, e => e.PermissionThreadCopy))
+            if (_accountManager.CheckPermission(destinationBoard.BoardId, a => a.PermissionThreadCopy) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
@@ -78,7 +78,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Copy
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
             }
 
-            var replyCollection = postCollection.Where(e => e.ThreadId == thread.PostId);
+            var replyCollection = postCollection.Where(p => p.ThreadId == thread.PostId);
 
             var insertedPostIdCollection = new List<int>();
 
@@ -111,7 +111,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Copy
             foreach (var insertedPostId in insertedPostIdCollection)
             {
                 var insertedPost = await _postCache.GetAdaptedAsync(destinationBoard, insertedPostId);
-                if (insertedPost != null)
+                if (insertedPost is not null)
                 {
                     var presentationSynchronizationMessage = new PresentationSynchronizationMessage()
                     {

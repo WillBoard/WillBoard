@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -41,7 +41,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Delete
 
             var adaptedValidation = Validate(request, board, adaptedPost);
 
-            if (!adaptedValidation.Success)
+            if (adaptedValidation.Success == false)
             {
                 return adaptedValidation;
             }
@@ -52,7 +52,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Delete
 
                 var validation = Validate(request, board, post);
 
-                if (!validation.Success)
+                if (validation.Success == false)
                 {
                     return validation;
                 }
@@ -70,7 +70,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Delete
 
         public Status<InternalError> Validate(DeletePostFileCommandHandlerRequest request, Core.Entities.Board board, Post post)
         {
-            if (post == null)
+            if (post is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -80,21 +80,21 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Delete
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorNotFoundDeleteFile));
             }
 
-            if (post.IsThread())
+            if (post.IsThread() == true)
             {
                 if (board.ThreadFileDeleteAvailability == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFileDeleteAvailability));
                 }
 
-                if (_dateTimeProvider.UtcNow < post.Creation.AddSeconds(board.ThreadFileDeleteTimeMin))
+                if (_dateTimeProvider.UtcNow < post.Creation.AddSeconds(board.ThreadFileDeleteTimeMinimum))
                 {
-                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFileDeleteTimeMin));
+                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFileDeleteTimeMinimum));
                 }
 
-                if (_dateTimeProvider.UtcNow > post.Creation.AddSeconds(board.ThreadFileDeleteTimeMax))
+                if (_dateTimeProvider.UtcNow > post.Creation.AddSeconds(board.ThreadFileDeleteTimeMaximum))
                 {
-                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFileDeleteTimeMax));
+                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadFileDeleteTimeMaximum));
                 }
             }
             else
@@ -104,14 +104,14 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Delete
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFileDeleteAvailability));
                 }
 
-                if (_dateTimeProvider.UtcNow < post.Creation.AddSeconds(board.ReplyFileDeleteTimeMin))
+                if (_dateTimeProvider.UtcNow < post.Creation.AddSeconds(board.ReplyFileDeleteTimeMinimum))
                 {
-                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFileDeleteTimeMin));
+                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFileDeleteTimeMinimum));
                 }
 
-                if (_dateTimeProvider.UtcNow > post.Creation.AddSeconds(board.ReplyFileDeleteTimeMax))
+                if (_dateTimeProvider.UtcNow > post.Creation.AddSeconds(board.ReplyFileDeleteTimeMaximum))
                 {
-                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFileDeleteTimeMax));
+                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyFileDeleteTimeMaximum));
                 }
             }
 

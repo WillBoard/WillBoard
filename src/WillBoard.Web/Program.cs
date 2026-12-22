@@ -25,7 +25,7 @@ namespace WillBoard.Web
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static void Main(string[] argumentArray)
         {
             try
             {
@@ -42,7 +42,7 @@ namespace WillBoard.Web
 
                 var webApplicationOptions = new WebApplicationOptions()
                 {
-                    Args = args,
+                    Args = argumentArray,
                     ContentRootPath = Directory.GetCurrentDirectory(),
                     WebRootPath = "wwwroot"
                 };
@@ -108,7 +108,7 @@ namespace WillBoard.Web
 
                 webApplication.UseForwardedHeaders();
 
-                if (webApplication.Environment.IsDevelopment())
+                if (webApplication.Environment.IsDevelopment() == true)
                 {
                     webApplication.UseDeveloperExceptionPage();
                     webApplication.UseStatusCodePages();

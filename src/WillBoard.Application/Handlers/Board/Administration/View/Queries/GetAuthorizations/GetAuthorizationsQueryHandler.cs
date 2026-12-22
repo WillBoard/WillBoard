@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Managers;
@@ -26,25 +26,25 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetAu
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Result<GetAuthorizationsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionAuthorizationRead))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionAuthorizationRead) == false)
             {
                 return Result<GetAuthorizationsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var authorizationCount = await _authorizationCache.GetBoardCountAsync(board.BoardId);
-            var pageMax = 1;
+            var pageTotal = 1;
 
             if (authorizationCount > 0)
             {
-                pageMax = ((authorizationCount - 1) / 100) + 1;
+                pageTotal = ((authorizationCount - 1) / 100) + 1;
             }
 
-            if (request.Page < 1 || request.Page > pageMax)
+            if (request.Page < 1 || request.Page > pageTotal)
             {
                 return Result<GetAuthorizationsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -55,8 +55,8 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetAu
             {
                 Board = board,
                 AuthorizationCollection = authorizationCollection,
-                Page = request.Page,
-                PageMax = pageMax
+                PageCurrent = request.Page,
+                PageTotal = pageTotal
             };
 
             var response = new GetAuthorizationsQueryHandlerResponse()

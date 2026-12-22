@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Web.Extensions;
 using WillBoard.Web.Services;
@@ -12,7 +12,8 @@ namespace WillBoard.Web.Filters
     {
         public async ValueTask<object> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
         {
-            if (!await CsrfService.ValidateAsync(context.HttpContext))
+            var isValidated = await CsrfService.ValidateAsync(context.HttpContext);
+            if (isValidated == false)
             {
                 var applicationAreaType = context.HttpContext.GetApplicationAreaType();
                 var errorService = context.HttpContext.RequestServices.GetRequiredService<ErrorService>();

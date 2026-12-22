@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -37,7 +37,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Acc
 
             var banAppeal = await _banAppealCache.GetSystemAsync(request.BanAppealId);
 
-            if (banAppeal == null)
+            if (banAppeal is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }

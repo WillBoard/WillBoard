@@ -189,8 +189,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_accountLock)
                 {
-                    var existing = _accountLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _accountLockCollection.Find(al => al._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _accountLockCollection.Add(this);
                 }
             }
@@ -221,8 +221,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_authenticationLock)
                 {
-                    var existing = _authenticationLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _authenticationLockCollection.Find(al => al._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _authenticationLockCollection.Add(this);
                 }
             }
@@ -253,8 +253,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_banLock)
                 {
-                    var existing = _banLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _banLockCollection.Find(bl => bl._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _banLockCollection.Add(this);
                 }
             }
@@ -285,8 +285,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_banAppealLock)
                 {
-                    var existing = _banAppealLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _banAppealLockCollection.Find(bal => bal._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _banAppealLockCollection.Add(this);
                 }
             }
@@ -317,8 +317,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_invitationLock)
                 {
-                    var existing = _invitationLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _invitationLockCollection.Find(il => il._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _invitationLockCollection.Add(this);
                 }
             }
@@ -349,8 +349,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_configurationLock)
                 {
-                    var existing = _configurationLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _configurationLockCollection.Find(cl => cl._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _configurationLockCollection.Add(this);
                 }
             }
@@ -381,8 +381,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_translationLock)
                 {
-                    var existing = _translationLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _translationLockCollection.Find(tl => tl._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _translationLockCollection.Add(this);
                 }
             }
@@ -413,8 +413,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_authorizationLock)
                 {
-                    var existing = _authorizationLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _authorizationLockCollection.Find(al => al._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _authorizationLockCollection.Add(this);
                 }
             }
@@ -445,8 +445,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_navigationLock)
                 {
-                    var existing = _navigationLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _navigationLockCollection.Find(nl => nl._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _navigationLockCollection.Add(this);
                 }
             }
@@ -477,8 +477,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_boardLock)
                 {
-                    var existing = _boardLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _boardLockCollection.Find(bl => bl._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _boardLockCollection.Add(this);
                 }
             }
@@ -509,8 +509,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_reportLock)
                 {
-                    var existing = _reportLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _reportLockCollection.Find(rl => rl._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _reportLockCollection.Add(this);
                 }
             }
@@ -541,8 +541,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_verificationLock)
                 {
-                    var existing = _verificationLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _verificationLockCollection.Find(vl => vl._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _verificationLockCollection.Add(this);
                 }
             }
@@ -573,8 +573,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_badIpLock)
                 {
-                    var existing = _badIpLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _badIpLockCollection.Find(bipl => bipl._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _badIpLockCollection.Add(this);
                 }
             }
@@ -605,8 +605,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_countryIpLock)
                 {
-                    var existing = _countryIpLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _countryIpLockCollection.Find(cipl => cipl._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _countryIpLockCollection.Add(this);
                 }
             }
@@ -637,8 +637,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_postLock)
                 {
-                    var existing = _postLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _postLockCollection.Find(pl => pl._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _postLockCollection.Add(this);
                 }
             }
@@ -669,8 +669,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_postQueuedLock)
                 {
-                    var existing = _postQueuedLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new QueuedSemaphoreSlim(1) : existing._semaphoreSlim;
+                    var existing = _postQueuedLockCollection.Find(pql => pql._key == _key);
+                    _semaphoreSlim = existing is null ? new QueuedSemaphoreSlim(1) : existing._semaphoreSlim;
                     _postQueuedLockCollection.Add(this);
                 }
             }
@@ -701,8 +701,8 @@ namespace WillBoard.Infrastructure.Managers
                 _key = key;
                 lock (_blockListLock)
                 {
-                    var existing = _blockListLockCollection.Find(l => l._key == _key);
-                    _semaphoreSlim = existing == null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
+                    var existing = _blockListLockCollection.Find(bll => bll._key == _key);
+                    _semaphoreSlim = existing is null ? new SemaphoreSlim(1, 1) : existing._semaphoreSlim;
                     _blockListLockCollection.Add(this);
                 }
             }

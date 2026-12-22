@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -35,7 +35,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
         public async ValueTask<Status<InternalError>> Handle(CreateReportBoardCommandHandlerRequest request, CancellationToken cancellationToken)
         {
-            if (request.Reason == null)
+            if (request.Reason is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
             }
@@ -44,7 +44,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
             var post = await _postCache.GetAdaptedAsync(board, request.PostId);
 
-            if (post == null)
+            if (post is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -54,27 +54,27 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportBoardAvailability));
             }
 
-            if (request.Reason.Length < board.ReportBoardLengthMin)
+            if (request.Reason.Length < board.ReportBoardLengthMinimum)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportBoardReasonLengthMin));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportBoardReasonLengthMinimum));
             }
 
-            if (request.Reason.Length > board.ReportBoardLengthMax)
+            if (request.Reason.Length > board.ReportBoardLengthMaximum)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportBoardReasonLengthMax));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportBoardReasonLengthMaximum));
             }
 
             var reportCollection = await _reportCache.GetBoardIpCollectionAsync(board.BoardId, _ipManager.GetIpVersion(), _ipManager.GetIpNumber());
 
-            if (reportCollection.Count() >= board.ReportBoardIpMax)
+            if (reportCollection.Count() >= board.ReportBoardIpMaximum)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportBoardIpMax));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportBoardIpMaximum));
             }
 
             var lastReport = reportCollection.OrderByDescending(r => r.Creation).FirstOrDefault();
-            if (lastReport != null && lastReport.Creation.AddSeconds(board.ReportBoardTimeMin) > _dateTimeProvider.UtcNow)
+            if (lastReport is not null && lastReport.Creation.AddSeconds(board.ReportBoardTimeMinimum) > _dateTimeProvider.UtcNow)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportBoardTimeMin));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportBoardTimeMinimum));
             }
 
             var report = new Report

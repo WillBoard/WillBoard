@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
 using WillBoard.Application.Models.DataModels;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Managers;
@@ -28,16 +28,16 @@ namespace WillBoard.Application.Handlers.Board.Inspection.Api.Queries.GetPost
         {
             var board = _boardManager.GetBoard();
 
-            if (!_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView))
+            if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == false)
             {
                 return Result<GetPostQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var postCollection = await _postCache.GetAdaptedCollectionAsync(board);
 
-            var post = postCollection.FirstOrDefault(e => e.PostId == request.PostId);
+            var post = postCollection.FirstOrDefault(p => p.PostId == request.PostId);
 
-            if (post == null)
+            if (post is null)
             {
                 return Result<GetPostQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }

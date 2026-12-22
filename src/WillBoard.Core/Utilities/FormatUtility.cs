@@ -27,10 +27,10 @@ namespace WillBoard.Core.Utilities
                 return string.Format("0.00 {0}", SizeSuffixArray[0]);
             }
 
-            var mag = (int)Math.Log(value, 1024);
-            var adjustedSize = (decimal)value / (1L << (mag * 10));
+            var magnitude = (int)Math.Log(value, 1024);
+            var adjustedSize = (decimal)value / (1L << (magnitude * 10));
 
-            return string.Format("{0} {1}", adjustedSize.ToString("0.00", SizeNumberFormatInfo), SizeSuffixArray[mag]);
+            return string.Format("{0} {1}", adjustedSize.ToString("0.00", SizeNumberFormatInfo), SizeSuffixArray[magnitude]);
         }
     }
 }

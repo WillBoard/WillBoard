@@ -2,7 +2,7 @@ using System.IO;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Interfaces.Services;
 using WillBoard.Core.Managers;
@@ -58,30 +58,30 @@ namespace WillBoard.Web.Services
                     writer.WriteBoolean("onlineCounterAvailability", board.OnlineCounterAvailability);
 
                     writer.WriteStartObject("cssThemeCollection");
-                    foreach (var theme in board.CssThemeCollection)
+                    foreach (var cssTheme in board.CssThemeCollection)
                     {
-                        writer.WriteStartObject(theme.ThemeId);
-                        writer.WriteString("name", theme.Name);
-                        writer.WriteString("path", theme.Path);
+                        writer.WriteStartObject(cssTheme.ThemeId);
+                        writer.WriteString("name", cssTheme.Name);
+                        writer.WriteString("path", cssTheme.Path);
                         writer.WriteEndObject();
                     }
                     writer.WriteEndObject();
 
-                    writer.WriteNumber("threadFilePreviewHeightMax", board.ThreadFilePreviewHeightMax);
-                    writer.WriteNumber("threadFilePreviewWidthMax", board.ThreadFilePreviewWidthMax);
-                    writer.WriteNumber("replyFilePreviewHeightMax", board.ReplyFilePreviewHeightMax);
-                    writer.WriteNumber("replyFilePreviewWidthMax", board.ReplyFilePreviewWidthMax);
+                    writer.WriteNumber("threadFilePreviewHeightMaximum", board.ThreadFilePreviewHeightMaximum);
+                    writer.WriteNumber("threadFilePreviewWidthMaximum", board.ThreadFilePreviewWidthMaximum);
+                    writer.WriteNumber("replyFilePreviewHeightMaximum", board.ReplyFilePreviewHeightMaximum);
+                    writer.WriteNumber("replyFilePreviewWidthMaximum", board.ReplyFilePreviewWidthMaximum);
 
                     writer.WriteNumber("fieldVerificationType", (int)board.FieldVerificationType);
 
-                    writer.WriteNumber("threadReplyPreviewMax", board.ThreadReplyPreviewMax);
-                    writer.WriteNumber("threadPinReplyPreviewMax", board.ThreadPinReplyPreviewMax);
+                    writer.WriteNumber("threadReplyPreviewMaximum", board.ThreadReplyPreviewMaximum);
+                    writer.WriteNumber("threadPinReplyPreviewMaximum", board.ThreadPinReplyPreviewMaximum);
 
                     writer.WriteBoolean("synchronizationBoard", board.SynchronizationBoardAvailability);
                     writer.WriteBoolean("synchronizationThread", board.SynchronizationThreadAvailability);
 
-                    writer.WriteNumber("threadTimeMin", board.ThreadTimeMin);
-                    writer.WriteNumber("replyTimeMin", board.ReplyTimeMin);
+                    writer.WriteNumber("threadTimeMinimum", board.ThreadTimeMinimum);
+                    writer.WriteNumber("replyTimeMinimum", board.ReplyTimeMinimum);
 
                     writer.WriteStartObject("fieldCollection");
 
@@ -90,51 +90,51 @@ namespace WillBoard.Web.Services
                     writer.WriteStartObject();
                     writer.WriteString("name", "name");
                     writer.WriteBoolean("availability", board.ThreadFieldNameAvailability);
-                    if (board.ThreadFieldNameAvailability)
+                    if (board.ThreadFieldNameAvailability == true)
                     {
                         writer.WriteBoolean("requirement", board.ThreadFieldNameRequirement);
-                        writer.WriteNumber("lengthMin", board.ThreadFieldNameLengthMin);
-                        writer.WriteNumber("lengthMax", board.ThreadFieldNameLengthMax);
+                        writer.WriteNumber("lengthMinimum", board.ThreadFieldNameLengthMinimum);
+                        writer.WriteNumber("lengthMaximum", board.ThreadFieldNameLengthMaximum);
                     }
                     writer.WriteEndObject();
 
                     writer.WriteStartObject();
                     writer.WriteString("name", "email");
                     writer.WriteBoolean("availability", board.ThreadFieldEmailAvailability);
-                    if (board.ThreadFieldEmailAvailability)
+                    if (board.ThreadFieldEmailAvailability == true)
                     {
                         writer.WriteBoolean("requirement", board.ThreadFieldEmailRequirement);
-                        writer.WriteNumber("lengthMin", board.ThreadFieldEmailLengthMin);
-                        writer.WriteNumber("lengthMax", board.ThreadFieldEmailLengthMax);
+                        writer.WriteNumber("lengthMinimum", board.ThreadFieldEmailLengthMinimum);
+                        writer.WriteNumber("lengthMaximum", board.ThreadFieldEmailLengthMaximum);
                     }
                     writer.WriteEndObject();
 
                     writer.WriteStartObject();
                     writer.WriteString("name", "subject");
                     writer.WriteBoolean("availability", board.ThreadFieldSubjectAvailability);
-                    if (board.ThreadFieldSubjectAvailability)
+                    if (board.ThreadFieldSubjectAvailability == true)
                     {
                         writer.WriteBoolean("requirement", board.ThreadFieldSubjectRequirement);
-                        writer.WriteNumber("lengthMin", board.ThreadFieldSubjectLengthMin);
-                        writer.WriteNumber("lengthMax", board.ThreadFieldSubjectLengthMax);
+                        writer.WriteNumber("lengthMinimum", board.ThreadFieldSubjectLengthMinimum);
+                        writer.WriteNumber("lengthMaximum", board.ThreadFieldSubjectLengthMaximum);
                     }
                     writer.WriteEndObject();
 
                     writer.WriteStartObject();
                     writer.WriteString("name", "message");
                     writer.WriteBoolean("availability", board.ThreadFieldMessageAvailability);
-                    if (board.ThreadFieldMessageAvailability)
+                    if (board.ThreadFieldMessageAvailability == true)
                     {
                         writer.WriteBoolean("requirement", board.ThreadFieldMessageRequirement);
-                        writer.WriteNumber("lengthMin", board.ThreadFieldMessageLengthMin);
-                        writer.WriteNumber("lengthMax", board.ThreadFieldMessageLengthMax);
+                        writer.WriteNumber("lengthMinimum", board.ThreadFieldMessageLengthMinimum);
+                        writer.WriteNumber("lengthMaximum", board.ThreadFieldMessageLengthMaximum);
                     }
                     writer.WriteEndObject();
 
                     writer.WriteStartObject();
                     writer.WriteString("name", "file");
                     writer.WriteBoolean("availability", board.ThreadFieldFileAvailability);
-                    if (board.ThreadFieldFileAvailability)
+                    if (board.ThreadFieldFileAvailability == true)
                     {
                         writer.WriteBoolean("requirement", board.ThreadFieldFileRequirement);
                         writer.WriteString("typeCollection", string.Join(", ", board.ThreadFieldFileTypeCollection));
@@ -144,11 +144,11 @@ namespace WillBoard.Web.Services
                     writer.WriteStartObject();
                     writer.WriteString("name", "password");
                     writer.WriteBoolean("availability", board.ThreadFieldPasswordAvailability);
-                    if (board.ThreadFieldPasswordAvailability)
+                    if (board.ThreadFieldPasswordAvailability == true)
                     {
                         writer.WriteBoolean("requirement", board.ThreadFieldPasswordRequirement);
-                        writer.WriteNumber("lengthMin", board.ThreadFieldPasswordLengthMin);
-                        writer.WriteNumber("lengthMax", board.ThreadFieldPasswordLengthMax);
+                        writer.WriteNumber("lengthMinimum", board.ThreadFieldPasswordLengthMinimum);
+                        writer.WriteNumber("lengthMaximum", board.ThreadFieldPasswordLengthMaximum);
                     }
                     writer.WriteEndObject();
 
@@ -159,51 +159,51 @@ namespace WillBoard.Web.Services
                     writer.WriteStartObject();
                     writer.WriteString("name", "name");
                     writer.WriteBoolean("availability", board.ReplyFieldNameAvailability);
-                    if (board.ReplyFieldNameAvailability)
+                    if (board.ReplyFieldNameAvailability == true)
                     {
                         writer.WriteBoolean("requirement", board.ReplyFieldNameRequirement);
-                        writer.WriteNumber("lengthMin", board.ReplyFieldNameLengthMin);
-                        writer.WriteNumber("lengthMax", board.ReplyFieldNameLengthMax);
+                        writer.WriteNumber("lengthMinimum", board.ReplyFieldNameLengthMinimum);
+                        writer.WriteNumber("lengthMaximum", board.ReplyFieldNameLengthMaximum);
                     }
                     writer.WriteEndObject();
 
                     writer.WriteStartObject();
                     writer.WriteString("name", "email");
                     writer.WriteBoolean("availability", board.ReplyFieldEmailAvailability);
-                    if (board.ReplyFieldEmailAvailability)
+                    if (board.ReplyFieldEmailAvailability == true)
                     {
                         writer.WriteBoolean("requirement", board.ReplyFieldEmailRequirement);
-                        writer.WriteNumber("lengthMin", board.ReplyFieldEmailLengthMin);
-                        writer.WriteNumber("lengthMax", board.ReplyFieldEmailLengthMax);
+                        writer.WriteNumber("lengthMinimum", board.ReplyFieldEmailLengthMinimum);
+                        writer.WriteNumber("lengthMaximum", board.ReplyFieldEmailLengthMaximum);
                     }
                     writer.WriteEndObject();
 
                     writer.WriteStartObject();
                     writer.WriteString("name", "subject");
                     writer.WriteBoolean("availability", board.ReplyFieldSubjectAvailability);
-                    if (board.ReplyFieldSubjectAvailability)
+                    if (board.ReplyFieldSubjectAvailability == true)
                     {
                         writer.WriteBoolean("requirement", board.ReplyFieldSubjectRequirement);
-                        writer.WriteNumber("lengthMin", board.ReplyFieldSubjectLengthMin);
-                        writer.WriteNumber("lengthMax", board.ReplyFieldSubjectLengthMax);
+                        writer.WriteNumber("lengthMinimum", board.ReplyFieldSubjectLengthMinimum);
+                        writer.WriteNumber("lengthMaximum", board.ReplyFieldSubjectLengthMaximum);
                     }
                     writer.WriteEndObject();
 
                     writer.WriteStartObject();
                     writer.WriteString("name", "message");
                     writer.WriteBoolean("availability", board.ReplyFieldMessageAvailability);
-                    if (board.ReplyFieldMessageAvailability)
+                    if (board.ReplyFieldMessageAvailability == true)
                     {
                         writer.WriteBoolean("requirement", board.ReplyFieldMessageRequirement);
-                        writer.WriteNumber("lengthMin", board.ReplyFieldMessageLengthMin);
-                        writer.WriteNumber("lengthMax", board.ReplyFieldMessageLengthMax);
+                        writer.WriteNumber("lengthMinimum", board.ReplyFieldMessageLengthMinimum);
+                        writer.WriteNumber("lengthMaximum", board.ReplyFieldMessageLengthMaximum);
                     }
                     writer.WriteEndObject();
 
                     writer.WriteStartObject();
                     writer.WriteString("name", "file");
                     writer.WriteBoolean("availability", board.ReplyFieldFileAvailability);
-                    if (board.ReplyFieldFileAvailability)
+                    if (board.ReplyFieldFileAvailability == true)
                     {
                         writer.WriteBoolean("requirement", board.ReplyFieldFileRequirement);
                         writer.WriteString("typeCollection", string.Join(", ", board.ReplyFieldFileTypeCollection));
@@ -213,11 +213,11 @@ namespace WillBoard.Web.Services
                     writer.WriteStartObject();
                     writer.WriteString("name", "password");
                     writer.WriteBoolean("availability", board.ReplyFieldPasswordAvailability);
-                    if (board.ReplyFieldPasswordAvailability)
+                    if (board.ReplyFieldPasswordAvailability == true)
                     {
                         writer.WriteBoolean("requirement", board.ReplyFieldPasswordRequirement);
-                        writer.WriteNumber("lengthMin", board.ReplyFieldPasswordLengthMin);
-                        writer.WriteNumber("lengthMax", board.ReplyFieldPasswordLengthMax);
+                        writer.WriteNumber("lengthMinimum", board.ReplyFieldPasswordLengthMinimum);
+                        writer.WriteNumber("lengthMaximum", board.ReplyFieldPasswordLengthMaximum);
                     }
                     writer.WriteEndObject();
 
@@ -336,43 +336,43 @@ namespace WillBoard.Web.Services
             var account = _accountManager.GetAccount();
             var board = _boardManager.GetBoard();
 
-            var permissionReportRead = _accountManager.CheckPermission(board.BoardId, e => e.PermissionReportRead);
-            var permissionReportDelete = _accountManager.CheckPermission(board.BoardId, e => e.PermissionReportDelete);
+            var permissionReportRead = _accountManager.CheckPermission(board.BoardId, a => a.PermissionReportRead);
+            var permissionReportDelete = _accountManager.CheckPermission(board.BoardId, a => a.PermissionReportDelete);
 
-            var permissionBanRead = _accountManager.CheckPermission(board.BoardId, e => e.PermissionBanRead);
-            var permissionBanCreate = _accountManager.CheckPermission(board.BoardId, e => e.PermissionBanCreate);
-            var permissionBanUpdate = _accountManager.CheckPermission(board.BoardId, e => e.PermissionBanUpdate);
-            var permissionBanDelete = _accountManager.CheckPermission(board.BoardId, e => e.PermissionBanDelete);
+            var permissionBanRead = _accountManager.CheckPermission(board.BoardId, a => a.PermissionBanRead);
+            var permissionBanCreate = _accountManager.CheckPermission(board.BoardId, a => a.PermissionBanCreate);
+            var permissionBanUpdate = _accountManager.CheckPermission(board.BoardId, a => a.PermissionBanUpdate);
+            var permissionBanDelete = _accountManager.CheckPermission(board.BoardId, a => a.PermissionBanDelete);
 
-            var permissionBanAppealRead = _accountManager.CheckPermission(board.BoardId, e => e.PermissionBanAppealRead);
-            var permissionBanAppealAccept = _accountManager.CheckPermission(board.BoardId, e => e.PermissionBanAppealAccept);
-            var permissionBanAppealReject = _accountManager.CheckPermission(board.BoardId, e => e.PermissionBanAppealReject);
+            var permissionBanAppealRead = _accountManager.CheckPermission(board.BoardId, a => a.PermissionBanAppealRead);
+            var permissionBanAppealAccept = _accountManager.CheckPermission(board.BoardId, a => a.PermissionBanAppealAccept);
+            var permissionBanAppealReject = _accountManager.CheckPermission(board.BoardId, a => a.PermissionBanAppealReject);
 
-            var permissionIpRead = _accountManager.CheckPermission(board.BoardId, e => e.PermissionIpRead);
-            var permissionIpDeletePosts = _accountManager.CheckPermission(board.BoardId, e => e.PermissionIpDeletePosts);
+            var permissionIpRead = _accountManager.CheckPermission(board.BoardId, a => a.PermissionIpRead);
+            var permissionIpDeletePosts = _accountManager.CheckPermission(board.BoardId, a => a.PermissionIpDeletePosts);
 
-            var permissionPostEdit = _accountManager.CheckPermission(board.BoardId, e => e.PermissionPostEdit);
-            var permissionPostDelete = _accountManager.CheckPermission(board.BoardId, e => e.PermissionPostDelete);
-            var permissionPostDeleteFile = _accountManager.CheckPermission(board.BoardId, e => e.PermissionPostDeleteFile);
+            var permissionPostEdit = _accountManager.CheckPermission(board.BoardId, a => a.PermissionPostEdit);
+            var permissionPostDelete = _accountManager.CheckPermission(board.BoardId, a => a.PermissionPostDelete);
+            var permissionPostDeleteFile = _accountManager.CheckPermission(board.BoardId, a => a.PermissionPostDeleteFile);
 
-            var permissionThreadReplyLock = _accountManager.CheckPermission(board.BoardId, e => e.PermissionThreadReplyLock);
-            var permissionThreadBumpLock = _accountManager.CheckPermission(board.BoardId, e => e.PermissionThreadBumpLock);
-            var permissionThreadExcessive = _accountManager.CheckPermission(board.BoardId, e => e.PermissionThreadExcessive);
-            var permissionThreadPin = _accountManager.CheckPermission(board.BoardId, e => e.PermissionThreadPin);
-            var permissionThreadCopy = _accountManager.CheckPermission(board.BoardId, e => e.PermissionThreadCopy);
+            var permissionThreadReplyLock = _accountManager.CheckPermission(board.BoardId, a => a.PermissionThreadReplyLock);
+            var permissionThreadBumpLock = _accountManager.CheckPermission(board.BoardId, a => a.PermissionThreadBumpLock);
+            var permissionThreadExcessive = _accountManager.CheckPermission(board.BoardId, a => a.PermissionThreadExcessive);
+            var permissionThreadPin = _accountManager.CheckPermission(board.BoardId, a => a.PermissionThreadPin);
+            var permissionThreadCopy = _accountManager.CheckPermission(board.BoardId, a => a.PermissionThreadCopy);
 
-            var permissionAuthorizationRead = _accountManager.CheckPermission(board.BoardId, e => e.PermissionAuthorizationRead);
-            var permissionAuthorizationUpdate = _accountManager.CheckPermission(board.BoardId, e => e.PermissionAuthorizationUpdate);
-            var permissionAuthorizationDelete = _accountManager.CheckPermission(board.BoardId, e => e.PermissionAuthorizationDelete);
+            var permissionAuthorizationRead = _accountManager.CheckPermission(board.BoardId, a => a.PermissionAuthorizationRead);
+            var permissionAuthorizationUpdate = _accountManager.CheckPermission(board.BoardId, a => a.PermissionAuthorizationUpdate);
+            var permissionAuthorizationDelete = _accountManager.CheckPermission(board.BoardId, a => a.PermissionAuthorizationDelete);
 
-            var permissionInvitationRead = _accountManager.CheckPermission(board.BoardId, e => e.PermissionInvitationRead);
-            var permissionInvitationCreate = _accountManager.CheckPermission(board.BoardId, e => e.PermissionInvitationCreate);
-            var permissionInvitationUpdate = _accountManager.CheckPermission(board.BoardId, e => e.PermissionInvitationUpdate);
-            var permissionInvitationDelete = _accountManager.CheckPermission(board.BoardId, e => e.PermissionInvitationDelete);
+            var permissionInvitationRead = _accountManager.CheckPermission(board.BoardId, a => a.PermissionInvitationRead);
+            var permissionInvitationCreate = _accountManager.CheckPermission(board.BoardId, a => a.PermissionInvitationCreate);
+            var permissionInvitationUpdate = _accountManager.CheckPermission(board.BoardId, a => a.PermissionInvitationUpdate);
+            var permissionInvitationDelete = _accountManager.CheckPermission(board.BoardId, a => a.PermissionInvitationDelete);
 
-            var permissionBoardView = _accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView);
-            var permissionBoardUpdate = _accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardUpdate);
-            var permissionBoardDelete = _accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardDelete);
+            var permissionBoardView = _accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView);
+            var permissionBoardUpdate = _accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardUpdate);
+            var permissionBoardDelete = _accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardDelete);
 
             using (var stream = new MemoryStream())
             {

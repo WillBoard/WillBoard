@@ -5,7 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
 using WillBoard.Core.Classes;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -49,7 +49,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Dele
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -59,7 +59,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Dele
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpVersion));
             }
 
-            if (!UInt128.TryParse(request.IpNumber, out UInt128 ipNumber))
+            if (UInt128.TryParse(request.IpNumber, out UInt128 ipNumber) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpNumber));
             }
@@ -69,7 +69,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Dele
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpNumber));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionIpDeletePosts))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionIpDeletePosts) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
@@ -80,21 +80,21 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Dele
             {
                 var postCollection = await _postCache.GetAdaptedCollectionAsync(board);
 
-                var postDeleteThreadCollection = postCollection.Where(e => e.IpVersion == request.IpVersion && e.IpNumber == ipNumber && e.ThreadId == null);
+                var postDeleteThreadCollection = postCollection.Where(p => p.IpVersion == request.IpVersion && p.IpNumber == ipNumber && p.ThreadId is null);
 
                 postDeleteCollection.AddRange(postDeleteThreadCollection);
 
-                var postDeleteReplyCollection = postCollection.Where(e => e.IpVersion == request.IpVersion && e.IpNumber == ipNumber && e.ThreadId != null);
+                var postDeleteReplyCollection = postCollection.Where(p => p.IpVersion == request.IpVersion && p.IpNumber == ipNumber && p.ThreadId is not null);
 
                 postDeleteCollection.AddRange(postDeleteReplyCollection);
 
                 foreach (var postDeleteThread in postDeleteThreadCollection)
                 {
-                    var replyCollection = postCollection.Where(e => e.ThreadId == postDeleteThread.PostId);
+                    var replyCollection = postCollection.Where(p => p.ThreadId == postDeleteThread.PostId);
                     postDeleteCollection.AddRange(replyCollection);
                 }
 
-                postDeleteCollection = postDeleteCollection.DistinctBy(e => e.PostId).ToList();
+                postDeleteCollection = postDeleteCollection.DistinctBy(p => p.PostId).ToList();
 
                 await _postService.DeleteCollectionAsync(postDeleteCollection);
 
@@ -107,7 +107,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Dele
                 }
             }
 
-            if (board.SynchronizationBoardAvailability || board.SynchronizationThreadAvailability)
+            if (board.SynchronizationBoardAvailability == true || board.SynchronizationThreadAvailability == true)
             {
                 foreach (var postDelete in postDeleteCollection)
                 {

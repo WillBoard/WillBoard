@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -33,28 +33,28 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Queries.GetB
 
             if (requestAccount.Type != AccountType.Administrator)
             {
-                boardCollection = boardCollection.Where(e => requestAuthorizationCollection.Select(a => a.BoardId).Contains(e.BoardId));
+                boardCollection = boardCollection.Where(b => requestAuthorizationCollection.Select(a => a.BoardId).Contains(b.BoardId) == true);
             }
 
-            var boardCollectionPage = boardCollection.Skip((request.Page - 1) * 100).Take(100);
+            var pageBoardCollection = boardCollection.Skip((request.Page - 1) * 100).Take(100);
 
-            int pageMax = 1;
+            int pageTotal = 1;
 
             if (boardCollection.Count() > 0)
             {
-                pageMax = ((boardCollection.Count() - 1) / 100) + 1;
+                pageTotal = ((boardCollection.Count() - 1) / 100) + 1;
             }
 
-            if (request.Page < 1 || request.Page > pageMax)
+            if (request.Page < 1 || request.Page > pageTotal)
             {
                 return Result<GetBoardsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
             var getBoardsViewModel = new GetBoardsViewModel()
             {
-                BoardCollection = boardCollectionPage,
-                Page = request.Page,
-                PageMax = pageMax
+                BoardCollection = pageBoardCollection,
+                PageCurrent = request.Page,
+                PageTotal = pageTotal
             };
 
             var response = new GetBoardsQueryHandlerResponse()

@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Authorization>> GetAccountCollectionAsync(Guid accountId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_AccountCollection_{accountId}", out IEnumerable<Authorization> authorizationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_AccountCollection_{accountId}", out IEnumerable<Authorization> authorizationCollection) == true)
             {
                 return authorizationCollection;
             }
@@ -35,7 +35,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetAccountCollection_{accountId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_AccountCollection_{accountId}", out authorizationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_AccountCollection_{accountId}", out authorizationCollection) == true)
                     {
                         return authorizationCollection;
                     }
@@ -70,7 +70,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<Authorization> GetBoardAsync(string boardId, Guid authorizationId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_Board_{boardId}_{authorizationId}", out Authorization authorization))
+            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_Board_{boardId}_{authorizationId}", out Authorization authorization) == true)
             {
                 return authorization;
             }
@@ -78,7 +78,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetBoard_{boardId}_{authorizationId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_Board_{boardId}_{authorizationId}", out authorization))
+                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_Board_{boardId}_{authorizationId}", out authorization) == true)
                     {
                         return authorization;
                     }
@@ -113,7 +113,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Authorization>> GetBoardCollectionAsync(string boardId, int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Authorization> authorizationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Authorization> authorizationCollection) == true)
             {
                 return authorizationCollection;
             }
@@ -121,7 +121,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetBoardCollection_{boardId}_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCollection_{boardId}_{skip}_{take}", out authorizationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCollection_{boardId}_{skip}_{take}", out authorizationCollection) == true)
                     {
                         return authorizationCollection;
                     }
@@ -151,7 +151,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetBoardCountAsync(string boardId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCount_{boardId}", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCount_{boardId}", out int count) == true)
             {
                 return count;
             }
@@ -159,7 +159,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetBoardCount_{boardId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCount_{boardId}", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCount_{boardId}", out count) == true)
                     {
                         return count;
                     }

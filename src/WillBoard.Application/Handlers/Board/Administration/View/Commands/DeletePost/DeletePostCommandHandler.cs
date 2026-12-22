@@ -4,7 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
 using WillBoard.Core.Classes;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -48,12 +48,12 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Dele
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionPostDelete))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionPostDelete) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
@@ -64,7 +64,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Dele
             {
                 var postCollection = await _postCache.GetAdaptedCollectionAsync(board);
 
-                var thread = postCollection.FirstOrDefault(e => e.PostId == request.PostId);
+                var thread = postCollection.FirstOrDefault(p => p.PostId == request.PostId);
 
                 if (thread is null)
                 {
@@ -73,7 +73,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Dele
 
                 postDeleteCollection.Add(thread);
 
-                var replyCollection = postCollection.Where(e => e.ThreadId == request.PostId);
+                var replyCollection = postCollection.Where(p => p.ThreadId == request.PostId);
 
                 postDeleteCollection.AddRange(replyCollection);
 
@@ -88,7 +88,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Commands.Dele
                 }
             }
 
-            if (board.SynchronizationBoardAvailability || board.SynchronizationThreadAvailability)
+            if (board.SynchronizationBoardAvailability == true || board.SynchronizationThreadAvailability == true)
             {
                 foreach (var postDelete in postDeleteCollection)
                 {

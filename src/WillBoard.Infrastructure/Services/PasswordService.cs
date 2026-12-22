@@ -11,54 +11,54 @@ namespace WillBoard.Infrastructure.Services
     {
         public string HashPassword(string password)
         {
-            RandomNumberGenerator rng = RandomNumberGenerator.Create();
+            RandomNumberGenerator randomNumberGenerator = RandomNumberGenerator.Create();
             KeyDerivationPrf prf = KeyDerivationPrf.HMACSHA256;
-            int iterCount = 10000;
+            int iterationCount = 10000;
             int saltSize = 128 / 8;
-            int numBytesRequested = 256 / 8;
+            int requestedByteCount = 256 / 8;
 
-            byte[] salt = new byte[saltSize];
-            rng.GetBytes(salt);
-            byte[] subkey = KeyDerivation.Pbkdf2(password, salt, prf, iterCount, numBytesRequested);
+            byte[] saltByteArray = new byte[saltSize];
+            randomNumberGenerator.GetBytes(saltByteArray);
+            byte[] subkeyByteArray = KeyDerivation.Pbkdf2(password, saltByteArray, prf, iterationCount, requestedByteCount);
 
-            Span<byte> outputBytes = new byte[12 + salt.Length + subkey.Length];
-            NetworkByteOrder.WriteUInt32(outputBytes.Slice(0, 4), (uint)prf);
-            NetworkByteOrder.WriteUInt32(outputBytes.Slice(4, 4), (uint)iterCount);
-            NetworkByteOrder.WriteUInt32(outputBytes.Slice(8, 4), (uint)saltSize);
-            salt.CopyTo(outputBytes.Slice(12, salt.Length));
-            subkey.CopyTo(outputBytes.Slice(12 + saltSize, subkey.Length));
-            return Convert.ToBase64String(outputBytes);
+            Span<byte> outputByteSpan = new byte[12 + saltByteArray.Length + subkeyByteArray.Length];
+            NetworkByteOrder.WriteUInt32(outputByteSpan.Slice(0, 4), (uint)prf);
+            NetworkByteOrder.WriteUInt32(outputByteSpan.Slice(4, 4), (uint)iterationCount);
+            NetworkByteOrder.WriteUInt32(outputByteSpan.Slice(8, 4), (uint)saltSize);
+            saltByteArray.CopyTo(outputByteSpan.Slice(12, saltByteArray.Length));
+            subkeyByteArray.CopyTo(outputByteSpan.Slice(12 + saltSize, subkeyByteArray.Length));
+            return Convert.ToBase64String(outputByteSpan);
         }
 
         public bool VerifyPassword(string hashedPassword, string password)
         {
             try
             {
-                Span<byte> decodedHashedPassword = Convert.FromBase64String(hashedPassword);
+                Span<byte> decodedHashedPasswordByteSpan = Convert.FromBase64String(hashedPassword);
 
-                KeyDerivationPrf prf = (KeyDerivationPrf)NetworkByteOrder.ReadUInt32(decodedHashedPassword.Slice(0, 4));
-                int iterCount = (int)NetworkByteOrder.ReadUInt32(decodedHashedPassword.Slice(4, 4));
-                int saltLength = (int)NetworkByteOrder.ReadUInt32(decodedHashedPassword.Slice(8, 4));
+                KeyDerivationPrf prf = (KeyDerivationPrf)NetworkByteOrder.ReadUInt32(decodedHashedPasswordByteSpan.Slice(0, 4));
+                int iterationCount = (int)NetworkByteOrder.ReadUInt32(decodedHashedPasswordByteSpan.Slice(4, 4));
+                int saltLength = (int)NetworkByteOrder.ReadUInt32(decodedHashedPasswordByteSpan.Slice(8, 4));
 
                 if (saltLength < 128 / 8)
                 {
                     return false;
                 }
 
-                byte[] salt = new byte[saltLength];
-                decodedHashedPassword.Slice(12, salt.Length).CopyTo(salt);
+                byte[] saltByteArray = new byte[saltLength];
+                decodedHashedPasswordByteSpan.Slice(12, saltByteArray.Length).CopyTo(saltByteArray);
 
-                int subkeyLength = decodedHashedPassword.Length - 12 - salt.Length;
+                int subkeyLength = decodedHashedPasswordByteSpan.Length - 12 - saltByteArray.Length;
                 if (subkeyLength < 128 / 8)
                 {
                     return false;
                 }
 
-                byte[] expectedSubkey = new byte[subkeyLength];
-                decodedHashedPassword.Slice(12 + salt.Length, expectedSubkey.Length).CopyTo(expectedSubkey);
+                byte[] expectedSubkeyByteArray = new byte[subkeyLength];
+                decodedHashedPasswordByteSpan.Slice(12 + saltByteArray.Length, expectedSubkeyByteArray.Length).CopyTo(expectedSubkeyByteArray);
 
-                byte[] actualSubkey = KeyDerivation.Pbkdf2(password, salt, prf, iterCount, subkeyLength);
-                return CryptographicOperations.FixedTimeEquals(actualSubkey, expectedSubkey);
+                byte[] actualSubkeyByteArray = KeyDerivation.Pbkdf2(password, saltByteArray, prf, iterationCount, subkeyLength);
+                return CryptographicOperations.FixedTimeEquals(actualSubkeyByteArray, expectedSubkeyByteArray);
             }
             catch
             {

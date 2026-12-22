@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Web.Extensions;
 using WillBoard.Web.Services;
@@ -12,17 +12,18 @@ namespace WillBoard.Web.Filters
     {
         public async ValueTask<object> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
         {
-            var services = context.HttpContext.RequestServices;
+            var serviceProvider = context.HttpContext.RequestServices;
 
-            var authenticationService = services.GetRequiredService<AuthenticationService>();
+            var authenticationService = serviceProvider.GetRequiredService<AuthenticationService>();
 
-            if (await authenticationService.TryAuthenticateAsync(context.HttpContext))
+            var isAuthenticated = await authenticationService.TryAuthenticateAsync(context.HttpContext);
+            if (isAuthenticated == true)
             {
                 return await next(context);
             }
 
             var applicationAreaType = context.HttpContext.GetApplicationAreaType();
-            var errorService = services.GetRequiredService<ErrorService>();
+            var errorService = serviceProvider.GetRequiredService<ErrorService>();
             return await errorService.ApiErrorAsync(applicationAreaType, new InternalError(401, TranslationKey.ErrorUnauthorized));
         }
     }

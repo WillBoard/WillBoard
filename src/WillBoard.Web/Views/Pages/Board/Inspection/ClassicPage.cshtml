@@ -46,15 +46,15 @@
 
 <footer>
     <nav>
-        @for (int i = 1; i <= pageViewModel.PageMax; i++)
+        @for (var pn = 1; pn <= pageViewModel.PageTotal; pn++)
         {
-            if (i == pageViewModel.PageCurrent)
+            if (pn == pageViewModel.PageCurrent)
             {
-                <a>@i</a>
+                <a>@pn</a>
             }
             else
             {
-                <a href="@_linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardid = board.BoardId, page = i })">@i</a>
+                <a href="@_linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardid = board.BoardId, page = pn })">@pn</a>
             }
         }
     </nav>

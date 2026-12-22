@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Managers;
@@ -26,25 +26,25 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetBa
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Result<GetBanAppealsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionBanAppealRead))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionBanAppealRead) == false)
             {
                 return Result<GetBanAppealsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var banAppealLocalCount = await _banAppealCache.GetBoardCountAsync(board.BoardId);
-            var pageMax = 1;
+            var pageTotal = 1;
 
             if (banAppealLocalCount > 0)
             {
-                pageMax = ((banAppealLocalCount - 1) / 100) + 1;
+                pageTotal = ((banAppealLocalCount - 1) / 100) + 1;
             }
 
-            if (request.Page < 1 || request.Page > pageMax)
+            if (request.Page < 1 || request.Page > pageTotal)
             {
                 return Result<GetBanAppealsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -55,8 +55,8 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetBa
             {
                 Board = board,
                 BanAppealCollection = banAppealCollection,
-                Page = request.Page,
-                PageMax = pageMax
+                PageCurrent = request.Page,
+                PageTotal = pageTotal
             };
 
             var response = new GetBanAppealsQueryHandlerResponse()

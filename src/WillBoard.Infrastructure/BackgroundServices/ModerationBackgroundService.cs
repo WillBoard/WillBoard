@@ -46,7 +46,7 @@ namespace WillBoard.Infrastructure.BackgroundServices
         {
             _logger.LogInformation($"{nameof(ExecuteAsync)} in {nameof(ModerationBackgroundService)} started.");
 
-            while (!cancellationToken.IsCancellationRequested)
+            while (cancellationToken.IsCancellationRequested == false)
             {
                 try
                 {

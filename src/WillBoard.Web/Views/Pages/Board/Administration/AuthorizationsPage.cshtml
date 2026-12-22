@@ -41,11 +41,11 @@
                             <td>@authorization.AccountId</td>
                             <td>@authorization.Name</td>
                             <td class="link-action">
-                                @if (@_accountManager.CheckPermission(authorization.BoardId, e => e.PermissionAuthorizationUpdate))
+                                @if (_accountManager.CheckPermission(authorization.BoardId, a => a.PermissionAuthorizationUpdate) == true)
                                 {
                                     <a href="@_linkGenerator.GetPathByName("Board.Administration.View.AuthorizationUpdate", new { boardId = authorization.BoardId, authorizationId = authorization.AuthorizationId })">Update</a>
                                 }
-                                @if (@_accountManager.CheckPermission(authorization.BoardId, e => e.PermissionAuthorizationDelete))
+                                @if (_accountManager.CheckPermission(authorization.BoardId, a => a.PermissionAuthorizationDelete) == true)
                                 {
                                     <a href="@_linkGenerator.GetPathByName("Board.Administration.View.AuthorizationDelete", new { boardId = authorization.BoardId, authorizationId = authorization.AuthorizationId })">Delete</a>
                                 }
@@ -57,15 +57,15 @@
         </section>
         <footer>
             <nav>
-                @for (var i = 1; i <= pageViewModel.PageMax; i++)
+                @for (var pn = 1; pn <= pageViewModel.PageTotal; pn++)
                 {
-                    @if (i == pageViewModel.Page)
+                    @if (pn == pageViewModel.PageCurrent)
                     {
-                        <a>@i</a>
+                        <a>@pn</a>
                     }
                     else
                     {
-                        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Authorizations", new { boardId = pageViewModel.Board.BoardId, page = i })">@i</a>
+                        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Authorizations", new { boardId = pageViewModel.Board.BoardId, page = pn })">@pn</a>
                     }
                 }
             </nav>

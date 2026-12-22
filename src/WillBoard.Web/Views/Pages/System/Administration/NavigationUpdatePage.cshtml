@@ -54,7 +54,7 @@
                         <tr>
                             <th>@nameof(UpdateNavigationCommandHandlerRequest.NewTab)</th>
                             <td>
-                                <input type="checkbox" name="@nameof(UpdateNavigationCommandHandlerRequest.NewTab)" value="true" @(pageViewModel.Navigation.Tab ? "checked" : "")>
+                                <input type="checkbox" name="@nameof(UpdateNavigationCommandHandlerRequest.NewTab)" value="true" @(pageViewModel.Navigation.Tab == true ? "checked" : "")>
                             </td>
                         </tr>
                     </tbody>

@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -37,7 +37,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Upd
             }
 
             var ban = await _banCache.GetSystemAsync(request.BanId);
-            if (ban == null || ban.BoardId != null)
+            if (ban is null || ban.BoardId is not null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -47,12 +47,12 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Upd
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpVersion));
             }
 
-            if (!UInt128.TryParse(request.IpNumberFrom, out UInt128 ipNumberFrom))
+            if (UInt128.TryParse(request.IpNumberFrom, out UInt128 ipNumberFrom) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpNumberFrom));
             }
 
-            if (!UInt128.TryParse(request.IpNumberTo, out UInt128 ipNumberTo))
+            if (UInt128.TryParse(request.IpNumberTo, out UInt128 ipNumberTo) == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpNumberTo));
             }

@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -37,35 +37,35 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cre
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
-            if (string.IsNullOrEmpty(request.Language))
+            if (string.IsNullOrEmpty(request.Language) == true)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
             }
 
-            if (string.IsNullOrEmpty(request.Key))
+            if (string.IsNullOrEmpty(request.Key) == true)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
             }
 
-            if (!Regex.IsMatch(request.Language, "^[a-zA-Z0-9]{1,32}$"))
+            if (Regex.IsMatch(request.Language, "^[a-zA-Z0-9]{1,32}$") == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
             }
 
-            if (!Regex.IsMatch(request.Key, "^[a-zA-Z0-9]{1,128}$"))
+            if (Regex.IsMatch(request.Key, "^[a-zA-Z0-9]{1,128}$") == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
             }
 
-            if (request.Value == null)
+            if (request.Value is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
             }
 
             var translationCollection = await _translationCache.GetCollectionAsync();
-            var currentTranslation = translationCollection.FirstOrDefault(e => string.Equals(e.Language, request.Language, StringComparison.OrdinalIgnoreCase) && string.Equals(e.Key, request.Key, StringComparison.OrdinalIgnoreCase));
+            var currentTranslation = translationCollection.FirstOrDefault(t => string.Equals(t.Language, request.Language, StringComparison.OrdinalIgnoreCase) == true && string.Equals(t.Key, request.Key, StringComparison.OrdinalIgnoreCase) == true);
 
-            if (currentTranslation != null)
+            if (currentTranslation is not null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
             }

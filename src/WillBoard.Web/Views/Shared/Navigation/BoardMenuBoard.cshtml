@@ -11,18 +11,18 @@
 <h3><span class="icon">&#xE738;</span>Board</h3>
 <ul class="navigation-board">
     <li>
-        <a href="@(_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView) ? _linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardId = board.BoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Classic", new { boardId = board.BoardId }))"><span class="icon">&#xF168;</span><span>Classic</span></a>
+        <a href="@(_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == true ? _linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardId = board.BoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Classic", new { boardId = board.BoardId }))"><span class="icon">&#xF168;</span><span>Classic</span></a>
     </li>
-    @if (board.CatalogAvailability)
+    @if (board.CatalogAvailability == true)
     {
         <li>
-            <a href="@(_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView) ? _linkGenerator.GetPathByName("Board.Inspection.View.Catalog", new { boardId = board.BoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Catalog", new { boardId = board.BoardId }))"><span class="icon">&#xF0E2;</span><span>Catalog</span></a>
+            <a href="@(_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == true ? _linkGenerator.GetPathByName("Board.Inspection.View.Catalog", new { boardId = board.BoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Catalog", new { boardId = board.BoardId }))"><span class="icon">&#xF0E2;</span><span>Catalog</span></a>
         </li>
     }
-    @if (board.SearchAvailability)
+    @if (board.SearchAvailability == true)
     {
         <li>
-            <a href="@(_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView) ? _linkGenerator.GetPathByName("Board.Inspection.View.Search", new { boardId = board.BoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Search", new { boardId = board.BoardId }))"><span class="icon">&#xE721;</span><span>Search</span></a>
+            <a href="@(_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == true ? _linkGenerator.GetPathByName("Board.Inspection.View.Search", new { boardId = board.BoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Search", new { boardId = board.BoardId }))"><span class="icon">&#xE721;</span><span>Search</span></a>
         </li>
     }
     <li><a href="@_linkGenerator.GetPathByName("Board.Presentation.View.Ban", new { boardId = board.BoardId })"><span class="icon">&#xE25B;</span><span>Ban</span></a></li>

@@ -26,19 +26,19 @@ namespace WillBoard.Infrastructure.Services
         {
             var ipAddress = IpConversion.IpVersion4NumberToIpVersion4AddressString(ipNumber);
 
-            var charCollection = ipAddress.Split('.').Reverse();
-            var dnsIp = string.Join(".", charCollection);
+            var octetCollection = ipAddress.Split('.').Reverse();
+            var dnsIp = string.Join(".", octetCollection);
 
             foreach (var blockList in blockListCollection)
             {
                 try
                 {
                     var hostAddressCollection = await Dns.GetHostAddressesAsync($"{dnsIp}.{blockList.Address}");
-                    if (hostAddressCollection != null)
+                    if (hostAddressCollection is not null)
                     {
                         foreach (var response in blockList.ResponseCollection)
                         {
-                            if (hostAddressCollection.Any(e => e.ToString() == response))
+                            if (hostAddressCollection.Any(ipa => ipa.ToString() == response) == true)
                             {
                                 return true;
                             }
@@ -66,11 +66,11 @@ namespace WillBoard.Infrastructure.Services
                 try
                 {
                     var hostAddressCollection = await Dns.GetHostAddressesAsync($"{dnsIp}.{blockList.Address}");
-                    if (hostAddressCollection != null)
+                    if (hostAddressCollection is not null)
                     {
                         foreach (var response in blockList.ResponseCollection)
                         {
-                            if (hostAddressCollection.Any(e => e.ToString() == response))
+                            if (hostAddressCollection.Any(ipa => ipa.ToString() == response) == true)
                             {
                                 return true;
                             }
@@ -100,10 +100,10 @@ namespace WillBoard.Infrastructure.Services
 
                     var response = await client.SendAsync(request);
 
-                    if (response.IsSuccessStatusCode)
+                    if (response.IsSuccessStatusCode == true)
                     {
                         var content = await response.Content.ReadAsStringAsync();
-                        if (blockList.ResponseCollection.Any(e => e == content))
+                        if (blockList.ResponseCollection.Any(r => r == content) == true)
                         {
                             return true;
                         }
@@ -132,10 +132,10 @@ namespace WillBoard.Infrastructure.Services
 
                     var response = await client.SendAsync(request);
 
-                    if (response.IsSuccessStatusCode)
+                    if (response.IsSuccessStatusCode == true)
                     {
                         var content = await response.Content.ReadAsStringAsync();
-                        if (blockList.ResponseCollection.Any(e => e == content))
+                        if (blockList.ResponseCollection.Any(r => r == content) == true)
                         {
                             return true;
                         }

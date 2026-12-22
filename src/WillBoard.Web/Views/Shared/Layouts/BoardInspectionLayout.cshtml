@@ -25,7 +25,7 @@
     {
         <link rel="stylesheet" href="@cssExternal">
     }
-    @if (!string.IsNullOrEmpty(board.CssInline))
+    @if (string.IsNullOrEmpty(board.CssInline) == false)
     {
         <style>@Raw(board.CssInline)</style>
     }
@@ -33,7 +33,7 @@
         const viewConfiguration = @Raw(_viewService.GenerateViewConfiguration(layoutViewModel.BoardViewType, layoutViewModel.BoardSynchronization));
         const boardConfiguration = @Raw(_viewService.GenerateBoardConfiguration());
         const localization = @Raw(await _viewService.GenerateLocalization());
-        @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView))
+        @if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == true)
         {
             @:const account = @Raw(_viewService.GenerateAccount());
             @:const authorization = @Raw(_viewService.GenerateAuthorization());
@@ -41,7 +41,7 @@
     </script>
     <script src="/js/board-theme.js"></script>
     <script src="/js/board-common.js" defer></script>
-    @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView))
+    @if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == true)
     {
         <script src="/js/board-inspection.js" defer></script>
     }
@@ -76,7 +76,7 @@
     {
         <script src="@jsExternal" defer></script>
     }
-    @if (!string.IsNullOrEmpty(board.JsInline))
+    @if (string.IsNullOrEmpty(board.JsInline) == false)
     {
         <script>@Raw(board.JsInline)</script>
     }

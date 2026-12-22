@@ -20,7 +20,7 @@ namespace WillBoard.Web.Routings.System.Presentation.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemPresentationViewErrorAsync(result.Error);
                 }

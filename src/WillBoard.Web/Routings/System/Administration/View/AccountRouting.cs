@@ -17,7 +17,7 @@ using WillBoard.Application.Handlers.System.Administration.View.Queries.GetAccou
 using WillBoard.Application.Handlers.System.Administration.View.Queries.GetChangeAccountPassword;
 using WillBoard.Application.Handlers.System.Administration.View.Queries.GetCreateAccount;
 using WillBoard.Application.Handlers.System.Administration.View.Queries.GetUpdateAccount;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Managers;
 using WillBoard.Web.Extensions;
@@ -42,7 +42,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -60,7 +60,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -76,7 +76,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
             {
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -95,7 +95,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -116,7 +116,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -137,7 +137,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -156,7 +156,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -177,7 +177,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -203,7 +203,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -224,7 +224,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -245,7 +245,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -267,7 +267,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }
@@ -287,7 +287,7 @@ namespace WillBoard.Web.Routings.System.Administration.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.SystemAdministrationViewErrorAsync(result.Error);
                 }

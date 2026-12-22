@@ -29,7 +29,7 @@
                         <tr>
                             <th>@nameof(UpdateThreadBumpLockCommandHandlerRequest.BumpLock)</th>
                             <td>
-                                <input type="checkbox" name="@nameof(UpdateThreadBumpLockCommandHandlerRequest.BumpLock)" value="true" @(pageViewModel.Post.BumpLock ? "checked" : "") />
+                                <input type="checkbox" name="@nameof(UpdateThreadBumpLockCommandHandlerRequest.BumpLock)" value="true" @(pageViewModel.Post.BumpLock == true ? "checked" : "") />
                             </td>
                         </tr>
                     </tbody>

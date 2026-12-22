@@ -7,29 +7,29 @@ namespace WillBoard.Core.Locks
     public class QueuedSemaphoreSlim
     {
         private readonly SemaphoreSlim _semaphoreSlim;
-        private readonly ConcurrentQueue<TaskCompletionSource<bool>> _concurrentQueue = new ConcurrentQueue<TaskCompletionSource<bool>>();
+        private readonly ConcurrentQueue<TaskCompletionSource<bool>> _taskCompletionSourceQueue = new ConcurrentQueue<TaskCompletionSource<bool>>();
 
         public QueuedSemaphoreSlim(int initialCount)
         {
             _semaphoreSlim = new SemaphoreSlim(initialCount);
         }
 
-        public QueuedSemaphoreSlim(int initialCount, int maxCount)
+        public QueuedSemaphoreSlim(int initialCount, int maximumCount)
         {
-            _semaphoreSlim = new SemaphoreSlim(initialCount, maxCount);
+            _semaphoreSlim = new SemaphoreSlim(initialCount, maximumCount);
         }
 
         public Task WaitAsync()
         {
             var taskCompletionSource = new TaskCompletionSource<bool>();
 
-            _concurrentQueue.Enqueue(taskCompletionSource);
+            _taskCompletionSourceQueue.Enqueue(taskCompletionSource);
 
-            _semaphoreSlim.WaitAsync().ContinueWith(t =>
+            _semaphoreSlim.WaitAsync().ContinueWith(task =>
             {
-                if (_concurrentQueue.TryDequeue(out var item))
+                if (_taskCompletionSourceQueue.TryDequeue(out var queuedTaskCompletionSource) == true)
                 {
-                    item.SetResult(true);
+                    queuedTaskCompletionSource.SetResult(true);
                 }
             });
 

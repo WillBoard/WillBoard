@@ -15,11 +15,11 @@
 <main class="other">
     <section>
         <h1>Error @pageViewModel.Status</h1>
-        @if (!string.IsNullOrEmpty(pageViewModel.Message))
+        @if (string.IsNullOrEmpty(pageViewModel.Message) == false)
         {
             <p class="center">@pageViewModel.Message</p>
         }
-        @if (!string.IsNullOrEmpty(pageViewModel.Message))
+        @if (string.IsNullOrEmpty(pageViewModel.Message) == false)
         {
             <p class="center"><small>(@pageViewModel.Code)</small></p>
         }

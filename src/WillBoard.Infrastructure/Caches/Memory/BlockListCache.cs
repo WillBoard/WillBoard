@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<bool> GetBoardDnsBlockListIpVersion4Async(string boardId, UInt32 ipNumber, IEnumerable<BlockList> blockListCollection)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion4_{boardId}_{ipNumber}", out bool blockListResult))
+            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion4_{boardId}_{ipNumber}", out bool blockListResult) == true)
             {
                 return blockListResult;
             }
@@ -35,7 +35,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBlockListLockAsync($"Cache_GetBoardDnsBlockListIpVersion4_{boardId}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion4_{boardId}_{ipNumber}", out blockListResult))
+                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion4_{boardId}_{ipNumber}", out blockListResult) == true)
                     {
                         return blockListResult;
                     }
@@ -70,7 +70,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<bool> GetBoardDnsBlockListIpVersion6Async(string boardId, UInt128 ipNumber, IEnumerable<BlockList> blockListCollection)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion6_{boardId}_{ipNumber}", out bool blockListResult))
+            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion6_{boardId}_{ipNumber}", out bool blockListResult) == true)
             {
                 return blockListResult;
             }
@@ -78,7 +78,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBlockListLockAsync($"Cache_GetBoardDnsBlockListIpVersion6_{boardId}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion6_{boardId}_{ipNumber}", out blockListResult))
+                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion6_{boardId}_{ipNumber}", out blockListResult) == true)
                     {
                         return blockListResult;
                     }
@@ -113,7 +113,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<bool> GetBoardApiBlockListIpVersion4Async(string boardId, UInt32 ipNumber, IEnumerable<BlockList> blockListCollection)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion4_{boardId}_{ipNumber}", out bool blockListResult))
+            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion4_{boardId}_{ipNumber}", out bool blockListResult) == true)
             {
                 return blockListResult;
             }
@@ -121,7 +121,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBlockListLockAsync($"Cache_GetBoardApiBlockListIpVersion4_{boardId}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion4_{boardId}_{ipNumber}", out blockListResult))
+                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion4_{boardId}_{ipNumber}", out blockListResult) == true)
                     {
                         return blockListResult;
                     }
@@ -156,7 +156,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<bool> GetBoardApiBlockListIpVersion6Async(string boardId, UInt128 ipNumber, IEnumerable<BlockList> blockListCollection)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion6_{boardId}_{ipNumber}", out bool blockListResult))
+            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion6_{boardId}_{ipNumber}", out bool blockListResult) == true)
             {
                 return blockListResult;
             }
@@ -164,7 +164,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBlockListLockAsync($"Cache_GetBoardApiBlockListIpVersion6_{boardId}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion6_{boardId}_{ipNumber}", out blockListResult))
+                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion6_{boardId}_{ipNumber}", out blockListResult) == true)
                     {
                         return blockListResult;
                     }

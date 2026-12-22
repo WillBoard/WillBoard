@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Web.Extensions;
 using WillBoard.Web.Services;
@@ -24,11 +24,15 @@ namespace WillBoard.Web.Filters
                 CsrfService.Ensure(context.HttpContext);
             }
 
-            if (_csrf == Csrf.Check && !await CsrfService.ValidateAsync(context.HttpContext))
+            if (_csrf == Csrf.Check)
             {
-                var applicationAreaType = context.HttpContext.GetApplicationAreaType();
-                var errorService = context.HttpContext.RequestServices.GetRequiredService<ErrorService>();
-                return await errorService.ViewErrorAsync(applicationAreaType, new InternalError(400, TranslationKey.ErrorCsrf));
+                var isValidated = await CsrfService.ValidateAsync(context.HttpContext);
+                if (isValidated == false)
+                {
+                    var applicationAreaType = context.HttpContext.GetApplicationAreaType();
+                    var errorService = context.HttpContext.RequestServices.GetRequiredService<ErrorService>();
+                    return await errorService.ViewErrorAsync(applicationAreaType, new InternalError(400, TranslationKey.ErrorCsrf));
+                }
             }
 
             return await next(context);

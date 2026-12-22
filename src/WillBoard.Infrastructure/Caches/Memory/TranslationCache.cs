@@ -28,7 +28,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
         {
             var translationDictionary = await GetDictionaryAsync(language);
 
-            if (translationDictionary.TryGetValue(key, out string value))
+            if (translationDictionary.TryGetValue(key, out string value) == true)
             {
                 return value;
             }
@@ -38,7 +38,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IDictionary<string, string>> GetDictionaryAsync(string language)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Translation)}_Dictionary_{language}", out IDictionary<string, string> translationDictionary))
+            if (_memoryCache.TryGetValue($"{nameof(Translation)}_Dictionary_{language}", out IDictionary<string, string> translationDictionary) == true)
             {
                 return translationDictionary;
             }
@@ -46,7 +46,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetTranslationLockAsync($"Cache_GetDictionary_{language}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Translation)}_Dictionary_{language}", out translationDictionary))
+                    if (_memoryCache.TryGetValue($"{nameof(Translation)}_Dictionary_{language}", out translationDictionary) == true)
                     {
                         return translationDictionary;
                     }
@@ -73,7 +73,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Translation>> GetCollectionAsync()
         {
-            if (_memoryCache.TryGetValue($"{nameof(Translation)}_Collection", out IEnumerable<Translation> translationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Translation)}_Collection", out IEnumerable<Translation> translationCollection) == true)
             {
                 return translationCollection;
             }
@@ -81,7 +81,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetTranslationLockAsync($"Cache_GetCollection"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Translation)}_Collection", out translationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Translation)}_Collection", out translationCollection) == true)
                     {
                         return translationCollection;
                     }

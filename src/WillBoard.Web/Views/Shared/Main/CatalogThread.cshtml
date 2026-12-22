@@ -11,11 +11,11 @@
     var _boardManager = GetRequiredService<BoardManager>();
     var _localizationService = GetRequiredService<ILocalizationService>();
     var board = _boardManager.GetBoard();
-    var permissionBoardView = _accountManager.CheckPermission(Model.Post.BoardId, e => e.PermissionBoardView);
+    var permissionBoardView = _accountManager.CheckPermission(Model.Post.BoardId, a => a.PermissionBoardView);
     var reply = await _localizationService.GetLocalizationAsync(board.Language, "Reply");
 }
 
-<article class="thread" data-boardid="@Model.Post.BoardId" data-threadid="@Model.Post.PostId" @(Model.Post.Pin ? "data-pinned=true" : "") data-reply-count="@Model.Post.ReplyCount">
+<article class="thread" data-boardid="@Model.Post.BoardId" data-threadid="@Model.Post.PostId" @(Model.Post.Pin == true ? "data-pinned=true" : "") data-reply-count="@Model.Post.ReplyCount">
     <section class="thread" data-boardid="@Model.Post.BoardId" data-postid="@Model.Post.PostId">
         <div class="info">
             <a href="@_linkGenerator.GetPathToClassicThread(Model.Post.BoardId, Model.Post.ThreadId, Model.Post.PostId, AnchorType.Default, inspection: permissionBoardView)">#</a>

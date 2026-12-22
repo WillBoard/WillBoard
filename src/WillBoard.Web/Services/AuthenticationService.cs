@@ -40,7 +40,8 @@ namespace WillBoard.Web.Services
 
         public async Task<bool> TryAuthenticateAsync(HttpContext httpContext)
         {
-            if (await AuthenticateAsync(httpContext))
+            var isAuthenticated = await AuthenticateAsync(httpContext);
+            if (isAuthenticated == true)
             {
                 return true;
             }
@@ -54,26 +55,26 @@ namespace WillBoard.Web.Services
         {
             var authenticationCookie = httpContext.Request.Cookies[CookieName];
 
-            if (authenticationCookie == null || authenticationCookie.Length != 44)
+            if (authenticationCookie is null || authenticationCookie.Length != 44)
             {
                 return false;
             }
 
-            if (!_authenticationTokenService.TryDecode(authenticationCookie, out Guid accountId, out Guid guid))
+            if (_authenticationTokenService.TryDecode(authenticationCookie, out Guid accountId, out Guid guid) == false)
             {
                 return false;
             }
 
             var account = await _accountCache.GetAsync(accountId);
 
-            if (account == null || !account.Active)
+            if (account is null || account.Active == false)
             {
                 return false;
             }
 
             var authentication = await _authenticationCache.GetAsync(accountId, guid);
 
-            if (authentication == null || authentication.AccountId != account.AccountId || authentication.Expiration <= _dateTimeProvider.UtcNow)
+            if (authentication is null || authentication.AccountId != account.AccountId || authentication.Expiration <= _dateTimeProvider.UtcNow)
             {
                 return false;
             }

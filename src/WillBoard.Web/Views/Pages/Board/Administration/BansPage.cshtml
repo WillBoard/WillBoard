@@ -49,7 +49,7 @@
                             <td>@ban.BanId</td>
                             <td>@ban.BoardId</td>
                             <td>@ban.Creation.ToRfc3339String()</td>
-                            <td>@(ban.Expiration != null ? ban.Expiration.Value.ToRfc3339String() : "")</td>
+                            <td>@(ban.Expiration is not null ? ban.Expiration.Value.ToRfc3339String() : "")</td>
                             <td>@ban.Appeal</td>
                             <td>@ban.IpVersion</td>
                             <td>@ban.IpNumberFrom (@IpConversion.IpNumberToIpAddressString(ban.IpVersion, ban.IpNumberFrom))</td>
@@ -58,11 +58,11 @@
                             <td>@ban.Reason</td>
                             <td>@ban.Note</td>
                             <td class="link-action">
-                                @if (@_accountManager.CheckPermission(ban.BoardId, e => e.PermissionBanUpdate))
+                                @if (_accountManager.CheckPermission(ban.BoardId, a => a.PermissionBanUpdate) == true)
                                 {
                                     <a href="@_linkGenerator.GetPathByName("Board.Administration.View.BanUpdate", new { boardId = ban.BoardId, banId = ban.BanId })">Update</a>
                                 }
-                                @if (@_accountManager.CheckPermission(ban.BoardId, e => e.PermissionBanDelete))
+                                @if (_accountManager.CheckPermission(ban.BoardId, a => a.PermissionBanDelete) == true)
                                 {
                                     <a href="@_linkGenerator.GetPathByName("Board.Administration.View.BanDelete", new { boardId = ban.BoardId, banId = ban.BanId })">Delete</a>
                                 }
@@ -74,15 +74,15 @@
         </section>
         <footer>
             <nav>
-                @for (var i = 1; i <= pageViewModel.PageMax; i++)
+                @for (var pn = 1; pn <= pageViewModel.PageTotal; pn++)
                 {
-                    @if (i == pageViewModel.Page)
+                    @if (pn == pageViewModel.PageCurrent)
                     {
-                        <a>@i</a>
+                        <a>@pn</a>
                     }
                     else
                     {
-                        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Bans", new { boardId = pageViewModel.Board.BoardId, page = i })">@i</a>
+                        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Bans", new { boardId = pageViewModel.Board.BoardId, page = pn })">@pn</a>
                     }
                 }
             </nav>

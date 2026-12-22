@@ -73,7 +73,7 @@ namespace WillBoard.Infrastructure.Services.Instance
 
         public void Notify<T>(T synchronizationMessage, params string[] synchronizationNameCollection) where T : class
         {
-            if (synchronizationNameCollection == null)
+            if (synchronizationNameCollection is null)
             {
                 throw new ArgumentNullException(nameof(synchronizationNameCollection));
             }
@@ -82,7 +82,7 @@ namespace WillBoard.Infrastructure.Services.Instance
             {
                 foreach (var synchronizationSubscription in _synchronizationSubscriptionCollection)
                 {
-                    if (synchronizationSubscription.Value.Contains(synchronizationName))
+                    if (synchronizationSubscription.Value.Contains(synchronizationName) == true)
                     {
                         NotifySubscription(synchronizationSubscription.Key, synchronizationMessage);
                     }
@@ -112,7 +112,7 @@ namespace WillBoard.Infrastructure.Services.Instance
 
         public SynchronizationSubscription<T> Subscribe<T>(IpVersion ipVersion, UInt128 ipNumber, params string[] synchronizationNameCollection) where T : class
         {
-            if (synchronizationNameCollection == null)
+            if (synchronizationNameCollection is null)
             {
                 throw new ArgumentNullException(nameof(synchronizationNameCollection));
             }

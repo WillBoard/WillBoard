@@ -10,10 +10,10 @@ namespace WillBoard.Web.Filters
     {
         public async ValueTask<object> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
         {
-            var services = context.HttpContext.RequestServices;
-            var ipManager = services.GetRequiredService<IpManager>();
+            var serviceProvider = context.HttpContext.RequestServices;
+            var ipManager = serviceProvider.GetRequiredService<IpManager>();
 
-            var counterService = services.GetRequiredService<IOnlineCounterService>();
+            var counterService = serviceProvider.GetRequiredService<IOnlineCounterService>();
             counterService.AddOrUpdate(ipManager.GetIpVersion(), ipManager.GetIpNumber());
 
             return await next(context);

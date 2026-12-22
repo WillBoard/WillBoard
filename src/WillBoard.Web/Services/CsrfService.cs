@@ -14,7 +14,7 @@ namespace WillBoard.Web.Services
         {
             string csrf;
 
-            if (Guid.TryParseExact(httpContext.Request.Cookies[CookieName], "N", out Guid guid))
+            if (Guid.TryParseExact(httpContext.Request.Cookies[CookieName], "N", out Guid guid) == true)
             {
                 csrf = guid.ToString("N");
             }
@@ -38,19 +38,24 @@ namespace WillBoard.Web.Services
 
         public static string Get(HttpContext httpContext)
         {
-            return httpContext.Items.TryGetValue(ItemKey, out var csrf) ? csrf as string : null;
+            if (httpContext.Items.TryGetValue(ItemKey, out var csrf) == false)
+            {
+                return null;
+            }
+
+            return csrf as string;
         }
 
         public static async Task<bool> ValidateAsync(HttpContext httpContext)
         {
             var cookieCsrf = httpContext.Request.Cookies[CookieName];
 
-            if (string.IsNullOrEmpty(cookieCsrf))
+            if (string.IsNullOrEmpty(cookieCsrf) == true)
             {
                 return false;
             }
 
-            if (!httpContext.Request.HasFormContentType)
+            if (httpContext.Request.HasFormContentType == false)
             {
                 return false;
             }
@@ -58,7 +63,7 @@ namespace WillBoard.Web.Services
             var form = await httpContext.Request.ReadFormAsync(httpContext.RequestAborted);
             var formCsrf = form[FormFieldName].ToString();
 
-            if (string.IsNullOrEmpty(formCsrf))
+            if (string.IsNullOrEmpty(formCsrf) == true)
             {
                 return false;
             }

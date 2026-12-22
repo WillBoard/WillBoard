@@ -1,77 +1,79 @@
+const themeConfigurationKey = 'theme';
+
 let themeConfiguration = {
-    value: "main"
+  value: 'main'
 };
 
-if (localStorage.getItem("theme") == null) {
-    localStorage.setItem("theme", JSON.stringify(themeConfiguration));
+if (localStorage.getItem(themeConfigurationKey) == null) {
+  localStorage.setItem(themeConfigurationKey, JSON.stringify(themeConfiguration));
 }
 else {
-    themeConfiguration = JSON.parse(localStorage.getItem("theme"));
+  themeConfiguration = JSON.parse(localStorage.getItem(themeConfigurationKey));
 
-    let theme = boardConfiguration.cssThemeCollection[themeConfiguration.value];
+  let theme = boardConfiguration.cssThemeCollection[themeConfiguration.value];
 
-    if (theme == null) {
-        themeConfiguration.value = "main";
-        localStorage.setItem("theme", JSON.stringify(themeConfiguration));
-    }
-    else {
-        updateTheme(theme);
-    }
+  if (theme == null) {
+    themeConfiguration.value = 'main';
+    localStorage.setItem(themeConfigurationKey, JSON.stringify(themeConfiguration));
+  }
+  else {
+    updateTheme(theme);
+  }
 }
 
 function updateValueThemeConfiguration(event) {
-    themeConfiguration.value = event.currentTarget.value;
-    localStorage.setItem("theme", JSON.stringify(themeConfiguration));
+  themeConfiguration.value = event.currentTarget.value;
+  localStorage.setItem(themeConfigurationKey, JSON.stringify(themeConfiguration));
 
-    updateTheme(boardConfiguration.cssThemeCollection[themeConfiguration.value]);
+  updateTheme(boardConfiguration.cssThemeCollection[themeConfiguration.value]);
 }
 
-document.addEventListener("DOMContentLoaded", function (event) {
-    let themeSelectElement = document.createElement("select");
-    for (let theme in boardConfiguration.cssThemeCollection) {
-        let themeOptionElement = document.createElement("option");
-        themeOptionElement.setAttribute("value", theme);
-        themeOptionElement.innerText = boardConfiguration.cssThemeCollection[theme].name;
-        if (theme === themeConfiguration.value) {
-            themeOptionElement.setAttribute('selected', true);
-        }
-        themeSelectElement.appendChild(themeOptionElement);
+document.addEventListener('DOMContentLoaded', function (event) {
+  let themeSelectElement = document.createElement('select');
+  for (let themeId in boardConfiguration.cssThemeCollection) {
+    let themeOptionElement = document.createElement('option');
+    themeOptionElement.setAttribute('value', themeId);
+    themeOptionElement.innerText = boardConfiguration.cssThemeCollection[themeId].name;
+    if (themeId === themeConfiguration.value) {
+      themeOptionElement.setAttribute('selected', true);
     }
+    themeSelectElement.appendChild(themeOptionElement);
+  }
 
-    themeSelectElement.addEventListener("change", updateValueThemeConfiguration);
+  themeSelectElement.addEventListener('change', updateValueThemeConfiguration);
 
-    let themeSettingElement = document.createElement("div");
-    themeSettingElement.setAttribute("class", "setting");
+  let themeSettingElement = document.createElement('div');
+  themeSettingElement.setAttribute('class', 'setting');
 
-    let h5Element = document.createElement("h5");
-    h5Element.textContent = "Theme";
+  let h5Element = document.createElement('h5');
+  h5Element.textContent = 'Theme';
 
-    themeSettingElement.appendChild(h5Element);
-    themeSettingElement.appendChild(themeSelectElement);
+  themeSettingElement.appendChild(h5Element);
+  themeSettingElement.appendChild(themeSelectElement);
 
-    document.querySelector("aside .settings").appendChild(themeSettingElement);
+  document.querySelector('aside .settings').appendChild(themeSettingElement);
 });
 
 function updateTheme(theme) {
-    let currentThemeLinkElement = document.head.querySelector(`link[data-theme=true]`);
+  let currentThemeLinkElement = document.head.querySelector('link[data-theme=true]');
 
-    if (theme.path === "") {
-        if (currentThemeLinkElement != null) {
-            currentThemeLinkElement.remove();
-        }
-
-        return;
-    }
-
+  if (theme.path === '') {
     if (currentThemeLinkElement != null) {
-        currentThemeLinkElement.setAttribute("href", theme.path);
-        return;
+      currentThemeLinkElement.remove();
     }
 
-    var themeLinkElement = document.createElement("link");
-    themeLinkElement.setAttribute("href", theme.path);
-    themeLinkElement.setAttribute("rel", "stylesheet");
-    themeLinkElement.setAttribute("type", "text/css");
-    themeLinkElement.setAttribute("data-theme", "true");
-    document.head.appendChild(themeLinkElement);
+    return;
+  }
+
+  if (currentThemeLinkElement != null) {
+    currentThemeLinkElement.setAttribute('href', theme.path);
+    return;
+  }
+
+  let themeLinkElement = document.createElement('link');
+  themeLinkElement.setAttribute('href', theme.path);
+  themeLinkElement.setAttribute('rel', 'stylesheet');
+  themeLinkElement.setAttribute('type', 'text/css');
+  themeLinkElement.setAttribute('data-theme', 'true');
+  document.head.appendChild(themeLinkElement);
 }

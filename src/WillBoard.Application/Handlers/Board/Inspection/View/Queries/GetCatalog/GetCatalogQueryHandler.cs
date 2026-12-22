@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -29,19 +29,19 @@ namespace WillBoard.Application.Handlers.Board.Inspection.View.Queries.GetCatalo
         {
             var board = _boardManager.GetBoard();
 
-            if (!_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView))
+            if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == false)
             {
                 return Result<GetCatalogQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
-            if (!board.CatalogAvailability)
+            if (board.CatalogAvailability == false)
             {
                 return Result<GetCatalogQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
             IEnumerable<Post> postCollection = await _postCache.GetAdaptedCollectionAsync(board);
 
-            var threadCollection = postCollection.Where(p => p.ThreadId == null).OrderByDescending(p => p.Pin).ThenByDescending(p => p.Bump);
+            var threadCollection = postCollection.Where(p => p.ThreadId is null).OrderByDescending(p => p.Pin).ThenByDescending(p => p.Bump);
 
             var getCatalogViewModel = new GetCatalogViewModel()
             {

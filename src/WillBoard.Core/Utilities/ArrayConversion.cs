@@ -20,7 +20,7 @@ namespace WillBoard.Core.Utilities
 
         public static string[] DeserializeString(string value)
         {
-            if (string.IsNullOrEmpty(value))
+            if (string.IsNullOrEmpty(value) == true)
             {
                 return Array.Empty<string>();
             }
@@ -28,14 +28,14 @@ namespace WillBoard.Core.Utilities
             return JsonSerializer.Deserialize<string[]>(value, JsonSerializerOptions);
         }
 
-        public static string SerializeString(string[] value)
+        public static string SerializeString(string[] valueArray)
         {
-            return JsonSerializer.Serialize(value, JsonSerializerOptions);
+            return JsonSerializer.Serialize(valueArray, JsonSerializerOptions);
         }
 
         public static UInt32[] DeserializeUInt32(string value)
         {
-            if (string.IsNullOrEmpty(value))
+            if (string.IsNullOrEmpty(value) == true)
             {
                 return Array.Empty<UInt32>();
             }
@@ -43,14 +43,14 @@ namespace WillBoard.Core.Utilities
             return JsonSerializer.Deserialize<UInt32[]>(value, JsonSerializerOptions);
         }
 
-        public static string SerializeUInt32(UInt32[] value)
+        public static string SerializeUInt32(UInt32[] valueArray)
         {
-            return JsonSerializer.Serialize(value, JsonSerializerOptions);
+            return JsonSerializer.Serialize(valueArray, JsonSerializerOptions);
         }
 
         public static BlockList[] DeserializeBlockList(string value)
         {
-            if (string.IsNullOrEmpty(value))
+            if (string.IsNullOrEmpty(value) == true)
             {
                 return Array.Empty<BlockList>();
             }
@@ -60,7 +60,7 @@ namespace WillBoard.Core.Utilities
 
         public static UInt128[] DeserializeUInt128(string value)
         {
-            if (string.IsNullOrEmpty(value))
+            if (string.IsNullOrEmpty(value) == true)
             {
                 return Array.Empty<UInt128>();
             }
@@ -68,19 +68,19 @@ namespace WillBoard.Core.Utilities
             return JsonSerializer.Deserialize<UInt128[]>(value, JsonSerializerOptions);
         }
 
-        public static string SerializeUInt128(UInt128[] value)
+        public static string SerializeUInt128(UInt128[] valueArray)
         {
-            return JsonSerializer.Serialize(value, JsonSerializerOptions);
+            return JsonSerializer.Serialize(valueArray, JsonSerializerOptions);
         }
 
-        public static string SerializeBlockList(BlockList[] value)
+        public static string SerializeBlockList(BlockList[] valueArray)
         {
-            return JsonSerializer.Serialize(value, JsonSerializerOptions);
+            return JsonSerializer.Serialize(valueArray, JsonSerializerOptions);
         }
 
         public static CssTheme[] DeserializeCssTheme(string value)
         {
-            if (string.IsNullOrEmpty(value))
+            if (string.IsNullOrEmpty(value) == true)
             {
                 return Array.Empty<CssTheme>();
             }
@@ -88,14 +88,14 @@ namespace WillBoard.Core.Utilities
             return JsonSerializer.Deserialize<CssTheme[]>(value, JsonSerializerOptions);
         }
 
-        public static string SerializeCssTheme(CssTheme[] value)
+        public static string SerializeCssTheme(CssTheme[] valueArray)
         {
-            return JsonSerializer.Serialize(value, JsonSerializerOptions);
+            return JsonSerializer.Serialize(valueArray, JsonSerializerOptions);
         }
 
         public static MarkupCustom[] DeserializeMarkupCustom(string value)
         {
-            if (string.IsNullOrEmpty(value))
+            if (string.IsNullOrEmpty(value) == true)
             {
                 return Array.Empty<MarkupCustom>();
             }
@@ -103,9 +103,9 @@ namespace WillBoard.Core.Utilities
             return JsonSerializer.Deserialize<MarkupCustom[]>(value, JsonSerializerOptions);
         }
 
-        public static string SerializeMarkupCustom(MarkupCustom[] value)
+        public static string SerializeMarkupCustom(MarkupCustom[] valueArray)
         {
-            return JsonSerializer.Serialize(value, JsonSerializerOptions);
+            return JsonSerializer.Serialize(valueArray, JsonSerializerOptions);
         }
     }
 }

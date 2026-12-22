@@ -5,6 +5,6 @@ namespace WillBoard.Application.Handlers.Board.Presentation.Api.Queries.GetRepli
 {
     public class GetRepliesQueryHandlerResponse
     {
-        public IEnumerable<PostDataModel> DataApiModel { get; set; }
+        public IEnumerable<PostDataModel> DataApiModelCollection { get; set; }
     }
 }

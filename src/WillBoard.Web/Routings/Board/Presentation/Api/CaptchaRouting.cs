@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Extensions;
 using WillBoard.Core.Interfaces.Services;
 using WillBoard.Web.Extensions;
@@ -20,9 +20,9 @@ namespace WillBoard.Web.Routings.Board.Presentation.Api
 
             routeGroup.MapGet("", ([FromServices] IClassicCaptchaService classicCaptchaService, [FromServices] ApiService apiService) =>
             {
-                ReadOnlySpan<byte> image = classicCaptchaService.GenerateCaptcha(out string captchaValue);
+                ReadOnlySpan<byte> imageByteSpan = classicCaptchaService.GenerateCaptcha(out string captchaValue);
                 string captchaKey = classicCaptchaService.AddCaptcha(captchaValue, out DateTime captchaStart, out DateTime captchaEnd);
-                string imageBase64Data = Convert.ToBase64String(image);
+                string imageBase64Data = Convert.ToBase64String(imageByteSpan);
 
                 var data = new
                 {
@@ -41,9 +41,9 @@ namespace WillBoard.Web.Routings.Board.Presentation.Api
 
             routeGroup.MapGet("/wildcard", ([FromRoute] string boardId, [FromServices] IClassicCaptchaService classicCaptchaService) =>
             {
-                ReadOnlySpan<byte> image = classicCaptchaService.GenerateCaptcha(out string captchaValue);
+                ReadOnlySpan<byte> imageByteSpan = classicCaptchaService.GenerateCaptcha(out string captchaValue);
                 string captchaKey = classicCaptchaService.AddCaptcha(captchaValue, out DateTime captchaStart, out DateTime captchaEnd);
-                string imageBase64Data = Convert.ToBase64String(image);
+                string imageBase64Data = Convert.ToBase64String(imageByteSpan);
 
                 string html =
                     $"""
@@ -73,7 +73,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.Api
 
             routeGroup.MapPost("/wildcard", ([FromForm] string captchaKey, [FromForm] string captchaValue, [FromServices] IClassicCaptchaService classicCaptchaService) =>
             {
-                if (classicCaptchaService.Verify(captchaKey, captchaValue))
+                if (classicCaptchaService.Verify(captchaKey, captchaValue) == true)
                 {
                     string captchaWildcard = classicCaptchaService.AddWildcard(out DateTime captchaStart, out DateTime captchaEnd);
 

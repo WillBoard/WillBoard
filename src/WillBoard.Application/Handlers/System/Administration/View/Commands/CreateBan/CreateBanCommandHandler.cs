@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -53,7 +53,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cre
 
             if (ban.IpVersion == IpVersion.IpVersion4)
             {
-                if (!UInt32.TryParse(request.IpNumber, out UInt32 ipNumber))
+                if (UInt32.TryParse(request.IpNumber, out UInt32 ipNumber) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpNumber));
                 }
@@ -63,14 +63,14 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cre
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
                 }
 
-                var ipNumberRange = IpRange.IpVersion4NumberWithCidrToRange(ipNumber, request.Cidr);
-                ban.IpNumberFrom = ipNumberRange[0];
-                ban.IpNumberTo = ipNumberRange[1];
+                var ipNumberRangeArray = IpRange.IpVersion4NumberWithCidrToRange(ipNumber, request.Cidr);
+                ban.IpNumberFrom = ipNumberRangeArray[0];
+                ban.IpNumberTo = ipNumberRangeArray[1];
             }
 
             if (ban.IpVersion == IpVersion.IpVersion6)
             {
-                if (!UInt128.TryParse(request.IpNumber, out UInt128 ipNumber))
+                if (UInt128.TryParse(request.IpNumber, out UInt128 ipNumber) == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidIpNumber));
                 }
@@ -80,9 +80,9 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cre
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
                 }
 
-                var ipNumberRange = IpRange.IpVersion6NumberWithCidrToRange(ipNumber, request.Cidr);
-                ban.IpNumberFrom = ipNumberRange[0];
-                ban.IpNumberTo = ipNumberRange[1];
+                var ipNumberRangeArray = IpRange.IpVersion6NumberWithCidrToRange(ipNumber, request.Cidr);
+                ban.IpNumberFrom = ipNumberRangeArray[0];
+                ban.IpNumberTo = ipNumberRangeArray[1];
             }
 
             ban.ExclusionIpNumberCollection = ArrayConversion.DeserializeUInt128(request.ExclusionIpNumberCollection);

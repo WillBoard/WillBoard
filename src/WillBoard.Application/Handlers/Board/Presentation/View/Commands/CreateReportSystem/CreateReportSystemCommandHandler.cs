@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -37,7 +37,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
         public async ValueTask<Status<InternalError>> Handle(CreateReportSystemCommandHandlerRequest request, CancellationToken cancellationToken)
         {
-            if (request.Reason == null)
+            if (request.Reason is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
             }
@@ -46,7 +46,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
 
             var post = await _postCache.GetAdaptedAsync(board, request.PostId);
 
-            if (post == null)
+            if (post is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -57,31 +57,31 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportSystemAvailability));
             }
 
-            var reportSystemLengthMin = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemLengthMin);
-            if (request.Reason.Length < reportSystemLengthMin.Value)
+            var reportSystemLengthMinimum = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemLengthMinimum);
+            if (request.Reason.Length < reportSystemLengthMinimum.Value)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportSystemReasonLengthMin));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportSystemReasonLengthMinimum));
             }
 
-            var reportSystemLengthMax = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemLengthMax);
-            if (request.Reason.Length > reportSystemLengthMax.Value)
+            var reportSystemLengthMaximum = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemLengthMaximum);
+            if (request.Reason.Length > reportSystemLengthMaximum.Value)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportSystemReasonLengthMax));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportSystemReasonLengthMaximum));
             }
 
             var reportCollection = await _reportCache.GetSystemIpCollectionAsync(_ipManager.GetIpVersion(), _ipManager.GetIpNumber());
 
-            var reportSystemIpMax = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemIpMax);
-            if (reportCollection.Count() >= reportSystemIpMax.Value)
+            var reportSystemIpMaximum = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemIpMaximum);
+            if (reportCollection.Count() >= reportSystemIpMaximum.Value)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportSystemIpMax));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportSystemIpMaximum));
             }
 
             var lastReport = reportCollection.OrderByDescending(r => r.Creation).FirstOrDefault();
-            var reportSystemTimeMin = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemTimeMin);
-            if (lastReport != null && lastReport.Creation.AddSeconds(reportSystemTimeMin.Value) > _dateTimeProvider.UtcNow)
+            var reportSystemTimeMinimum = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemTimeMinimum);
+            if (lastReport is not null && lastReport.Creation.AddSeconds(reportSystemTimeMinimum.Value) > _dateTimeProvider.UtcNow)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportSystemTimeMin));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReportSystemTimeMinimum));
             }
 
             var report = new Report

@@ -29,7 +29,7 @@
         <ul class="navigation-board">
             @foreach (var board in boardCollection)
             {
-                if (_accountManager.CheckPermission(board.BoardId))
+                if (_accountManager.CheckPermission(board.BoardId) == true)
                 {
                     <li>
                         <input type="checkbox" id="board-@board.BoardId">

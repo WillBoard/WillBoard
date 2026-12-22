@@ -1,6 +1,6 @@
 @inherits WillBoard.Web.Rendering.RazorView<FormSearchViewModel>
 @using Microsoft.AspNetCore.Routing
-@using WillBoard.Core.Consts
+@using WillBoard.Core.Constants
 @using WillBoard.Core.Interfaces.Services
 @using WillBoard.Core.Managers
 @using WillBoard.Web.Models.ViewModels
@@ -29,7 +29,7 @@
 }
 
 <section class="search">
-    <form method="get" action="@(_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView) ? _linkGenerator.GetPathByName("Board.Inspection.View.Search", new { boardId = board.BoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Search", new { boardId = board.BoardId }))">
+    <form method="get" action="@(_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == true ? _linkGenerator.GetPathByName("Board.Inspection.View.Search", new { boardId = board.BoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Search", new { boardId = board.BoardId }))">
         <table>
             <tbody>
                 <tr>
@@ -42,7 +42,7 @@
                         <label for="postId">@postId</label>
                     </th>
                     <td>
-                        <input type="number" name="postId" id="postId" @(Model.PostId != null ? $"value={Model.PostId}" : "")>
+                        <input type="number" name="postId" id="postId" @(Model.PostId is not null ? $"value={Model.PostId}" : "")>
                     </td>
                 </tr>
                 <tr>
@@ -50,7 +50,7 @@
                         <label for="threadId">@threadId</label>
                     </th>
                     <td>
-                        <input type="number" name="threadId" id="threadId" @(Model.ThreadId != null ? $"value={Model.ThreadId}" : "")>
+                        <input type="number" name="threadId" id="threadId" @(Model.ThreadId is not null ? $"value={Model.ThreadId}" : "")>
                     </td>
                 </tr>
                 <tr>

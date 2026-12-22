@@ -55,7 +55,7 @@
                             <td>@banAppeal.Message</td>
                             <td>@banAppeal.BanId</td>
                             <td>@banAppeal.Ban.Creation.ToRfc3339String()</td>
-                            <td>@(banAppeal.Ban.Expiration != null ? banAppeal.Ban.Expiration.Value.ToRfc3339String() : "")</td>
+                            <td>@(banAppeal.Ban.Expiration is not null ? banAppeal.Ban.Expiration.Value.ToRfc3339String() : "")</td>
                             <td>@banAppeal.Ban.IpVersion</td>
                             <td>@banAppeal.Ban.IpNumberFrom (@IpConversion.IpNumberToIpAddressString(banAppeal.Ban.IpVersion, banAppeal.Ban.IpNumberFrom))</td>
                             <td>@banAppeal.Ban.IpNumberTo (@IpConversion.IpNumberToIpAddressString(banAppeal.Ban.IpVersion, banAppeal.Ban.IpNumberTo))</td>
@@ -81,15 +81,15 @@
         </section>
         <footer>
             <nav>
-                @for (var i = 1; i <= pageViewModel.PageMax; i++)
+                @for (var pn = 1; pn <= pageViewModel.PageTotal; pn++)
                 {
-                    @if (i == pageViewModel.Page)
+                    @if (pn == pageViewModel.PageCurrent)
                     {
-                        <a>@i</a>
+                        <a>@pn</a>
                     }
                     else
                     {
-                        <a href="@_linkGenerator.GetPathByName("System.Administration.View.BanAppeals", new { page = i })">@i</a>
+                        <a href="@_linkGenerator.GetPathByName("System.Administration.View.BanAppeals", new { page = pn })">@pn</a>
                     }
                 }
             </nav>

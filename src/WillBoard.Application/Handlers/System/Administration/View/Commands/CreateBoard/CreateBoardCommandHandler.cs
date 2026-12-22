@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -20,7 +20,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cre
 {
     public class CreateBoardCommandHandler : IRequestHandler<CreateBoardCommandHandlerRequest, Status<InternalError>>
     {
-        private static readonly IEnumerable<string> ExcludeCollection = new string[] { "Create", "Administration" };
+        private static readonly IEnumerable<string> ExcludedBoardIdCollection = new string[] { "Create", "Administration" };
 
         private readonly AccountManager _accountManager;
         private readonly IDateTimeProvider _dateTimeProvider;
@@ -51,23 +51,23 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cre
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
-            if (request.BoardId == null)
+            if (request.BoardId is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidBoardId));
             }
 
-            if (!Regex.IsMatch(request.BoardId, "^[a-z0-9]{1,32}$"))
+            if (Regex.IsMatch(request.BoardId, "^[a-z0-9]{1,32}$") == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorInvalidBoardId));
             }
 
-            if (ExcludeCollection.Any(e => e == request.BoardId))
+            if (ExcludedBoardIdCollection.Any(ebid => ebid == request.BoardId) == true)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorUnavailableBoardId));
             }
 
             var existingBoard = await _boardCache.GetAsync(request.BoardId);
-            if (existingBoard != null)
+            if (existingBoard is not null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorUnavailableBoardId));
             }

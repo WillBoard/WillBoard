@@ -46,13 +46,13 @@ namespace WillBoard.Tools.ImportCountryIp
             var sqlConnectionService = serviceProvider.GetService<ISqlConnectionService>();
             var countryIpRepository = serviceProvider.GetService<ICountryIpRepository>();
 
-            if (sqlConnectionService == null)
+            if (sqlConnectionService is null)
             {
                 Console.WriteLine("ISqlConnectionService is null.");
                 throw new NullReferenceException("ISqlConnectionService is null.");
             }
 
-            if (countryIpRepository == null)
+            if (countryIpRepository is null)
             {
                 Console.WriteLine("ICountryIpRepository is null.");
                 throw new NullReferenceException("ICountryIpRepository is null.");
@@ -62,10 +62,10 @@ namespace WillBoard.Tools.ImportCountryIp
 
             Console.WriteLine("Started processing country-ipv4.csv file.");
 
-            using (var reader = new StreamReader(Path.Combine(hostEnvironment.ContentRootPath, "Assets", "country-ipv4.csv")))
-            using (var csv = CsvReader.Create(reader, CsvReaderOptions.Default, leaveOpen: false))
+            using (var streamReader = new StreamReader(Path.Combine(hostEnvironment.ContentRootPath, "Assets", "country-ipv4.csv")))
+            using (var csvReader = CsvReader.Create(streamReader, CsvReaderOptions.Default, leaveOpen: false))
             {
-                var csvCountryIpCollection = csv.GetRecords<CsvCountryIp>();
+                var csvCountryIpCollection = csvReader.GetRecords<CsvCountryIp>();
 
                 foreach (var csvCountryIp in csvCountryIpCollection)
                 {
@@ -82,10 +82,10 @@ namespace WillBoard.Tools.ImportCountryIp
             Console.WriteLine("Finished processing country-ipv4.csv file.");
             Console.WriteLine("Started processing country-ipv6.csv file.");
 
-            using (var reader = new StreamReader(Path.Combine(hostEnvironment.ContentRootPath, "Assets", "country-ipv6.csv")))
-            using (var csv = CsvReader.Create(reader, CsvReaderOptions.Default, leaveOpen: false))
+            using (var streamReader = new StreamReader(Path.Combine(hostEnvironment.ContentRootPath, "Assets", "country-ipv6.csv")))
+            using (var csvReader = CsvReader.Create(streamReader, CsvReaderOptions.Default, leaveOpen: false))
             {
-                var csvCountryIpCollection = csv.GetRecords<CsvCountryIp>();
+                var csvCountryIpCollection = csvReader.GetRecords<CsvCountryIp>();
 
                 foreach (var csvCountryIp in csvCountryIpCollection)
                 {

@@ -29,7 +29,7 @@ namespace WillBoard.Web.Routings.Board.Inspection.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardInspectionViewErrorAsync(result.Error);
                 }
@@ -53,7 +53,7 @@ namespace WillBoard.Web.Routings.Board.Inspection.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardInspectionViewErrorAsync(result.Error);
                 }
@@ -75,7 +75,7 @@ namespace WillBoard.Web.Routings.Board.Inspection.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardInspectionViewErrorAsync(result.Error);
                 }
@@ -103,7 +103,7 @@ namespace WillBoard.Web.Routings.Board.Inspection.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardInspectionViewErrorAsync(result.Error);
                 }

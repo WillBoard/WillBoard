@@ -1,6 +1,6 @@
 @inherits WillBoard.Web.Rendering.RazorView<ReplyViewModel>
 @using Microsoft.AspNetCore.Routing
-@using WillBoard.Core.Consts
+@using WillBoard.Core.Constants
 @using WillBoard.Core.Enums
 @using WillBoard.Core.Extensions
 @using WillBoard.Web.Extensions
@@ -14,10 +14,15 @@
     var _boardManager = GetRequiredService<BoardManager>();
     var _localizationService = GetRequiredService<ILocalizationService>();
     var board = _boardManager.GetBoard();
-    var permissionBoardView = _accountManager.CheckPermission(Model.Reply.BoardId, e => e.PermissionBoardView);
+    var permissionBoardView = _accountManager.CheckPermission(Model.Reply.BoardId, a => a.PermissionBoardView);
     var report = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Report);
     var delete = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Delete);
     var options = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Options);
+    string emailHref = null;
+    if (string.IsNullOrEmpty(Model.Reply.Email) == false)
+    {
+        emailHref = "mailto:" + Model.Reply.Email;
+    }
 }
 
 <section class="reply" data-boardid="@Model.Reply.BoardId" data-postid="@Model.Reply.PostId" @(Model.BoardViewType == BoardViewType.ClassicThread ? $"id={Model.Reply.PostId}" : "")>
@@ -28,7 +33,7 @@
             <a href="@_linkGenerator.GetPathByName("Board.Presentation.View.Report", new { boardid = Model.Reply.BoardId, postid = Model.Reply.PostId })" target="_blank">@report</a>
             <a href="@_linkGenerator.GetPathByName("Board.Presentation.View.Delete", new { boardid = Model.Reply.BoardId, postid = Model.Reply.PostId })" target="_blank">@delete</a>
         </aside>
-        @if (permissionBoardView)
+        @if (permissionBoardView == true)
         {
             <a title="@Model.Reply.UserAgent" href="@_linkGenerator.GetPathByName("Board.Administration.View.Ip", new { boardId = Model.Reply.BoardId, ipVersion = (int)Model.Reply.IpVersion, ipNumber = Model.Reply.IpNumber })" class="ip">@IpConversion.IpNumberToIpAddressString(Model.Reply.IpVersion, Model.Reply.IpNumber)</a>
             <input type="checkbox" id="administration-@(Model.Reply.BoardId + Model.Reply.PostId)">
@@ -37,16 +42,16 @@
                 @await PartialAsync("/Views/Shared/Post/AdministrationOptions.cshtml", Model.Reply)
             </aside>
         }
-        @if (!string.IsNullOrEmpty(Model.Reply.Subject))
+        @if (string.IsNullOrEmpty(Model.Reply.Subject) == false)
         {
             <span class="subject">@Model.Reply.Subject</span>
         }
-        <a class="name" href="@(string.IsNullOrEmpty(Model.Reply.Email) ? null : "mailto:" + Model.Reply.Email)">@(string.IsNullOrEmpty(Model.Reply.Name) ? board.Anonymous : Model.Reply.Name)</a>
-        @if ((board.UserIdRequirement || Model.Reply.ForceUserId) && !string.IsNullOrEmpty(Model.Reply.UserId))
+        <a class="name" href="@emailHref">@(string.IsNullOrEmpty(Model.Reply.Name) == true ? board.Anonymous : Model.Reply.Name)</a>
+        @if ((board.UserIdRequirement == true || Model.Reply.ForceUserId == true) && string.IsNullOrEmpty(Model.Reply.UserId) == false)
         {
             <span class="user-id">@Model.Reply.UserId</span>
         }
-        @if ((board.CountryRequirement || Model.Reply.ForceCountry) && !string.IsNullOrEmpty(Model.Reply.Country))
+        @if ((board.CountryRequirement == true || Model.Reply.ForceCountry == true) && string.IsNullOrEmpty(Model.Reply.Country) == false)
         {
             <span class="country @Model.Reply.Country.ToLower()" title="@Model.Reply.Country"></span>
         }

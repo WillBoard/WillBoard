@@ -1,6 +1,6 @@
 @inherits WillBoard.Web.Rendering.RazorView
 @using Microsoft.AspNetCore.Routing
-@using WillBoard.Core.Consts
+@using WillBoard.Core.Constants
 @using WillBoard.Core.Interfaces.Caches
 @using WillBoard.Web.Services
 @using WillBoard.Web.Models.ViewModels
@@ -19,7 +19,7 @@
 }
 
 @await PartialAsync("/Views/Shared/Header/Overview.cshtml")
-@if (overviewDescription != null)
+@if (overviewDescription is not null)
 {
     <main class="overview">
         <section>

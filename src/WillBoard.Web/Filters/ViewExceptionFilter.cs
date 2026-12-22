@@ -20,7 +20,7 @@ namespace WillBoard.Web.Filters
             }
             catch (Exception exception)
             {
-                if (context.HttpContext.Response.HasStarted)
+                if (context.HttpContext.Response.HasStarted == true)
                 {
                     return TypedResults.Empty;
                 }

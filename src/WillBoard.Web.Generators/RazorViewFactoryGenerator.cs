@@ -21,7 +21,7 @@ namespace WillBoard.Web.Generators
                 {
                     var hasProjectDirectory = analyzerConfigOptionsProvider.GlobalOptions.TryGetValue("build_property.ProjectDir", out var projectDirectory);
 
-                    if (!hasProjectDirectory)
+                    if (hasProjectDirectory == false)
                     {
                         throw new InvalidOperationException("Failed to get MSBuild property 'ProjectDir'.");
                     }
@@ -37,8 +37,8 @@ namespace WillBoard.Web.Generators
                 });
 
             var razorFilePathCollection = context.AdditionalTextsProvider
-                .Where(additionalText => additionalText.Path.EndsWith(RazorFileExtension, StringComparison.OrdinalIgnoreCase))
-                .Select((additionalText, _) => additionalText.Path.Replace('\\', '/'));
+                .Where(at => at.Path.EndsWith(RazorFileExtension, StringComparison.OrdinalIgnoreCase) == true)
+                .Select((at, _) => at.Path.Replace('\\', '/'));
 
             var viewFilePathCollection = razorFilePathCollection
                 .Combine(projectViewsFolderPath)
@@ -67,13 +67,13 @@ namespace WillBoard.Web.Generators
 
         private static string GenerateRazorViewFactory(ImmutableArray<string> viewPathArray)
         {
-            var sortedViewPathCollection = viewPathArray.OrderBy(viewPath => viewPath, StringComparer.Ordinal);
+            var sortedViewPathCollection = viewPathArray.OrderBy(vp => vp, StringComparer.Ordinal);
             var switchViewCollection = new List<string>();
 
-            foreach (var viewPath in sortedViewPathCollection)
+            foreach (var sortedViewPath in sortedViewPathCollection)
             {
-                var viewPathLiteral = SymbolDisplay.FormatLiteral(viewPath, quote: true);
-                var viewClassName = GetViewClassName(viewPath);
+                var viewPathLiteral = SymbolDisplay.FormatLiteral(sortedViewPath, quote: true);
+                var viewClassName = GetViewClassName(sortedViewPath);
 
                 switchViewCollection.Add($"            {viewPathLiteral} => new global::AspNetCoreGeneratedDocument.{viewClassName}(),");
             }
@@ -105,9 +105,9 @@ namespace WillBoard.Web.Generators
 
             foreach (var character in viewName)
             {
-                var isIdentifierCharacter = char.IsLetterOrDigit(character) || character == '_';
+                var isIdentifierCharacter = char.IsLetterOrDigit(character) == true || character == '_';
 
-                if (isIdentifierCharacter)
+                if (isIdentifierCharacter == true)
                 {
                     viewClassNameBuilder.Append(character);
                 }

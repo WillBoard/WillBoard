@@ -35,37 +35,37 @@ namespace WillBoard.Infrastructure.Repositories.MySql
                 var sql = "SELECT * FROM `Configuration`;";
 
                 dbConnection.Open();
-                var result = await dbConnection.QueryAsync<Configuration>(sql);
+                var configurationCollection = await dbConnection.QueryAsync<Configuration>(sql);
 
-                foreach (var element in result)
+                foreach (var configuration in configurationCollection)
                 {
-                    switch (element.Type)
+                    switch (configuration.Type)
                     {
                         case ConfigurationType.Boolean:
-                            if (bool.TryParse(element.Value, out bool booleanValue))
+                            if (bool.TryParse(configuration.Value, out bool booleanValue) == true)
                             {
-                                element.Value = booleanValue;
+                                configuration.Value = booleanValue;
                             }
                             else
                             {
-                                element.Value = default(bool);
+                                configuration.Value = default(bool);
                             }
                             break;
 
                         case ConfigurationType.Integer:
-                            if (int.TryParse(element.Value, out int integerValue))
+                            if (int.TryParse(configuration.Value, out int integerValue) == true)
                             {
-                                element.Value = integerValue;
+                                configuration.Value = integerValue;
                             }
                             else
                             {
-                                element.Value = default(int);
+                                configuration.Value = default(int);
                             }
                             break;
                     }
                 }
 
-                return result;
+                return configurationCollection;
             }
         }
 

@@ -6,7 +6,7 @@ namespace WillBoard.Web.Rendering
 {
     public sealed class RazorViewResult : IResult
     {
-        private const int MaxLayoutDepth = 16;
+        private const int MaximumLayoutDepth = 16;
 
         private readonly string _path;
         private readonly int? _statusCode;
@@ -29,11 +29,11 @@ namespace WillBoard.Web.Rendering
                 var layoutPath = view.Layout;
                 var layoutDepth = 0;
 
-                while (layoutPath != null)
+                while (layoutPath is not null)
                 {
-                    if (++layoutDepth > MaxLayoutDepth)
+                    if (++layoutDepth > MaximumLayoutDepth)
                     {
-                        throw new InvalidOperationException($"Layout chain of view '{_path}' is circular or deeper than {MaxLayoutDepth} (last layout: '{layoutPath}').");
+                        throw new InvalidOperationException($"Layout chain of view '{_path}' is circular or deeper than {MaximumLayoutDepth} (last layout: '{layoutPath}').");
                     }
 
                     var layoutBuffer = new ViewBuffer();
@@ -43,7 +43,7 @@ namespace WillBoard.Web.Rendering
                     {
                         await layout.RenderAsync(httpContext, layoutBuffer, buffer);
 
-                        if (!layout.BodyRendered)
+                        if (layout.BodyRendered == false)
                         {
                             throw new InvalidOperationException($"Layout '{layoutPath}' did not call RenderBody.");
                         }
@@ -59,7 +59,7 @@ namespace WillBoard.Web.Rendering
                     layoutPath = layout.Layout;
                 }
 
-                if (_statusCode.HasValue)
+                if (_statusCode is not null)
                 {
                     httpContext.Response.StatusCode = _statusCode.Value;
                 }

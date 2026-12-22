@@ -10,7 +10,7 @@ using WillBoard.Application.Handlers.Board.Presentation.Api.Queries.GetReplies;
 using WillBoard.Application.Handlers.Board.Presentation.View.Commands.CreatePost;
 using WillBoard.Application.Handlers.Board.Presentation.View.Commands.DeletePost;
 using WillBoard.Application.Handlers.Board.Presentation.View.Commands.DeletePostFile;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Managers;
@@ -49,7 +49,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.Api
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationApiErrorAsync(result.Error);
                 }
@@ -73,7 +73,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.Api
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationApiErrorAsync(result.Error);
                 }
@@ -96,12 +96,12 @@ namespace WillBoard.Web.Routings.Board.Presentation.Api
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationApiErrorAsync(result.Error);
                 }
 
-                var json = apiService.SerializeData(result.Value.DataApiModel);
+                var json = apiService.SerializeData(result.Value.DataApiModelCollection);
 
                 return Results.Content(json, ContentType.ApplicationJson, Encoding.UTF8);
             })
@@ -117,7 +117,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.Api
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationApiErrorAsync(result.Error);
                 }
@@ -138,7 +138,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.Api
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationApiErrorAsync(result.Error);
                 }

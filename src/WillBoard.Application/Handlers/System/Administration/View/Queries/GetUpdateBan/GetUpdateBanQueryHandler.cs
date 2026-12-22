@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -32,7 +32,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Queries.GetU
 
             var ban = await _banCache.GetSystemAsync(request.BanId);
 
-            if (ban == null || ban.BoardId != null)
+            if (ban is null || ban.BoardId is not null)
             {
                 return Result<GetUpdateBanQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }

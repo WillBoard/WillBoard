@@ -1,7 +1,7 @@
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -29,7 +29,6 @@ namespace WillBoard.Web.Services
             _apiService = apiService;
             _viewModelManager = viewModelManager;
         }
-
 
         public async Task<IResult> SystemPresentationViewErrorAsync(InternalError internalError)
         {
@@ -186,43 +185,55 @@ namespace WillBoard.Web.Services
             return Task.FromResult(result);
         }
 
-        public Task<IResult> ViewErrorAsync(ApplicationAreaType applicationAreaType, InternalError internalError) => applicationAreaType switch
+        public Task<IResult> ViewErrorAsync(ApplicationAreaType applicationAreaType, InternalError internalError)
         {
-            ApplicationAreaType.SystemIdentification => SystemIdentificationViewErrorAsync(internalError),
-            ApplicationAreaType.SystemAdministration => SystemAdministrationViewErrorAsync(internalError),
-            ApplicationAreaType.BoardPresentation => BoardPresentationViewErrorAsync(internalError),
-            ApplicationAreaType.BoardAdministration => BoardAdministrationViewErrorAsync(internalError),
-            ApplicationAreaType.BoardInspection => BoardInspectionViewErrorAsync(internalError),
-            _ => SystemPresentationViewErrorAsync(internalError)
-        };
+            return applicationAreaType switch
+            {
+                ApplicationAreaType.SystemIdentification => SystemIdentificationViewErrorAsync(internalError),
+                ApplicationAreaType.SystemAdministration => SystemAdministrationViewErrorAsync(internalError),
+                ApplicationAreaType.BoardPresentation => BoardPresentationViewErrorAsync(internalError),
+                ApplicationAreaType.BoardAdministration => BoardAdministrationViewErrorAsync(internalError),
+                ApplicationAreaType.BoardInspection => BoardInspectionViewErrorAsync(internalError),
+                _ => SystemPresentationViewErrorAsync(internalError)
+            };
+        }
 
-        public Task<IResult> ViewErrorAsync(ApplicationAreaType applicationAreaType, ExternalError externalError) => applicationAreaType switch
+        public Task<IResult> ViewErrorAsync(ApplicationAreaType applicationAreaType, ExternalError externalError)
         {
-            ApplicationAreaType.SystemIdentification => SystemIdentificationViewErrorAsync(externalError),
-            ApplicationAreaType.SystemAdministration => SystemAdministrationViewErrorAsync(externalError),
-            ApplicationAreaType.BoardPresentation => BoardPresentationViewErrorAsync(externalError),
-            ApplicationAreaType.BoardAdministration => BoardAdministrationViewErrorAsync(externalError),
-            ApplicationAreaType.BoardInspection => BoardInspectionViewErrorAsync(externalError),
-            _ => SystemPresentationViewErrorAsync(externalError)
-        };
+            return applicationAreaType switch
+            {
+                ApplicationAreaType.SystemIdentification => SystemIdentificationViewErrorAsync(externalError),
+                ApplicationAreaType.SystemAdministration => SystemAdministrationViewErrorAsync(externalError),
+                ApplicationAreaType.BoardPresentation => BoardPresentationViewErrorAsync(externalError),
+                ApplicationAreaType.BoardAdministration => BoardAdministrationViewErrorAsync(externalError),
+                ApplicationAreaType.BoardInspection => BoardInspectionViewErrorAsync(externalError),
+                _ => SystemPresentationViewErrorAsync(externalError)
+            };
+        }
 
-        public Task<IResult> ApiErrorAsync(ApplicationAreaType applicationAreaType, InternalError internalError) => applicationAreaType switch
+        public Task<IResult> ApiErrorAsync(ApplicationAreaType applicationAreaType, InternalError internalError)
         {
-            ApplicationAreaType.SystemAdministration => SystemAdministrationApiErrorAsync(internalError),
-            ApplicationAreaType.BoardInspection => BoardInspectionApiErrorAsync(internalError),
-            _ => BoardPresentationApiErrorAsync(internalError)
-        };
+            return applicationAreaType switch
+            {
+                ApplicationAreaType.SystemAdministration => SystemAdministrationApiErrorAsync(internalError),
+                ApplicationAreaType.BoardInspection => BoardInspectionApiErrorAsync(internalError),
+                _ => BoardPresentationApiErrorAsync(internalError)
+            };
+        }
 
-        public Task<IResult> ApiErrorAsync(ApplicationAreaType applicationAreaType, ExternalError externalError) => applicationAreaType switch
+        public Task<IResult> ApiErrorAsync(ApplicationAreaType applicationAreaType, ExternalError externalError)
         {
-            ApplicationAreaType.SystemAdministration => SystemAdministrationApiErrorAsync(externalError),
-            ApplicationAreaType.BoardInspection => BoardInspectionApiErrorAsync(externalError),
-            _ => BoardPresentationApiErrorAsync(externalError)
-        };
+            return applicationAreaType switch
+            {
+                ApplicationAreaType.SystemAdministration => SystemAdministrationApiErrorAsync(externalError),
+                ApplicationAreaType.BoardInspection => BoardInspectionApiErrorAsync(externalError),
+                _ => BoardPresentationApiErrorAsync(externalError)
+            };
+        }
 
         private async Task<ExternalError> LocalizeAsync(string language, InternalError internalError)
         {
-            var message = await _localizationService.GetLocalizationAsync(language, internalError.Code, internalError.Arguments);
+            var message = await _localizationService.GetLocalizationAsync(language, internalError.Code, internalError.ArgumentArray);
             return new ExternalError(internalError.Status, internalError.Code, message);
         }
 
@@ -235,7 +246,7 @@ namespace WillBoard.Web.Services
                 return null;
             }
 
-            if (configuration.Type is not ConfigurationType.String)
+            if (configuration.Type != ConfigurationType.String)
             {
                 return null;
             }

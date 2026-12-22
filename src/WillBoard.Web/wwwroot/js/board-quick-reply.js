@@ -1,259 +1,260 @@
+const quickReplyConfigurationKey = 'quick-reply';
+
 let quickReplyConfiguration = {
-    availability: true
+  availability: true
 };
 
 let quickReplyState = false;
 
-if (localStorage.getItem("quick-reply") == null) {
-    localStorage.setItem("quick-reply", JSON.stringify(quickReplyConfiguration));
+if (localStorage.getItem(quickReplyConfigurationKey) == null) {
+  localStorage.setItem(quickReplyConfigurationKey, JSON.stringify(quickReplyConfiguration));
 }
 else {
-    quickReplyConfiguration = JSON.parse(localStorage.getItem("quick-reply"));
+  quickReplyConfiguration = JSON.parse(localStorage.getItem(quickReplyConfigurationKey));
 }
 
 function updateAvailabilityQuickReplyConfiguration(event) {
-    quickReplyConfiguration.availability = event.target.checked;
-    localStorage.setItem("quick-reply", JSON.stringify(quickReplyConfiguration));
+  quickReplyConfiguration.availability = event.target.checked;
+  localStorage.setItem(quickReplyConfigurationKey, JSON.stringify(quickReplyConfiguration));
 }
 
-document.addEventListener("DOMContentLoaded", function (event) {
-    document.querySelector("aside .settings").appendChild(createCheckboxSettingElement("Quick reply", quickReplyConfiguration.availability, "change", updateAvailabilityQuickReplyConfiguration));
+document.addEventListener('DOMContentLoaded', function (event) {
+  document.querySelector('aside .settings').appendChild(createCheckboxSettingElement('Quick reply', quickReplyConfiguration.availability, 'change', updateAvailabilityQuickReplyConfiguration));
 
-    if (quickReplyConfiguration.availability !== true) {
-        return;
-    }
+  if (quickReplyConfiguration.availability == null || quickReplyConfiguration.availability === false) {
+    return;
+  }
 
-    if (!(viewConfiguration.boardViewType === BoardViewType.ClassicBoard)) {
-        return;
-    }
+  if (viewConfiguration.boardViewType !== boardViewType.classicBoard) {
+    return;
+  }
 
-    let replyHyperlinkElements = document.querySelectorAll("section > .info > a.reply");
-    for (var i = 0; i < replyHyperlinkElements.length; i++) {
-        replyHyperlinkElements[i].addEventListener("click", activateQuickReply);
-    }
+  let replyAnchorElementCollection = document.querySelectorAll('section > .info > a.reply');
+  for (let replyAnchorElement of replyAnchorElementCollection) {
+    replyAnchorElement.addEventListener('click', activateQuickReply);
+  }
 
-    window.addEventListener("after-create-post-section-element-event", function (event) {
-        let postSectionElement = event.detail.element;
-        let replyHyperlinkElement = postSectionElement.querySelector("section > .info > a.reply");
-        replyHyperlinkElement.addEventListener("click", activateQuickReply);
-    }, false);
+  window.addEventListener('after-create-post-section-element-event', function (event) {
+    let postSectionElement = event.detail.element;
+    let replyAnchorElement = postSectionElement.querySelector('section > .info > a.reply');
+    replyAnchorElement.addEventListener('click', activateQuickReply);
+  }, false);
 });
 
 function recalculateCloseQuickReply() {
-    var postFormElement = document.querySelector("section.post form");
-    var submitInputElement = postFormElement.querySelector("input[type=submit]");
+  let postFormElement = document.querySelector('section.post form');
+  let submitInputElement = postFormElement.querySelector('input[type=submit]');
 
-    if (submitInputElement == null) {
-        return;
-    }
+  if (submitInputElement == null) {
+    return;
+  }
 
-    var closeQuickReplyAsideElement = postFormElement.querySelector("aside.close-quick");
+  let closeQuickReplyAsideElement = postFormElement.querySelector('aside.close-quick');
 
-    if (closeQuickReplyAsideElement == null) {
-        return;
-    }
+  if (closeQuickReplyAsideElement == null) {
+    return;
+  }
 
-    closeQuickReplyAsideElement.style.cssText = `right: ${submitInputElement.offsetWidth - 40}px;`;
+  closeQuickReplyAsideElement.style.cssText = `right: ${submitInputElement.offsetWidth - 40}px;`;
 }
 
 function activateQuickReply(event) {
-    let threadArticleElement = event.target.closest("article.thread");
-    let boardId = threadArticleElement.getAttribute("data-boardid");
-    let threadId = threadArticleElement.getAttribute("data-threadid");
+  let threadArticleElement = event.target.closest('article.thread');
+  let boardId = threadArticleElement.getAttribute('data-boardid');
+  let threadId = threadArticleElement.getAttribute('data-threadid');
 
-    if (quickReplyState === true) {
-        removeQuickReply(false);
-        activateQuickReply(event);
-        return;
-    }
+  if (quickReplyState === true) {
+    removeQuickReply(false);
+    activateQuickReply(event);
+    return;
+  }
 
-    quickReplyState = true;
+  quickReplyState = true;
 
-    var postForm = document.querySelector("section.post form");
-    var postButton = document.querySelector("section.post input[type=submit]");
+  let postFormElement = document.querySelector('section.post form');
+  let submitInputElement = document.querySelector('section.post input[type=submit]');
 
-    postButton.classList.add("fast");
-    postButton.value = `${localization.replyIn} ${boardId}/${threadId}`;
+  submitInputElement.classList.add('fast');
+  submitInputElement.value = `${localization.replyIn} ${boardId}/${threadId}`;
 
-    document.querySelector("section.post form input[name=threadId]").setAttribute("value", threadId);
-    document.querySelector("section.post form input[name=boardId]").setAttribute("value", boardId);
+  document.querySelector('section.post form input[name=threadId]').setAttribute('value', threadId);
+  document.querySelector('section.post form input[name=boardId]').setAttribute('value', boardId);
 
-    var closeQuickReply = document.createElement("aside");
-    closeQuickReply.classList.add("close-quick");
-    closeQuickReply.style.cssText = `right: ${postButton.offsetWidth - 40}px;`;
-    closeQuickReply.innerText = "\uE711";
-    closeQuickReply.addEventListener("click", removeQuickReply);
+  let closeQuickReplyAsideElement = document.createElement('aside');
+  closeQuickReplyAsideElement.classList.add('close-quick');
+  closeQuickReplyAsideElement.style.cssText = `right: ${submitInputElement.offsetWidth - 40}px;`;
+  closeQuickReplyAsideElement.innerText = '\uE711';
+  closeQuickReplyAsideElement.addEventListener('click', function (event) {
+    removeQuickReply();
+  });
 
-    postForm.appendChild(closeQuickReply);
+  postFormElement.appendChild(closeQuickReplyAsideElement);
 
-    checkVerificationAsync();
-    updatePostForm();
+  checkVerificationAsync();
+  updatePostForm();
 
-    event.preventDefault();
+  event.preventDefault();
 }
 
 function removeQuickReply(verification = true) {
-    quickReplyState = false;
-    document.querySelector("section.post input[type=submit]").value = localization.newThread;
-    document.querySelector("section.post input[type=submit]").classList.remove("fast");
-    document.querySelector("section.post form").removeChild(document.querySelector("section.post form aside.close-quick"));
-    document.querySelector("section.post form input[name=threadId]").removeAttribute("value");
-    document.querySelector("section.post form input[name=boardId]").setAttribute("value", boardConfiguration.boardId);
+  quickReplyState = false;
+  document.querySelector('section.post input[type=submit]').value = localization.newThread;
+  document.querySelector('section.post input[type=submit]').classList.remove('fast');
+  document.querySelector('section.post form').removeChild(document.querySelector('section.post form aside.close-quick'));
+  document.querySelector('section.post form input[name=threadId]').removeAttribute('value');
+  document.querySelector('section.post form input[name=boardId]').setAttribute('value', boardConfiguration.boardId);
 
-    if (verification) {
-        checkVerificationAsync();
-    }
-    updatePostForm();
+  if (verification === true) {
+    checkVerificationAsync();
+  }
+  updatePostForm();
 }
 
 async function checkVerificationAsync() {
-    var boardId = document.querySelector("section.post form input[name=boardId]").getAttribute("value");
-    var thread = true;
+  let boardId = document.querySelector('section.post form input[name=boardId]').getAttribute('value');
+  let thread = true;
 
-    if (document.querySelector("section.post form input[name=threadId]").getAttribute("value") !== null) {
-        thread = false;
-    }
+  if (document.querySelector('section.post form input[name=threadId]').getAttribute('value') != null) {
+    thread = false;
+  }
 
-    let verification = await getVerificationAsync(boardId, thread);
+  let verification = await getVerificationAsync(boardId, thread);
 
-    if (verification === true) {
-        if (document.querySelector("section.post form tr.captcha.hide")) {
-            document.querySelector("section.post form tr.captcha").classList.remove("hide");
-        }
+  if (verification === true) {
+    if (document.querySelector('section.post form tr.captcha.hide') != null) {
+      document.querySelector('section.post form tr.captcha').classList.remove('hide');
     }
-    else {
-        if (document.querySelector("section.post form tr.captcha")) {
-            document.querySelector("section.post form tr.captcha").classList.add("hide");
-        }
+  }
+  else {
+    if (document.querySelector('section.post form tr.captcha') != null) {
+      document.querySelector('section.post form tr.captcha').classList.add('hide');
     }
+  }
 }
 
 async function updatePostForm() {
-    let postForm = document.querySelector("section.post form");
-    let postFormTable = postForm.querySelector("table tbody");
+  let postFormElement = document.querySelector('section.post form');
+  let postFormTbodyElement = postFormElement.querySelector('table tbody');
 
-    let reply = document.querySelector("section.post form input[name=threadId]").getAttribute("value") !== null;
+  let reply = document.querySelector('section.post form input[name=threadId]').getAttribute('value') != null;
 
-    let fieldCollection = boardConfiguration.fieldCollection[reply ? "reply" : "thread"];
+  let fieldCollection = boardConfiguration.fieldCollection[reply === true ? 'reply' : 'thread'];
 
-    for (let i = 0; i < fieldCollection.length; i++) {
-        let tr = postFormTable.querySelector(`tr[data-field='${fieldCollection[i].name}']`);
-        if (fieldCollection[i].availability === true) {
-            if (tr == null) {
-                postFormTable.insertAdjacentElement("afterbegin", createField(fieldCollection[i]));
-            }
-            else {
-                updateField(fieldCollection[i], tr);
-            }
-        }
-        else {
-            if (tr != null) {
-                tr.remove();
-            }
-        }
+  for (let field of fieldCollection) {
+    let fieldTrElement = postFormTbodyElement.querySelector(`tr[data-field='${field.name}']`);
+    if (field.availability === true) {
+      if (fieldTrElement == null) {
+        postFormTbodyElement.insertAdjacentElement('afterbegin', createField(field));
+      }
+      else {
+        updateField(field, fieldTrElement);
+      }
     }
+    else {
+      if (fieldTrElement != null) {
+        fieldTrElement.remove();
+      }
+    }
+  }
 }
 
-function updateField(field, node) {
-    if (field.name === "subject" || field.name === "name" || field.name === "email" || field.name === "password") {
-        let input = node.querySelector("input");
-        input.setAttribute("maxlength", field.lengthMax);
-        input.setAttribute("minlength", field.lengthMin);
-        if (input.hasAttribute("required")) {
-            if (!field.requirement) {
-                input.removeAttribute("required");
-            }
-        }
-        else {
-            if (field.requirement) {
-                input.setAttribute("required", "");
-            }
-        }
+function updateField(field, fieldTrElement) {
+  if (field.name === 'subject' || field.name === 'name' || field.name === 'email' || field.name === 'password') {
+    let fieldInputElement = fieldTrElement.querySelector('input');
+    fieldInputElement.setAttribute('maxlength', field.lengthMaximum);
+    fieldInputElement.setAttribute('minlength', field.lengthMinimum);
+    if (fieldInputElement.hasAttribute('required') === true) {
+      if (field.requirement === false) {
+        fieldInputElement.removeAttribute('required');
+      }
     }
-    if (field.name === "message") {
-        let input = node.querySelector("textarea");
-        input.setAttribute("maxlength", field.lengthMax);
-        input.setAttribute("minlength", field.lengthMin);
-        if (input.hasAttribute("required")) {
-            if (!field.requirement) {
-                input.removeAttribute("required");
-            }
-        }
-        else {
-            if (field.requirement) {
-                input.setAttribute("required", "");
-            }
-        }
+    else {
+      if (field.requirement === true) {
+        fieldInputElement.setAttribute('required', '');
+      }
     }
-    if (field.name === "file") {
-        let input = node.querySelector("input");
-        input.setAttribute("accept", field.typeCollection);
-        if (input.hasAttribute("required")) {
-            if (!field.requirement) {
-                input.removeAttribute("required");
-            }
-        }
-        else {
-            if (field.requirement) {
-                input.setAttribute("required", "");
-            }
-        }
-
+  }
+  if (field.name === 'message') {
+    let fieldTextareaElement = fieldTrElement.querySelector('textarea');
+    fieldTextareaElement.setAttribute('maxlength', field.lengthMaximum);
+    fieldTextareaElement.setAttribute('minlength', field.lengthMinimum);
+    if (fieldTextareaElement.hasAttribute('required') === true) {
+      if (field.requirement === false) {
+        fieldTextareaElement.removeAttribute('required');
+      }
     }
-    if (field.name === "captcha") {
+    else {
+      if (field.requirement === true) {
+        fieldTextareaElement.setAttribute('required', '');
+      }
     }
+  }
+  if (field.name === 'file') {
+    let fieldInputElement = fieldTrElement.querySelector('input');
+    fieldInputElement.setAttribute('accept', field.typeCollection);
+    if (fieldInputElement.hasAttribute('required') === true) {
+      if (field.requirement === false) {
+        fieldInputElement.removeAttribute('required');
+      }
+    }
+    else {
+      if (field.requirement === true) {
+        fieldInputElement.setAttribute('required', '');
+      }
+    }
+  }
 }
 
 function createField(field) {
-    let tr = document.createElement("tr");
-    tr.setAttribute("data-field", field.name);
+  let fieldTrElement = document.createElement('tr');
+  fieldTrElement.setAttribute('data-field', field.name);
 
-    if (field.name === "subject" || field.name === "name" || field.name === "email" || field.name === "password") {
-        let th = document.createElement("th");
-        let label = document.createElement("label");
-        label.setAttribute("for", field.name);
-        label.textContent = localization[field.name];
-        th.appendChild(label);
-        tr.appendChild(th);
+  if (field.name === 'subject' || field.name === 'name' || field.name === 'email' || field.name === 'password') {
+    let fieldThElement = document.createElement('th');
+    let fieldLabelElement = document.createElement('label');
+    fieldLabelElement.setAttribute('for', field.name);
+    fieldLabelElement.textContent = localization[field.name];
+    fieldThElement.appendChild(fieldLabelElement);
+    fieldTrElement.appendChild(fieldThElement);
 
-        let td = document.createElement("td");
-        let input = document.createElement("input");
-        input.type = field.name === "password" ? "password" : "text";
-        input.name = field.name;
-        input.id = field.name;
-        input.maxLength = field.lengthMax;
-        input.minLength = field.lengthMin;
-        input.required = field.requirement;
-        td.appendChild(input);
-        tr.appendChild(td);
+    let fieldTdElement = document.createElement('td');
+    let fieldInputElement = document.createElement('input');
+    fieldInputElement.type = field.name === 'password' ? 'password' : 'text';
+    fieldInputElement.name = field.name;
+    fieldInputElement.id = field.name;
+    fieldInputElement.maxLength = field.lengthMaximum;
+    fieldInputElement.minLength = field.lengthMinimum;
+    fieldInputElement.required = field.requirement;
+    if (field.name === 'password') {
+      fieldInputElement.value = passwordConfiguration.value;
     }
-    if (field.name === "message") {
-        let td = document.createElement("td");
-        td.setAttribute("colspan", "2");
-        let textarea = document.createElement("textarea");
-        textarea.setAttribute("name", field.name);
-        textarea.setAttribute("placeholder", localization[field.name]);
-        textarea.setAttribute("minlength", field.lengthMin);
-        textarea.setAttribute("maxlength", field.lengthMax);
-        textarea.required = field.requirement;
-        td.appendChild(textarea);
-        tr.appendChild(td);
-    }
-    if (field.name === "file") {
-        let td = document.createElement("td");
-        td.setAttribute("colspan", "2");
-        let input = document.createElement("input");
-        input.setAttribute("type", field.name);
-        input.setAttribute("name", field.name);
-        input.setAttribute("id", field.name);
-        input.setAttribute("accept", field.typeCollection);
-        input.required = field.requirement;
-        td.appendChild(input);
-        tr.appendChild(td);
-    }
-    if (field.name === "captcha") {
+    fieldTdElement.appendChild(fieldInputElement);
+    fieldTrElement.appendChild(fieldTdElement);
+  }
+  if (field.name === 'message') {
+    let fieldTdElement = document.createElement('td');
+    fieldTdElement.setAttribute('colspan', '2');
+    let fieldTextareaElement = document.createElement('textarea');
+    fieldTextareaElement.setAttribute('name', field.name);
+    fieldTextareaElement.setAttribute('placeholder', localization[field.name]);
+    fieldTextareaElement.setAttribute('minlength', field.lengthMinimum);
+    fieldTextareaElement.setAttribute('maxlength', field.lengthMaximum);
+    fieldTextareaElement.required = field.requirement;
+    fieldTdElement.appendChild(fieldTextareaElement);
+    fieldTrElement.appendChild(fieldTdElement);
+  }
+  if (field.name === 'file') {
+    let fieldTdElement = document.createElement('td');
+    fieldTdElement.setAttribute('colspan', '2');
+    let fieldInputElement = document.createElement('input');
+    fieldInputElement.setAttribute('type', field.name);
+    fieldInputElement.setAttribute('name', field.name);
+    fieldInputElement.setAttribute('id', field.name);
+    fieldInputElement.setAttribute('accept', field.typeCollection);
+    fieldInputElement.required = field.requirement;
+    fieldTdElement.appendChild(fieldInputElement);
+    fieldTrElement.appendChild(fieldTdElement);
+  }
 
-    }
-
-    return tr;
+  return fieldTrElement;
 }

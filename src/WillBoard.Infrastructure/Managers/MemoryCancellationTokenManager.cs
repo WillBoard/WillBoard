@@ -179,14 +179,14 @@ namespace WillBoard.Infrastructure.Managers
 
         private CancellationTokenSource GetCancellationTokenSource(IDictionary<string, CancellationTokenSource> cancellationTokenSourceCollection, object cancellationTokenSourceLock, string key)
         {
-            if (cancellationTokenSourceCollection.TryGetValue(key, out var cancellationTokenSource))
+            if (cancellationTokenSourceCollection.TryGetValue(key, out var cancellationTokenSource) == true)
             {
                 return cancellationTokenSource;
             }
 
             lock (cancellationTokenSourceLock)
             {
-                if (cancellationTokenSourceCollection.TryGetValue(key, out cancellationTokenSource))
+                if (cancellationTokenSourceCollection.TryGetValue(key, out cancellationTokenSource) == true)
                 {
                     return cancellationTokenSource;
                 }
@@ -202,12 +202,12 @@ namespace WillBoard.Infrastructure.Managers
         {
             lock (cancellationTokenSourceLock)
             {
-                if (!cancellationTokenSourceCollection.TryGetValue(key, out var cancellationTokenSource))
+                if (cancellationTokenSourceCollection.TryGetValue(key, out var cancellationTokenSource) == false)
                 {
                     return;
                 }
 
-                if (cancellationTokenSource != null && !cancellationTokenSource.IsCancellationRequested && cancellationTokenSource.Token.CanBeCanceled)
+                if (cancellationTokenSource is not null && cancellationTokenSource.IsCancellationRequested == false && cancellationTokenSource.Token.CanBeCanceled == true)
                 {
                     cancellationTokenSource.Cancel();
                 }

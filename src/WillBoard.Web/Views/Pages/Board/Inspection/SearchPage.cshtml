@@ -34,26 +34,26 @@
 </header>
 
 <main class="classic">
-    @foreach (var post in pageViewModel.SearchCollection)
+    @foreach (var search in pageViewModel.SearchCollection)
     {
-        if (post.IsThread())
+        if (search.IsThread() == true)
         {
             @await PartialAsync("/Views/Shared/Main/ClassicThread.cshtml", new ThreadViewModel()
             {
                 BoardViewType = BoardViewType.Search,
-                Thread = post,
+                Thread = search,
                 ReplyCollection = Array.Empty<Post>()
             })
         }
 
-        if (post.IsReply())
+        if (search.IsReply() == true)
         {
-            <article class="thread" data-boardid="@post.BoardId" data-threadid="@post.ThreadId">
+            <article class="thread" data-boardid="@search.BoardId" data-threadid="@search.ThreadId">
                 @await PartialAsync("/Views/Shared/Main/ClassicReply.cshtml", new ReplyViewModel()
                 {
                     BoardViewType = BoardViewType.Search,
-                    Thread = post,
-                    Reply = post
+                    Thread = search,
+                    Reply = search
                 })
             </article>
         }

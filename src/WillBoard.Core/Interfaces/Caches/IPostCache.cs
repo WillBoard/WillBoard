@@ -22,8 +22,8 @@ namespace WillBoard.Core.Interfaces.Caches
         Task<Post> GetAdaptedThreadLastByIpNumberAsync(Board board, IpVersion ipVersion, UInt128 ipNumber);
         Task<Post> GetAdaptedReplyLastByIpNumberAsync(Board board, IpVersion ipVersion, UInt128 ipNumber);
         Task<Post> GetAdaptedReplyUserIdAsync(Board board, int threadId, IpVersion ipVersion, UInt128 ipNumber);
-        Task<Post> GetAdaptedByFileHashAsync(Board board, byte[] fileHash);
-        Task<int> GetAdaptedBoardPageMaxAsync(Board board);
+        Task<Post> GetAdaptedByFileHashAsync(Board board, byte[] fileHashByteArray);
+        Task<int> GetAdaptedBoardPageTotalAsync(Board board);
 
         Task PurgeAdaptedCollectionAsync(string boardId);
     }

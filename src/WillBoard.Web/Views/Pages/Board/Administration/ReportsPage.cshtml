@@ -47,59 +47,59 @@
                         <th>Post @nameof(Post.FileNameOriginal)</th>
                         <th>Post @nameof(Post.MessageStatic)</th>
                     </tr>
-                    @foreach (var reportDictionary in pageViewModel.ReportDictionary)
+                    @foreach (var report in pageViewModel.ReportDictionary)
                     {
-                        var permissionBoardView = _accountManager.CheckPermission(reportDictionary.Key.ReferenceBoardId, e => e.PermissionBoardView);
+                        var permissionBoardView = _accountManager.CheckPermission(report.Key.ReferenceBoardId, a => a.PermissionBoardView);
 
                         <tr>
-                            <td rowspan="2">@reportDictionary.Key.ReportId</td>
-                            <td>@reportDictionary.Key.Creation.ToRfc3339String()</td>
+                            <td rowspan="2">@report.Key.ReportId</td>
+                            <td>@report.Key.Creation.ToRfc3339String()</td>
                             <td>
-                                <a href="@(permissionBoardView ? _linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardId = reportDictionary.Key.ReferenceBoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Classic", new { boardId = reportDictionary.Key.ReferenceBoardId }))">@reportDictionary.Key.ReferenceBoardId</a>
+                                <a href="@(permissionBoardView == true ? _linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardId = report.Key.ReferenceBoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Classic", new { boardId = report.Key.ReferenceBoardId }))">@report.Key.ReferenceBoardId</a>
                             </td>
                             <td>
-                                @if (reportDictionary.Value != null)
+                                @if (report.Value is not null)
                                 {
-                                    <a href="@_linkGenerator.GetPathToClassicThread(reportDictionary.Key.ReferenceBoardId, reportDictionary.Value.ThreadId, reportDictionary.Value.PostId, AnchorType.Default, inspection: permissionBoardView)">@reportDictionary.Key.ReferencePostId</a>
+                                    <a href="@_linkGenerator.GetPathToClassicThread(report.Key.ReferenceBoardId, report.Value.ThreadId, report.Value.PostId, AnchorType.Default, inspection: permissionBoardView)">@report.Key.ReferencePostId</a>
                                 }
                                 else
                                 {
-                                    @reportDictionary.Key.ReferencePostId
+                                    @report.Key.ReferencePostId
                                 }
                             </td>
-                            <td>@reportDictionary.Key.IpVersion</td>
-                            <td><a href="@_linkGenerator.GetPathByName("Board.Administration.View.Ip", new { boardId = reportDictionary.Key.BoardId, ipVersion = (int)reportDictionary.Key.IpVersion, ipNumber = reportDictionary.Key.IpNumber })">@reportDictionary.Key.IpNumber</a> (@IpConversion.IpNumberToIpAddressString(reportDictionary.Key.IpVersion, reportDictionary.Key.IpNumber))</td>
-                            <td>@reportDictionary.Key.Reason</td>
+                            <td>@report.Key.IpVersion</td>
+                            <td><a href="@_linkGenerator.GetPathByName("Board.Administration.View.Ip", new { boardId = report.Key.BoardId, ipVersion = (int)report.Key.IpVersion, ipNumber = report.Key.IpNumber })">@report.Key.IpNumber</a> (@IpConversion.IpNumberToIpAddressString(report.Key.IpVersion, report.Key.IpNumber))</td>
+                            <td>@report.Key.Reason</td>
                             <td class="link-action" rowspan="2">
-                                @if (reportDictionary.Value != null)
+                                @if (report.Value is not null)
                                 {
-                                    @if (@_accountManager.CheckPermission(reportDictionary.Key.ReferenceBoardId, e => e.PermissionBanCreate))
+                                    @if (_accountManager.CheckPermission(report.Key.ReferenceBoardId, a => a.PermissionBanCreate) == true)
                                     {
-                                        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.BanCreate", new { boardId = reportDictionary.Key.ReferenceBoardId, ipVersion = reportDictionary.Value.IpVersion, ipNumber = reportDictionary.Value.IpNumber })">Ban</a>
+                                        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.BanCreate", new { boardId = report.Key.ReferenceBoardId, ipVersion = report.Value.IpVersion, ipNumber = report.Value.IpNumber })">Ban</a>
                                     }
                                 }
                             </td>
                             <td rowspan="2">
-                                @if (@_accountManager.CheckPermission(reportDictionary.Key.ReferenceBoardId, e => e.PermissionReportDelete))
+                                @if (_accountManager.CheckPermission(report.Key.ReferenceBoardId, a => a.PermissionReportDelete) == true)
                                 {
-                                    <form action="@_linkGenerator.GetPathByName("Board.Administration.View.ReportDelete", new { boardId = reportDictionary.Key.ReferenceBoardId, reportId = reportDictionary.Key.ReportId })" method="post">
+                                    <form action="@_linkGenerator.GetPathByName("Board.Administration.View.ReportDelete", new { boardId = report.Key.ReferenceBoardId, reportId = report.Key.ReportId })" method="post">
                                         <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
-                                        <input type="hidden" name="@nameof(DeleteReportCommandHandlerRequest.BoardId)" value="@reportDictionary.Key.ReferenceBoardId" autocomplete="off">
-                                        <input type="hidden" name="@nameof(DeleteReportCommandHandlerRequest.ReportId)" value="@reportDictionary.Key.ReportId" autocomplete="off">
+                                        <input type="hidden" name="@nameof(DeleteReportCommandHandlerRequest.BoardId)" value="@report.Key.ReferenceBoardId" autocomplete="off">
+                                        <input type="hidden" name="@nameof(DeleteReportCommandHandlerRequest.ReportId)" value="@report.Key.ReportId" autocomplete="off">
                                         <button type="submit">Delete report</button>
                                     </form>
                                 }
                             </td>
                         </tr>
                         <tr>
-                            @if (reportDictionary.Value != null)
+                            @if (report.Value is not null)
                             {
-                                <td>@reportDictionary.Value.Creation.ToRfc3339String()</td>
-                                <td>@reportDictionary.Value.IpVersion</td>
-                                <td><a href="@_linkGenerator.GetPathByName("Board.Administration.View.Ip", new { boardId = reportDictionary.Value.BoardId, ipVersion = (int)reportDictionary.Value.IpVersion, ipNumber = reportDictionary.Value.IpNumber })">@reportDictionary.Value.IpNumber</a> (@IpConversion.IpNumberToIpAddressString(reportDictionary.Value.IpVersion, reportDictionary.Value.IpNumber))</td>
-                                <td>@reportDictionary.Value.UserAgent</td>
-                                <td>@reportDictionary.Value.FileNameOriginal</td>
-                                <td>@Raw(reportDictionary.Value.MessageStatic)</td>
+                                <td>@report.Value.Creation.ToRfc3339String()</td>
+                                <td>@report.Value.IpVersion</td>
+                                <td><a href="@_linkGenerator.GetPathByName("Board.Administration.View.Ip", new { boardId = report.Value.BoardId, ipVersion = (int)report.Value.IpVersion, ipNumber = report.Value.IpNumber })">@report.Value.IpNumber</a> (@IpConversion.IpNumberToIpAddressString(report.Value.IpVersion, report.Value.IpNumber))</td>
+                                <td>@report.Value.UserAgent</td>
+                                <td>@report.Value.FileNameOriginal</td>
+                                <td>@Raw(report.Value.MessageStatic)</td>
                             }
                             else
                             {
@@ -112,15 +112,15 @@
         </section>
         <footer>
             <nav>
-                @for (var i = 1; i <= pageViewModel.PageMax; i++)
+                @for (var pn = 1; pn <= pageViewModel.PageTotal; pn++)
                 {
-                    @if (i == pageViewModel.Page)
+                    @if (pn == pageViewModel.PageCurrent)
                     {
-                        <a>@i</a>
+                        <a>@pn</a>
                     }
                     else
                     {
-                        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Reports", new { boardId = pageViewModel.Board.BoardId, page = i })">@i</a>
+                        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Reports", new { boardId = pageViewModel.Board.BoardId, page = pn })">@pn</a>
                     }
                 }
             </nav>

@@ -13,8 +13,8 @@
     Layout = "/Views/Shared/Layouts/BoardPresentationLayout.cshtml";
     var pageViewModel = _viewModelManager.GetPageViewModel<GetDeletePostViewModel>();
     var board = _boardManager.GetBoard();
-    var deleteAvailability = (pageViewModel.Post.ThreadId == null && board.ThreadDeleteAvailability) || (pageViewModel.Post.ThreadId != null && board.ReplyDeleteAvailability);
-    var fileDeleteAvailability = ((pageViewModel.Post.ThreadId == null && board.ThreadFileDeleteAvailability) || (pageViewModel.Post.ThreadId != null && board.ReplyFileDeleteAvailability)) && pageViewModel.Post.File && !pageViewModel.Post.FileDeleted;
+    var deleteAvailability = (pageViewModel.Post.ThreadId is null && board.ThreadDeleteAvailability == true) || (pageViewModel.Post.ThreadId is not null && board.ReplyDeleteAvailability == true);
+    var fileDeleteAvailability = ((pageViewModel.Post.ThreadId is null && board.ThreadFileDeleteAvailability == true) || (pageViewModel.Post.ThreadId is not null && board.ReplyFileDeleteAvailability == true)) && pageViewModel.Post.File == true && pageViewModel.Post.FileDeleted == false;
     _viewModelManager.SetLayoutViewModel(new BoardPresentationLayoutViewModel()
     {
         Title = $"/{board.BoardId}/ - {board.Name}"
@@ -30,8 +30,8 @@
             <input type="hidden" value="@pageViewModel.Post.PostId" name="postId" />
             <p><input type="password" name="password" placeholder="@await _localizationService.GetLocalizationAsync(board.Language, "Password")" /></p>
             <p class="center">
-                <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.DeletePost", new { boardId = pageViewModel.Post.BoardId, postId = pageViewModel.Post.PostId })" @(deleteAvailability ? "" : "disabled")>@await _localizationService.GetLocalizationAsync(board.Language, "Post")</button>
-                <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.DeleteFile", new { boardId = pageViewModel.Post.BoardId, postId = pageViewModel.Post.PostId })" @(fileDeleteAvailability ? "" : "disabled")>@await _localizationService.GetLocalizationAsync(board.Language, "File")</button>
+                <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.DeletePost", new { boardId = pageViewModel.Post.BoardId, postId = pageViewModel.Post.PostId })" @(deleteAvailability == true ? "" : "disabled")>@await _localizationService.GetLocalizationAsync(board.Language, "Post")</button>
+                <button type="submit" formaction="@_linkGenerator.GetPathByName("Board.Presentation.View.DeleteFile", new { boardId = pageViewModel.Post.BoardId, postId = pageViewModel.Post.PostId })" @(fileDeleteAvailability == true ? "" : "disabled")>@await _localizationService.GetLocalizationAsync(board.Language, "File")</button>
             </p>
         </form>
     </section>

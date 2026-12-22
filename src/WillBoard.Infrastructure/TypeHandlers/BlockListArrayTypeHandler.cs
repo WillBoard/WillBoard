@@ -22,7 +22,7 @@ namespace WillBoard.Infrastructure.TypeHandlers
 
         public override BlockList[] Parse(object value)
         {
-            if (value == null)
+            if (value is null)
             {
                 return Array.Empty<BlockList>();
             }

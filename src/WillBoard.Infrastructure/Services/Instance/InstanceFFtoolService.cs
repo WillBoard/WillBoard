@@ -33,7 +33,7 @@ namespace WillBoard.Infrastructure.Services.Instance
 
             var result = await FFprocessAsync(GetFFprobePath(), inputStream, outputArguments);
 
-            if (!result.Success)
+            if (result.Success == false)
             {
                 return Result<FFinformation, string>.ErrorResult(result.Error);
             }
@@ -62,11 +62,11 @@ namespace WillBoard.Infrastructure.Services.Instance
                         "attachment" => FFinformationStreamCodecType.Attachment,
                         _ => FFinformationStreamCodecType.Unknown
                     };
-                    if (stream.TryGetProperty("width", out JsonElement width))
+                    if (stream.TryGetProperty("width", out JsonElement width) == true)
                     {
                         ffinformationStream.Width = width.GetInt32();
                     }
-                    if (stream.TryGetProperty("height", out JsonElement height))
+                    if (stream.TryGetProperty("height", out JsonElement height) == true)
                     {
                         ffinformationStream.Height = height.GetInt32();
                     }
@@ -109,30 +109,30 @@ namespace WillBoard.Infrastructure.Services.Instance
                 var outputBuilder = new StringBuilder();
                 var outputCloseEvent = new TaskCompletionSource<bool>();
 
-                process.OutputDataReceived += (s, e) =>
+                process.OutputDataReceived += (sender, eventArguments) =>
                 {
-                    if (e.Data == null)
+                    if (eventArguments.Data is null)
                     {
                         outputCloseEvent.SetResult(true);
                     }
                     else
                     {
-                        outputBuilder.AppendLine(e.Data);
+                        outputBuilder.AppendLine(eventArguments.Data);
                     }
                 };
 
                 var errorBuilder = new StringBuilder();
                 var errorCloseEvent = new TaskCompletionSource<bool>();
 
-                process.ErrorDataReceived += (s, e) =>
+                process.ErrorDataReceived += (sender, eventArguments) =>
                 {
-                    if (e.Data == null)
+                    if (eventArguments.Data is null)
                     {
                         errorCloseEvent.SetResult(true);
                     }
                     else
                     {
-                        errorBuilder.AppendLine(e.Data);
+                        errorBuilder.AppendLine(eventArguments.Data);
                     }
                 };
 
@@ -149,7 +149,7 @@ namespace WillBoard.Infrastructure.Services.Instance
                     isStarted = false;
                 }
 
-                if (!isStarted)
+                if (isStarted == false)
                 {
                     throw new Exception("FFtool process did not start.");
                 }
@@ -162,14 +162,14 @@ namespace WillBoard.Infrastructure.Services.Instance
                     using (var binaryReader = new BinaryReader(inputStream))
                     using (var binaryWriter = new BinaryWriter(process.StandardInput.BaseStream))
                     {
-                        byte[] buffer = new byte[1024];
-                        int readSize = binaryReader.Read(buffer, 0, buffer.Length);
+                        byte[] bufferByteArray = new byte[1024];
+                        int readSize = binaryReader.Read(bufferByteArray, 0, bufferByteArray.Length);
 
-                        while (readSize != 0 && !process.HasExited)
+                        while (readSize != 0 && process.HasExited == false)
                         {
-                            binaryWriter.Write(buffer, 0, readSize);
+                            binaryWriter.Write(bufferByteArray, 0, readSize);
                             binaryWriter.Flush();
-                            readSize = binaryReader.Read(buffer, 0, buffer.Length);
+                            readSize = binaryReader.Read(bufferByteArray, 0, bufferByteArray.Length);
                         }
 
                         binaryWriter.Close();
@@ -184,7 +184,7 @@ namespace WillBoard.Infrastructure.Services.Instance
 
                     // Linux produces "Broken Pipe" exception, but it seems working, when is ignored.
                     // As long as the problem is not solved, the exception in Linux will be discarded.
-                    if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                    if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) == false)
                     {
                         throw;
                     }
@@ -205,15 +205,15 @@ namespace WillBoard.Infrastructure.Services.Instance
 
         private string GetFFprobePath()
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) == true)
             {
                 return _hostEnvironment.ContentRootPath + @"/Assets/FFprobe/ffprobe-win-64.exe";
             }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) == true)
             {
                 return _hostEnvironment.ContentRootPath + @"/Assets/FFprobe/ffprobe-linux-64";
             }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX) == true)
             {
                 return _hostEnvironment.ContentRootPath + @"/Assets/FFprobe/ffprobe-osx-64";
             }
@@ -222,15 +222,15 @@ namespace WillBoard.Infrastructure.Services.Instance
 
         private string GetFFmpegPath()
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) == true)
             {
                 return _hostEnvironment.ContentRootPath + @"/Assets/FFmpeg/ffmpeg-win-64.exe";
             }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) == true)
             {
                 return _hostEnvironment.ContentRootPath + @"/Assets/FFmpeg/ffmpeg-linux-64";
             }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+            else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX) == true)
             {
                 return _hostEnvironment.ContentRootPath + @"/Assets/FFmpeg/ffmpeg-osx-64";
             }

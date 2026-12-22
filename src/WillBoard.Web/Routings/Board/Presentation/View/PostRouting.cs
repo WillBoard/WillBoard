@@ -8,7 +8,7 @@ using WillBoard.Application.Handlers.Board.Presentation.View.Commands.CreatePost
 using WillBoard.Application.Handlers.Board.Presentation.View.Commands.DeletePost;
 using WillBoard.Application.Handlers.Board.Presentation.View.Commands.DeletePostFile;
 using WillBoard.Application.Handlers.Board.Presentation.View.Queries.GetDeletePost;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Managers;
@@ -51,7 +51,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationViewErrorAsync(result.Error);
                 }
@@ -75,7 +75,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationViewErrorAsync(result.Error);
                 }
@@ -97,7 +97,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationViewErrorAsync(result.Error);
                 }
@@ -118,7 +118,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationViewErrorAsync(result.Error);
                 }

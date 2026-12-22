@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -41,33 +41,33 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
             var ipVersion = _ipManager.GetIpVersion();
             var ipNumber = _ipManager.GetIpNumber();
 
-            if (string.IsNullOrEmpty(request.Message))
+            if (string.IsNullOrEmpty(request.Message) == true)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBanAppealMessageLengthMin));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBanAppealMessageLengthMinimum));
             }
 
             if (request.Message.Length > 255)
             {
-                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBanAppealMessageLengthMax));
+                return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBanAppealMessageLengthMaximum));
             }
 
             var banCacheCollection = await _banCache.GetSystemUnexpiredCollectionAsync(ipVersion, ipNumber);
 
-            var ban = banCacheCollection.FirstOrDefault(b => b.BanId == request.BanId && (b.Expiration == null || b.Expiration > _dateTimeProvider.UtcNow) && !b.ExclusionIpNumberCollection.Contains(ipNumber));
-            if (ban == null)
+            var ban = banCacheCollection.FirstOrDefault(b => b.BanId == request.BanId && (b.Expiration is null || b.Expiration > _dateTimeProvider.UtcNow) && b.ExclusionIpNumberCollection.Contains(ipNumber) == false);
+            if (ban is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!ban.Appeal)
+            if (ban.Appeal == false)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBanAppealAvailability));
             }
 
             var banAppealCollection = await _banAppealCache.GetSystemBanCollectionAsync(ban.BanId);
-            var banAppeal = banAppealCollection.FirstOrDefault(e => e.IpVersion == ipVersion && e.IpNumber == ipNumber);
+            var banAppeal = banAppealCollection.FirstOrDefault(ba => ba.IpVersion == ipVersion && ba.IpNumber == ipNumber);
 
-            if (banAppeal != null)
+            if (banAppeal is not null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
             }
@@ -75,21 +75,21 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Create
             using (await _lockManager.GetBanAppealLockAsync($"Database_{ban.BanId}"))
             {
                 var banRepositoryCollection = await _banRepository.ReadSystemUnexpiredCollectionAsync(ipVersion, ipNumber);
-                var banRepository = banRepositoryCollection.FirstOrDefault(b => b.BanId == request.BanId && (b.Expiration == null || b.Expiration > _dateTimeProvider.UtcNow) && !b.ExclusionIpNumberCollection.Contains(ipNumber));
-                if (banRepository == null)
+                var banRepository = banRepositoryCollection.FirstOrDefault(b => b.BanId == request.BanId && (b.Expiration is null || b.Expiration > _dateTimeProvider.UtcNow) && b.ExclusionIpNumberCollection.Contains(ipNumber) == false);
+                if (banRepository is null)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
                 }
 
-                if (!banRepository.Appeal)
+                if (banRepository.Appeal == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBanAppealAvailability));
                 }
 
                 var banAppealRepositoryCollection = await _banAppealRepository.ReadSystemBanCollectionAsync(ban.BanId);
-                var banAppealRepository = banAppealRepositoryCollection.FirstOrDefault(e => e.IpVersion == ipVersion && e.IpNumber == ipNumber);
+                var banAppealRepository = banAppealRepositoryCollection.FirstOrDefault(ba => ba.IpVersion == ipVersion && ba.IpNumber == ipNumber);
 
-                if (banAppealRepository != null)
+                if (banAppealRepository is not null)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
                 }

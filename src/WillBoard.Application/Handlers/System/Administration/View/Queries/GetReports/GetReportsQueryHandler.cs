@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -37,14 +37,14 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Queries.GetR
             }
 
             var reportCount = await _reportCache.GetSystemCountAsync();
-            var pageMax = 1;
+            var pageTotal = 1;
 
             if (reportCount > 0)
             {
-                pageMax = ((reportCount - 1) / 100) + 1;
+                pageTotal = ((reportCount - 1) / 100) + 1;
             }
 
-            if (request.Page < 1 || request.Page > pageMax)
+            if (request.Page < 1 || request.Page > pageTotal)
             {
                 return Result<GetReportsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -57,7 +57,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Queries.GetR
                 var board = await _boardCache.GetAsync(report.ReferenceBoardId);
                 Post post = null;
 
-                if (board != null)
+                if (board is not null)
                 {
                     post = await _postCache.GetAdaptedAsync(board, report.ReferencePostId);
                 }
@@ -68,8 +68,8 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Queries.GetR
             var getReportsViewModel = new GetReportsViewModel()
             {
                 ReportDictionary = reportDictionary,
-                Page = request.Page,
-                PageMax = pageMax
+                PageCurrent = request.Page,
+                PageTotal = pageTotal
             };
 
             var response = new GetReportsQueryHandlerResponse()

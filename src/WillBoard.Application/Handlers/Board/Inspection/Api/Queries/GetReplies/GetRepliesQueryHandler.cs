@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
 using WillBoard.Application.Models.DataModels;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Managers;
@@ -28,44 +28,44 @@ namespace WillBoard.Application.Handlers.Board.Inspection.Api.Queries.GetReplies
         {
             var board = _boardManager.GetBoard();
 
-            if (!_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView))
+            if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == false)
             {
                 return Result<GetRepliesQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var postCollection = await _postCache.GetAdaptedCollectionAsync(board);
 
-            var thread = postCollection.FirstOrDefault(e => e.PostId == request.ThreadId);
+            var thread = postCollection.FirstOrDefault(p => p.PostId == request.ThreadId);
 
-            if (thread == null)
+            if (thread is null)
             {
                 return Result<GetRepliesQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (!thread.IsThread())
+            if (thread.IsThread() == false)
             {
                 return Result<GetRepliesQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
             var replyCollection = postCollection.Where(p => p.ThreadId == request.ThreadId).OrderBy(p => p.Creation);
 
-            if (request.Last != null)
+            if (request.Last is not null)
             {
-                var lastPostDataModelCollection = replyCollection.TakeLast(request.Last.Value).Select(e => new PostDataModel(e, board, true));
+                var lastPostDataModelCollection = replyCollection.TakeLast(request.Last.Value).Select(p => new PostDataModel(p, board, true));
 
                 var lastResponse = new GetRepliesQueryHandlerResponse()
                 {
-                    DataApiModel = lastPostDataModelCollection
+                    DataApiModelCollection = lastPostDataModelCollection
                 };
 
                 return Result<GetRepliesQueryHandlerResponse, InternalError>.ValueResult(lastResponse);
             }
 
-            var postDataModelCollection = replyCollection.Select(e => new PostDataModel(e, board, true));
+            var postDataModelCollection = replyCollection.Select(p => new PostDataModel(p, board, true));
 
             var response = new GetRepliesQueryHandlerResponse()
             {
-                DataApiModel = postDataModelCollection
+                DataApiModelCollection = postDataModelCollection
             };
 
             return Result<GetRepliesQueryHandlerResponse, InternalError>.ValueResult(response);

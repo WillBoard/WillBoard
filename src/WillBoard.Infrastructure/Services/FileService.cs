@@ -5,7 +5,7 @@ using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using SkiaSharp;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Interfaces.Services;
@@ -24,7 +24,7 @@ namespace WillBoard.Infrastructure.Services
             _fftoolService = fftoolService;
         }
 
-        public byte[] GetMD5(in IFormFile file)
+        public byte[] GetMd5(in IFormFile file)
         {
             using (var md5 = MD5.Create())
             using (var stream = file.OpenReadStream())
@@ -42,7 +42,7 @@ namespace WillBoard.Infrastructure.Services
             post.FileNameOriginal = file.FileName;
 
             var fileNameExtension = Path.GetExtension(post.FileNameOriginal);
-            if (string.IsNullOrEmpty(fileNameExtension))
+            if (string.IsNullOrEmpty(fileNameExtension) == true)
             {
                 post.FileName = $"{fileName}";
             }
@@ -58,8 +58,8 @@ namespace WillBoard.Infrastructure.Services
             var sourcePath = _storageService.GetSourceFilePath(board.BoardId, post.FileName);
             var previewPath = _storageService.GetPreviewFilePath(board.BoardId, post.FilePreviewName);
 
-            var previewWidthMax = post.IsThread() ? board.ThreadFilePreviewWidthMax : board.ReplyFilePreviewWidthMax;
-            var previewHeightMax = post.IsThread() ? board.ThreadFilePreviewHeightMax : board.ReplyFilePreviewHeightMax;
+            var previewWidthMaximum = post.IsThread() == true ? board.ThreadFilePreviewWidthMaximum : board.ReplyFilePreviewWidthMaximum;
+            var previewHeightMaximum = post.IsThread() == true ? board.ThreadFilePreviewHeightMaximum : board.ReplyFilePreviewHeightMaximum;
 
             if (post.FileMimeType == "image/jpeg" || post.FileMimeType == "image/png" || post.FileMimeType == "image/gif" || post.FileMimeType == "image/bmp")
             {
@@ -67,60 +67,60 @@ namespace WillBoard.Infrastructure.Services
                 using (var inputData = SKData.Create(inputStream))
                 using (var inputImage = SKImage.FromEncodedData(inputData))
                 {
-                    if (inputImage == null)
+                    if (inputImage is null)
                     {
-                        return Status<string>.ErrorStatus(post.IsThread() ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
+                        return Status<string>.ErrorStatus(post.IsThread() == true ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
                     }
 
-                    if (post.IsThread())
+                    if (post.IsThread() == true)
                     {
-                        if (inputImage.Width < board.ThreadFieldFileImageWidthMin)
+                        if (inputImage.Width < board.ThreadFieldFileImageWidthMinimum)
                         {
-                            return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileImageWidthMin);
+                            return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileImageWidthMinimum);
                         }
-                        if (inputImage.Width > board.ThreadFieldFileImageWidthMax)
+                        if (inputImage.Width > board.ThreadFieldFileImageWidthMaximum)
                         {
-                            return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileImageWidthMax);
+                            return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileImageWidthMaximum);
                         }
-                        if (inputImage.Height < board.ThreadFieldFileImageHeightMin)
+                        if (inputImage.Height < board.ThreadFieldFileImageHeightMinimum)
                         {
-                            return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileImageHeightMin);
+                            return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileImageHeightMinimum);
                         }
-                        if (inputImage.Height > board.ThreadFieldFileImageHeightMax)
+                        if (inputImage.Height > board.ThreadFieldFileImageHeightMaximum)
                         {
-                            return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileImageHeightMax);
+                            return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileImageHeightMaximum);
                         }
                     }
                     else
                     {
-                        if (inputImage.Width < board.ReplyFieldFileImageWidthMin)
+                        if (inputImage.Width < board.ReplyFieldFileImageWidthMinimum)
                         {
-                            return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileImageWidthMin);
+                            return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileImageWidthMinimum);
                         }
-                        if (inputImage.Width > board.ReplyFieldFileImageWidthMax)
+                        if (inputImage.Width > board.ReplyFieldFileImageWidthMaximum)
                         {
-                            return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileImageWidthMax);
+                            return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileImageWidthMaximum);
                         }
-                        if (inputImage.Height < board.ReplyFieldFileImageHeightMin)
+                        if (inputImage.Height < board.ReplyFieldFileImageHeightMinimum)
                         {
-                            return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileImageHeightMin);
+                            return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileImageHeightMinimum);
                         }
-                        if (inputImage.Height > board.ReplyFieldFileImageHeightMax)
+                        if (inputImage.Height > board.ReplyFieldFileImageHeightMaximum)
                         {
-                            return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileImageHeightMax);
+                            return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileImageHeightMaximum);
                         }
                     }
 
                     post.FileWidth = inputImage.Width;
                     post.FileHeight = inputImage.Height;
 
-                    CalculatePreviewDimensions(inputImage.Width, inputImage.Height, previewWidthMax, previewHeightMax, out int previewWidth, out int previewHeight);
+                    CalculatePreviewDimensions(inputImage.Width, inputImage.Height, previewWidthMaximum, previewHeightMaximum, out int previewWidth, out int previewHeight);
 
                     post.FilePreviewWidth = previewWidth;
                     post.FilePreviewHeight = previewHeight;
 
-                    var outputImageInfo = new SKImageInfo(previewWidth, previewHeight, SKColorType.Rgba8888, SKAlphaType.Premul);
-                    using (var outputImage = SKImage.Create(outputImageInfo))
+                    var outputSkImageInfo = new SKImageInfo(previewWidth, previewHeight, SKColorType.Rgba8888, SKAlphaType.Premul);
+                    using (var outputImage = SKImage.Create(outputSkImageInfo))
                     {
                         var outputPixmap = outputImage.PeekPixels();
                         var outputSamplingOptions = new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear);
@@ -128,9 +128,9 @@ namespace WillBoard.Infrastructure.Services
 
                         inputImage.Dispose();
 
-                        if (!resized)
+                        if (resized == false)
                         {
-                            return Status<string>.ErrorStatus(post.IsThread() ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
+                            return Status<string>.ErrorStatus(post.IsThread() == true ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
                         }
 
                         using (var outputData = outputImage.Encode(SKEncodedImageFormat.Png, 100))
@@ -155,76 +155,76 @@ namespace WillBoard.Infrastructure.Services
                 {
                     var result = await _fftoolService.FFprobeAsync(inputStream);
 
-                    if (!result.Success)
+                    if (result.Success == false)
                     {
-                        return Status<string>.ErrorStatus(post.IsThread() ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
+                        return Status<string>.ErrorStatus(post.IsThread() == true ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
                     }
 
                     if (result.Value.Format.Name == "matroska,webm" || result.Value.Format.Name == "mov,mp4,m4a,3gp,3g2,mj2")
                     {
                         // Uncomment when want to limit to only one video stream per file
-                        //var videoCollection = result.Value.StreamCollection.Where(stream => stream.CodecType == FFinformationStreamCodecType.Video);
+                        //var videoCollection = result.Value.StreamCollection.Where(ffis => ffis.CodecType == FFinformationStreamCodecType.Video);
                         //var videoCollectionCount = videoCollection.Count();
                         //if (videoCollectionCount > 1)
                         //{
                         //    return Status<string>.ErrorStatus();
                         //}
 
-                        var video = result.Value.StreamCollection.FirstOrDefault(stream => stream.CodecType == FFinformationStreamCodecType.Video);
-                        if (video != null)
+                        var video = result.Value.StreamCollection.FirstOrDefault(ffis => ffis.CodecType == FFinformationStreamCodecType.Video);
+                        if (video is not null)
                         {
-                            if (post.IsThread())
+                            if (post.IsThread() == true)
                             {
-                                if (result.Value.Format.Duration < board.ThreadFieldFileVideoDurationMin)
+                                if (result.Value.Format.Duration < board.ThreadFieldFileVideoDurationMinimum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileVideoDurationMin);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileVideoDurationMinimum);
                                 }
-                                if (result.Value.Format.Duration > board.ThreadFieldFileVideoDurationMax)
+                                if (result.Value.Format.Duration > board.ThreadFieldFileVideoDurationMaximum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileVideoDurationMax);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileVideoDurationMaximum);
                                 }
-                                if (video.Width < board.ThreadFieldFileVideoWidthMin)
+                                if (video.Width < board.ThreadFieldFileVideoWidthMinimum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileVideoWidthMin);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileVideoWidthMinimum);
                                 }
-                                if (video.Width > board.ThreadFieldFileVideoWidthMax)
+                                if (video.Width > board.ThreadFieldFileVideoWidthMaximum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileVideoWidthMax);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileVideoWidthMaximum);
                                 }
-                                if (video.Height < board.ThreadFieldFileVideoHeightMin)
+                                if (video.Height < board.ThreadFieldFileVideoHeightMinimum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileVideoHeightMin);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileVideoHeightMinimum);
                                 }
-                                if (video.Height > board.ThreadFieldFileVideoHeightMax)
+                                if (video.Height > board.ThreadFieldFileVideoHeightMaximum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileVideoHeightMax);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileVideoHeightMaximum);
                                 }
                             }
                             else
                             {
-                                if (result.Value.Format.Duration < board.ReplyFieldFileVideoDurationMin)
+                                if (result.Value.Format.Duration < board.ReplyFieldFileVideoDurationMinimum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoDurationMin);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoDurationMinimum);
                                 }
-                                if (result.Value.Format.Duration > board.ReplyFieldFileVideoDurationMax)
+                                if (result.Value.Format.Duration > board.ReplyFieldFileVideoDurationMaximum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoDurationMax);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoDurationMaximum);
                                 }
-                                if (video.Width < board.ReplyFieldFileVideoWidthMin)
+                                if (video.Width < board.ReplyFieldFileVideoWidthMinimum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoWidthMin);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoWidthMinimum);
                                 }
-                                if (video.Width > board.ReplyFieldFileVideoWidthMax)
+                                if (video.Width > board.ReplyFieldFileVideoWidthMaximum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoWidthMax);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoWidthMaximum);
                                 }
-                                if (video.Height < board.ReplyFieldFileVideoHeightMin)
+                                if (video.Height < board.ReplyFieldFileVideoHeightMinimum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoHeightMin);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoHeightMinimum);
                                 }
-                                if (video.Height > board.ReplyFieldFileVideoHeightMax)
+                                if (video.Height > board.ReplyFieldFileVideoHeightMaximum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoHeightMax);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileVideoHeightMaximum);
                                 }
                             }
 
@@ -232,16 +232,16 @@ namespace WillBoard.Infrastructure.Services
                             post.FileHeight = video.Height;
                             post.FileDuration = result.Value.Format.Duration;
 
-                            CalculatePreviewDimensions(video.Width, video.Height, previewWidthMax, previewHeightMax, out int previewWidth, out int previewHeight);
+                            CalculatePreviewDimensions(video.Width, video.Height, previewWidthMaximum, previewHeightMaximum, out int previewWidth, out int previewHeight);
 
                             post.FilePreviewWidth = previewWidth;
                             post.FilePreviewHeight = previewHeight;
 
                             var previewResult = await GeneratePreviewVideoAsync(file, previewPath, previewWidth, previewHeight);
 
-                            if (!previewResult)
+                            if (previewResult == false)
                             {
-                                return Status<string>.ErrorStatus(post.IsThread() ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
+                                return Status<string>.ErrorStatus(post.IsThread() == true ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
                             }
 
                             using (var stream = new FileStream(sourcePath, FileMode.Create))
@@ -255,34 +255,34 @@ namespace WillBoard.Infrastructure.Services
 
                     if (result.Value.Format.Name == "matroska,webm" || result.Value.Format.Name == "mp3")
                     {
-                        var audio = result.Value.StreamCollection.FirstOrDefault(stream => stream.CodecType == FFinformationStreamCodecType.Audio);
-                        if (audio != null)
+                        var audio = result.Value.StreamCollection.FirstOrDefault(ffis => ffis.CodecType == FFinformationStreamCodecType.Audio);
+                        if (audio is not null)
                         {
-                            if (post.IsThread())
+                            if (post.IsThread() == true)
                             {
-                                if (result.Value.Format.Duration < board.ThreadFieldFileAudioDurationMin)
+                                if (result.Value.Format.Duration < board.ThreadFieldFileAudioDurationMinimum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileAudioDurationMin);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileAudioDurationMinimum);
                                 }
-                                if (result.Value.Format.Duration > board.ThreadFieldFileAudioDurationMax)
+                                if (result.Value.Format.Duration > board.ThreadFieldFileAudioDurationMaximum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileAudioDurationMax);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorThreadFieldFileAudioDurationMaximum);
                                 }
                             }
                             else
                             {
-                                if (result.Value.Format.Duration < board.ReplyFieldFileAudioDurationMin)
+                                if (result.Value.Format.Duration < board.ReplyFieldFileAudioDurationMinimum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileAudioDurationMin);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileAudioDurationMinimum);
                                 }
-                                if (result.Value.Format.Duration > board.ReplyFieldFileAudioDurationMax)
+                                if (result.Value.Format.Duration > board.ReplyFieldFileAudioDurationMaximum)
                                 {
-                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileAudioDurationMax);
+                                    return Status<string>.ErrorStatus(TranslationKey.ErrorReplyFieldFileAudioDurationMaximum);
                                 }
                             }
 
-                            post.FilePreviewWidth = previewWidthMax;
-                            post.FilePreviewHeight = previewHeightMax;
+                            post.FilePreviewWidth = previewWidthMaximum;
+                            post.FilePreviewHeight = previewHeightMaximum;
                             post.FileDuration = result.Value.Format.Duration;
 
                             if (post.FileMimeType == "video/webm")
@@ -290,11 +290,11 @@ namespace WillBoard.Infrastructure.Services
                                 post.FileMimeType = "audio/webm";
                             }
 
-                            var previewResult = await GeneratePreviewAudioAsync(file, previewPath, previewWidthMax, previewHeightMax);
+                            var previewResult = await GeneratePreviewAudioAsync(file, previewPath, previewWidthMaximum, previewHeightMaximum);
 
-                            if (!previewResult)
+                            if (previewResult == false)
                             {
-                                return Status<string>.ErrorStatus(post.IsThread() ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
+                                return Status<string>.ErrorStatus(post.IsThread() == true ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
                             }
 
                             using (var stream = new FileStream(sourcePath, FileMode.Create))
@@ -308,15 +308,15 @@ namespace WillBoard.Infrastructure.Services
                 }
             }
 
-            return Status<string>.ErrorStatus(post.IsThread() ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
+            return Status<string>.ErrorStatus(post.IsThread() == true ? TranslationKey.ErrorThreadFieldFile : TranslationKey.ErrorReplyFieldFile);
         }
 
-        private void CalculatePreviewDimensions(int width, int height, int widthMax, int heightMax, out int previewWidth, out int previewHeight)
+        private void CalculatePreviewDimensions(int width, int height, int widthMaximum, int heightMaximum, out int previewWidth, out int previewHeight)
         {
-            if (width > widthMax || height > heightMax)
+            if (width > widthMaximum || height > heightMaximum)
             {
-                float scaleWidth = (float)widthMax / (float)width;
-                float scaleHeight = (float)heightMax / (float)height;
+                float scaleWidth = (float)widthMaximum / (float)width;
+                float scaleHeight = (float)heightMaximum / (float)height;
                 float scale = Math.Min(scaleWidth, scaleHeight);
                 previewWidth = (int)(width * scale);
                 previewHeight = (int)(height * scale);
@@ -328,15 +328,15 @@ namespace WillBoard.Infrastructure.Services
             }
         }
 
-        private async Task<bool> GeneratePreviewVideoAsync(IFormFile formFile, string previewPath, int previewWidthMax, int previewHeightMax)
+        private async Task<bool> GeneratePreviewVideoAsync(IFormFile formFile, string previewPath, int previewWidthMaximum, int previewHeightMaximum)
         {
             using (var inputStream = formFile.OpenReadStream())
             {
-                var outputArguments = $"-loglevel error -vframes 1 -filter:v scale=\"{previewWidthMax}:{previewHeightMax}\" \"{previewPath}\"";
+                var outputArguments = $"-loglevel error -vframes 1 -filter:v scale=\"{previewWidthMaximum}:{previewHeightMaximum}\" \"{previewPath}\"";
 
                 var result = await _fftoolService.FFmpegAsync(inputStream, outputArguments);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     _storageService.DeleteFile(previewPath);
                     return false;
@@ -346,15 +346,15 @@ namespace WillBoard.Infrastructure.Services
             }
         }
 
-        private async Task<bool> GeneratePreviewAudioAsync(IFormFile formFile, string previewPath, int previewWidthMax, int previewHeightMax)
+        private async Task<bool> GeneratePreviewAudioAsync(IFormFile formFile, string previewPath, int previewWidthMaximum, int previewHeightMaximum)
         {
             using (var inputStream = formFile.OpenReadStream())
             {
-                var outputArguments = $"-loglevel error -filter_complex \"aformat=channel_layouts=mono,showwavespic=s={previewWidthMax}x{previewHeightMax}:colors=000000\" -frames:v 1 \"{previewPath}\"";
+                var outputArguments = $"-loglevel error -filter_complex \"aformat=channel_layouts=mono,showwavespic=s={previewWidthMaximum}x{previewHeightMaximum}:colors=000000\" -frames:v 1 \"{previewPath}\"";
 
                 var result = await _fftoolService.FFmpegAsync(inputStream, outputArguments);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     _storageService.DeleteFile(previewPath);
                     return false;
@@ -374,14 +374,14 @@ namespace WillBoard.Infrastructure.Services
 
         public string GetMimeType(Stream stream, string fileName)
         {
-            Span<byte> buffer = stackalloc byte[128];
+            Span<byte> bufferByteSpan = stackalloc byte[128];
 
-            stream.ReadAtLeast(buffer, buffer.Length, throwOnEndOfStream: false);
+            stream.ReadAtLeast(bufferByteSpan, bufferByteSpan.Length, throwOnEndOfStream: false);
 
-            return GetMimeType(buffer, fileName);
+            return GetMimeType(bufferByteSpan, fileName);
         }
 
-        public string GetMimeType(ReadOnlySpan<byte> file, string fileName)
+        public string GetMimeType(ReadOnlySpan<byte> fileByteSpan, string fileName)
         {
             var mime = "application/octet-stream";
 
@@ -389,83 +389,83 @@ namespace WillBoard.Infrastructure.Services
 
             if (extension == "bmp")
             {
-                if (file[0] == 0x42 && file[1] == 0x4D)
+                if (fileByteSpan[0] == 0x42 && fileByteSpan[1] == 0x4D)
                 {
                     mime = "image/bmp";
                 }
             }
             else if (extension == "gif")
             {
-                if (file[0] == 0x47 && file[1] == 0x49 && file[2] == 0x46 && file[3] == 0x38 && file[4] == 0x37 && file[5] == 0x61 ||
-                    file[0] == 0x47 && file[1] == 0x49 && file[2] == 0x46 && file[3] == 0x38 && file[4] == 0x39 && file[5] == 0x61)
+                if (fileByteSpan[0] == 0x47 && fileByteSpan[1] == 0x49 && fileByteSpan[2] == 0x46 && fileByteSpan[3] == 0x38 && fileByteSpan[4] == 0x37 && fileByteSpan[5] == 0x61 ||
+                    fileByteSpan[0] == 0x47 && fileByteSpan[1] == 0x49 && fileByteSpan[2] == 0x46 && fileByteSpan[3] == 0x38 && fileByteSpan[4] == 0x39 && fileByteSpan[5] == 0x61)
                 {
                     mime = "image/gif";
                 }
             }
             else if (extension == "jpg" || extension == "jpeg")
             {
-                if (file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xDB ||
-                    file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xE2 ||
-                    file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xE3 ||
-                    file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xE0 && file[6] == 0x4A && file[7] == 0x46 && file[8] == 0x49 && file[9] == 0x46 && file[10] == 0x00 && file[11] == 0x01 ||
-                    file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xE1 && file[6] == 0x45 && file[7] == 0x78 && file[8] == 0x69 && file[9] == 0x66 && file[10] == 0x00 && file[11] == 0x00 ||
-                    file[0] == 0xFF && file[1] == 0xD8 && file[2] == 0xFF && file[3] == 0xE8 && file[6] == 0x53 && file[7] == 0x50 && file[8] == 0x49 && file[9] == 0x46 && file[10] == 0x46 && file[11] == 0x00)
+                if (fileByteSpan[0] == 0xFF && fileByteSpan[1] == 0xD8 && fileByteSpan[2] == 0xFF && fileByteSpan[3] == 0xDB ||
+                    fileByteSpan[0] == 0xFF && fileByteSpan[1] == 0xD8 && fileByteSpan[2] == 0xFF && fileByteSpan[3] == 0xE2 ||
+                    fileByteSpan[0] == 0xFF && fileByteSpan[1] == 0xD8 && fileByteSpan[2] == 0xFF && fileByteSpan[3] == 0xE3 ||
+                    fileByteSpan[0] == 0xFF && fileByteSpan[1] == 0xD8 && fileByteSpan[2] == 0xFF && fileByteSpan[3] == 0xE0 && fileByteSpan[6] == 0x4A && fileByteSpan[7] == 0x46 && fileByteSpan[8] == 0x49 && fileByteSpan[9] == 0x46 && fileByteSpan[10] == 0x00 && fileByteSpan[11] == 0x01 ||
+                    fileByteSpan[0] == 0xFF && fileByteSpan[1] == 0xD8 && fileByteSpan[2] == 0xFF && fileByteSpan[3] == 0xE1 && fileByteSpan[6] == 0x45 && fileByteSpan[7] == 0x78 && fileByteSpan[8] == 0x69 && fileByteSpan[9] == 0x66 && fileByteSpan[10] == 0x00 && fileByteSpan[11] == 0x00 ||
+                    fileByteSpan[0] == 0xFF && fileByteSpan[1] == 0xD8 && fileByteSpan[2] == 0xFF && fileByteSpan[3] == 0xE8 && fileByteSpan[6] == 0x53 && fileByteSpan[7] == 0x50 && fileByteSpan[8] == 0x49 && fileByteSpan[9] == 0x46 && fileByteSpan[10] == 0x46 && fileByteSpan[11] == 0x00)
                 {
                     mime = "image/jpeg";
                 }
             }
             else if (extension == "png")
             {
-                if (file[0] == 0x89 && file[1] == 0x50 && file[2] == 0x4E && file[3] == 0x47 && file[4] == 0x0D && file[5] == 0x0A && file[6] == 0x1A && file[7] == 0x0A)
+                if (fileByteSpan[0] == 0x89 && fileByteSpan[1] == 0x50 && fileByteSpan[2] == 0x4E && fileByteSpan[3] == 0x47 && fileByteSpan[4] == 0x0D && fileByteSpan[5] == 0x0A && fileByteSpan[6] == 0x1A && fileByteSpan[7] == 0x0A)
                 {
                     mime = "image/png";
                 }
             }
             else if (extension == "webp")
             {
-                if (file[0] == 0x52 && file[1] == 0x49 && file[2] == 0x46 && file[3] == 0x46 && file[6] == 0x57 && file[7] == 0x45 && file[8] == 0x42 && file[9] == 0x50)
+                if (fileByteSpan[0] == 0x52 && fileByteSpan[1] == 0x49 && fileByteSpan[2] == 0x46 && fileByteSpan[3] == 0x46 && fileByteSpan[6] == 0x57 && fileByteSpan[7] == 0x45 && fileByteSpan[8] == 0x42 && fileByteSpan[9] == 0x50)
                 {
                     mime = "image/webp";
                 }
             }
             else if (extension == "psd")
             {
-                if (file[0] == 0x38 && file[1] == 0x42 && file[2] == 0x50 && file[3] == 0x53)
+                if (fileByteSpan[0] == 0x38 && fileByteSpan[1] == 0x42 && fileByteSpan[2] == 0x50 && fileByteSpan[3] == 0x53)
                 {
                     mime = "image/x-photoshop";
                 }
             }
             else if (extension == "mid" || extension == "midi")
             {
-                if (file[0] == 0x4D && file[1] == 0x54 && file[2] == 0x68 && file[3] == 0x64)
+                if (fileByteSpan[0] == 0x4D && fileByteSpan[1] == 0x54 && fileByteSpan[2] == 0x68 && fileByteSpan[3] == 0x64)
                 {
                     mime = "audio/midi";
                 }
             }
             else if (extension == "mp3")
             {
-                if (file[0] == 0xFF && file[1] == 0xFB || file[0] == 0x49 && file[1] == 0x44 && file[2] == 0x33)
+                if (fileByteSpan[0] == 0xFF && fileByteSpan[1] == 0xFB || fileByteSpan[0] == 0x49 && fileByteSpan[1] == 0x44 && fileByteSpan[2] == 0x33)
                 {
                     mime = "audio/mpeg";
                 }
             }
             else if (extension == "flac")
             {
-                if (file[0] == 0x66 && file[1] == 0x4C && file[2] == 0x61 && file[3] == 0x43)
+                if (fileByteSpan[0] == 0x66 && fileByteSpan[1] == 0x4C && fileByteSpan[2] == 0x61 && fileByteSpan[3] == 0x43)
                 {
                     mime = "audio/flac";
                 }
             }
             else if (extension == "wav")
             {
-                if (file[0] == 0x52 && file[1] == 0x49 && file[2] == 0x46 && file[3] == 0x46 && file[6] == 0x57 && file[7] == 0x41 && file[8] == 0x56 && file[9] == 0x45)
+                if (fileByteSpan[0] == 0x52 && fileByteSpan[1] == 0x49 && fileByteSpan[2] == 0x46 && fileByteSpan[3] == 0x46 && fileByteSpan[6] == 0x57 && fileByteSpan[7] == 0x41 && fileByteSpan[8] == 0x56 && fileByteSpan[9] == 0x45)
                 {
                     mime = "audio/wav";
                 }
             }
             else if (extension == "ogg" || extension == "oga" || extension == "ogv")
             {
-                if (file[0] == 0x4F && file[1] == 0x67 && file[2] == 0x50 && file[3] == 0x53)
+                if (fileByteSpan[0] == 0x4F && fileByteSpan[1] == 0x67 && fileByteSpan[2] == 0x50 && fileByteSpan[3] == 0x53)
                 {
                     if (extension == "ogg")
                     {
@@ -483,30 +483,30 @@ namespace WillBoard.Infrastructure.Services
             }
             else if (extension == "webm")
             {
-                if (file[0] == 0x1A && file[1] == 0x45 && file[2] == 0xDF && file[3] == 0xA3)
+                if (fileByteSpan[0] == 0x1A && fileByteSpan[1] == 0x45 && fileByteSpan[2] == 0xDF && fileByteSpan[3] == 0xA3)
                 {
                     mime = "video/webm";
                 }
             }
             else if (extension == "mp4")
             {
-                if (file[4] == 0x66 && file[5] == 0x74 && file[6] == 0x79 && file[7] == 0x70 && file[8] == 0x6D && file[9] == 0x70 && file[10] == 0x34 && file[11] == 0x32 ||
-                    file[4] == 0x66 && file[5] == 0x74 && file[6] == 0x79 && file[7] == 0x70 && file[8] == 0x69 && file[9] == 0x73 && file[10] == 0x6F && file[11] == 0x6D ||
-                    file[4] == 0x66 && file[5] == 0x74 && file[6] == 0x79 && file[7] == 0x70 && file[8] == 0x4D && file[9] == 0x53 && file[10] == 0x4E && file[11] == 0x56)
+                if (fileByteSpan[4] == 0x66 && fileByteSpan[5] == 0x74 && fileByteSpan[6] == 0x79 && fileByteSpan[7] == 0x70 && fileByteSpan[8] == 0x6D && fileByteSpan[9] == 0x70 && fileByteSpan[10] == 0x34 && fileByteSpan[11] == 0x32 ||
+                    fileByteSpan[4] == 0x66 && fileByteSpan[5] == 0x74 && fileByteSpan[6] == 0x79 && fileByteSpan[7] == 0x70 && fileByteSpan[8] == 0x69 && fileByteSpan[9] == 0x73 && fileByteSpan[10] == 0x6F && fileByteSpan[11] == 0x6D ||
+                    fileByteSpan[4] == 0x66 && fileByteSpan[5] == 0x74 && fileByteSpan[6] == 0x79 && fileByteSpan[7] == 0x70 && fileByteSpan[8] == 0x4D && fileByteSpan[9] == 0x53 && fileByteSpan[10] == 0x4E && fileByteSpan[11] == 0x56)
                 {
                     mime = "video/mp4";
                 }
             }
             else if (extension == "avi")
             {
-                if (file[0] == 0x52 && file[1] == 0x49 && file[2] == 0x46 && file[3] == 0x46 && file[6] == 0x41 && file[7] == 0x56 && file[8] == 0x49 && file[9] == 0x20)
+                if (fileByteSpan[0] == 0x52 && fileByteSpan[1] == 0x49 && fileByteSpan[2] == 0x46 && fileByteSpan[3] == 0x46 && fileByteSpan[6] == 0x41 && fileByteSpan[7] == 0x56 && fileByteSpan[8] == 0x49 && fileByteSpan[9] == 0x20)
                 {
                     mime = "video/avi";
                 }
             }
             else if (extension == "wasm")
             {
-                if (file[0] == 0x00 && file[1] == 0x61 && file[2] == 0x73 && file[3] == 0x6D)
+                if (fileByteSpan[0] == 0x00 && fileByteSpan[1] == 0x61 && fileByteSpan[2] == 0x73 && fileByteSpan[3] == 0x6D)
                 {
                     mime = "application/wasm";
                 }
@@ -517,7 +517,7 @@ namespace WillBoard.Infrastructure.Services
 
         private string GetFileNameExtension(string fileName)
         {
-            if (string.IsNullOrEmpty(fileName))
+            if (string.IsNullOrEmpty(fileName) == true)
             {
                 return string.Empty;
             }

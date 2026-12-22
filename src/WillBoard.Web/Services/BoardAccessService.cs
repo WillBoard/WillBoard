@@ -22,26 +22,27 @@ namespace WillBoard.Web.Services
 
         public async Task<BoardAccess> CheckAsync(HttpContext httpContext)
         {
-            if (httpContext.Request.RouteValues["boardId"] is not string boardId)
+            var boardId = httpContext.Request.RouteValues["boardId"] as string;
+            if (boardId is null)
             {
                 return BoardAccess.NotFound;
             }
 
             var board = await _boardCache.GetAsync(boardId);
 
-            if (board is null || board.Availability is false)
+            if (board is null || board.Availability == false)
             {
                 return BoardAccess.NotFound;
             }
 
-            if (board.Accessibility is BoardAccessibility.Ip)
+            if (board.Accessibility == BoardAccessibility.Ip)
             {
                 var ipVersion = _ipManager.GetIpVersion();
                 var ipNumber = _ipManager.GetIpNumber();
 
                 if (ipVersion == IpVersion.None
-                    || (ipVersion == IpVersion.IpVersion4 && !board.AccessibilityIpVersion4NumberCollection.Any(x => x == ipNumber))
-                    || (ipVersion == IpVersion.IpVersion6 && !board.AccessibilityIpVersion6NumberCollection.Any(x => x == ipNumber)))
+                    || (ipVersion == IpVersion.IpVersion4 && board.AccessibilityIpVersion4NumberCollection.Any(aipv4n => aipv4n == ipNumber) == false)
+                    || (ipVersion == IpVersion.IpVersion6 && board.AccessibilityIpVersion6NumberCollection.Any(aipv6n => aipv6n == ipNumber) == false))
                 {
                     return BoardAccess.NotFound;
                 }
@@ -49,7 +50,7 @@ namespace WillBoard.Web.Services
 
             _boardManager.SetBoard(board);
 
-            if (board.Accessibility is BoardAccessibility.Password)
+            if (board.Accessibility == BoardAccessibility.Password)
             {
                 var cookieName = GetPasswordCookieName(board.BoardId);
                 var cookiePassword = httpContext.Request.Cookies[cookieName];

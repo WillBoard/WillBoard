@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Routing;
 using WillBoard.Application.Handlers.Board.Presentation.View.Commands.CreateReportBoard;
 using WillBoard.Application.Handlers.Board.Presentation.View.Commands.CreateReportSystem;
 using WillBoard.Application.Handlers.Board.Presentation.View.Queries.GetCreateReport;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Web.Extensions;
 using WillBoard.Web.Filters;
@@ -33,7 +33,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationViewErrorAsync(result.Error);
                 }
@@ -55,7 +55,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationViewErrorAsync(result.Error);
                 }
@@ -76,7 +76,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationViewErrorAsync(result.Error);
                 }

@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -32,7 +32,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Queries.GetD
 
             var navigation = await _navigationCache.GetAsync(request.NavigationId);
 
-            if (navigation == null)
+            if (navigation is null)
             {
                 return Result<GetDeleteNavigationQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }

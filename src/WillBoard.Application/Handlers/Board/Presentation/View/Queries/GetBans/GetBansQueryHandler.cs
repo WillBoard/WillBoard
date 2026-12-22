@@ -41,23 +41,23 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Queries.GetBans
 
             var banBoardCollection = await _banCache.GetBoardUnexpiredCollectionAsync(board.BoardId, ipVersion, ipNumber);
 
-            var activeBanCollection = banCollection.Where(b => (b.Expiration == null || b.Expiration > _dateTimeProvider.UtcNow) && !b.ExclusionIpNumberCollection.Contains(ipNumber));
-            var activeBanBoardCollection = banBoardCollection.Where(b => (b.Expiration == null || b.Expiration > _dateTimeProvider.UtcNow) && !b.ExclusionIpNumberCollection.Contains(ipNumber));
+            var activeBanCollection = banCollection.Where(b => (b.Expiration is null || b.Expiration > _dateTimeProvider.UtcNow) && b.ExclusionIpNumberCollection.Contains(ipNumber) == false);
+            var activeBanBoardCollection = banBoardCollection.Where(b => (b.Expiration is null || b.Expiration > _dateTimeProvider.UtcNow) && b.ExclusionIpNumberCollection.Contains(ipNumber) == false);
 
             var banDictionary = new Dictionary<WillBoard.Core.Entities.Ban, BanAppeal>();
 
-            foreach (var ban in activeBanCollection)
+            foreach (var activeBan in activeBanCollection)
             {
-                var banAppealCollection = await _banAppealCache.GetSystemBanCollectionAsync(ban.BanId);
-                var banAppeal = banAppealCollection.FirstOrDefault(e => e.IpVersion == ipVersion && e.IpNumber == ipNumber);
-                banDictionary.Add(ban, banAppeal);
+                var banAppealCollection = await _banAppealCache.GetSystemBanCollectionAsync(activeBan.BanId);
+                var banAppeal = banAppealCollection.FirstOrDefault(ba => ba.IpVersion == ipVersion && ba.IpNumber == ipNumber);
+                banDictionary.Add(activeBan, banAppeal);
             }
 
-            foreach (var ban in activeBanBoardCollection)
+            foreach (var activeBanBoard in activeBanBoardCollection)
             {
-                var banAppealCollection = await _banAppealCache.GetBoardBanCollectionAsync(board.BoardId, ban.BanId);
-                var banAppeal = banAppealCollection.FirstOrDefault(e => e.IpVersion == ipVersion && e.IpNumber == ipNumber);
-                banDictionary.Add(ban, banAppeal);
+                var banAppealCollection = await _banAppealCache.GetBoardBanCollectionAsync(board.BoardId, activeBanBoard.BanId);
+                var banAppeal = banAppealCollection.FirstOrDefault(ba => ba.IpVersion == ipVersion && ba.IpNumber == ipNumber);
+                banDictionary.Add(activeBanBoard, banAppeal);
             }
 
             var getBansViewModel = new GetBansViewModel()

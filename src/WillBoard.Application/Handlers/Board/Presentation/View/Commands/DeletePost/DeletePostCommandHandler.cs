@@ -3,7 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
 using WillBoard.Core.Classes;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -56,7 +56,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Delete
 
             var adaptedValidation = Validate(request, board, adaptedPost);
 
-            if (!adaptedValidation.Success)
+            if (adaptedValidation.Success == false)
             {
                 return adaptedValidation;
             }
@@ -69,12 +69,12 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Delete
 
                 var validation = Validate(request, board, post);
 
-                if (!validation.Success)
+                if (validation.Success == false)
                 {
                     return validation;
                 }
 
-                if (post.ThreadId == null)
+                if (post.ThreadId is null)
                 {
                     var replyCollection = await _postRepository.ReadThreadReplyCollectionAsync(board.BoardId, post.PostId);
                     postDeleteCollection.Add(post);
@@ -99,7 +99,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Delete
                 }
             }
 
-            if (board.SynchronizationBoardAvailability || board.SynchronizationThreadAvailability)
+            if (board.SynchronizationBoardAvailability == true || board.SynchronizationThreadAvailability == true)
             {
                 foreach (var postDelete in postDeleteCollection)
                 {
@@ -135,26 +135,26 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Delete
 
         public Status<InternalError> Validate(DeletePostCommandHandlerRequest request, Core.Entities.Board board, Post post)
         {
-            if (post == null)
+            if (post is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (post.ThreadId == null)
+            if (post.ThreadId is null)
             {
                 if (board.ThreadDeleteAvailability == false)
                 {
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadDeleteAvailability));
                 }
 
-                if (_dateTimeProvider.UtcNow < post.Creation.AddSeconds(board.ThreadDeleteTimeMin))
+                if (_dateTimeProvider.UtcNow < post.Creation.AddSeconds(board.ThreadDeleteTimeMinimum))
                 {
-                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadDeleteTimeMin));
+                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadDeleteTimeMinimum));
                 }
 
-                if (_dateTimeProvider.UtcNow > post.Creation.AddSeconds(board.ThreadDeleteTimeMax))
+                if (_dateTimeProvider.UtcNow > post.Creation.AddSeconds(board.ThreadDeleteTimeMaximum))
                 {
-                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadDeleteTimeMax));
+                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorThreadDeleteTimeMaximum));
                 }
             }
             else
@@ -164,14 +164,14 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Commands.Delete
                     return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyDeleteAvailability));
                 }
 
-                if (_dateTimeProvider.UtcNow < post.Creation.AddSeconds(board.ReplyDeleteTimeMin))
+                if (_dateTimeProvider.UtcNow < post.Creation.AddSeconds(board.ReplyDeleteTimeMinimum))
                 {
-                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyDeleteTimeMin));
+                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyDeleteTimeMinimum));
                 }
 
-                if (_dateTimeProvider.UtcNow > post.Creation.AddSeconds(board.ReplyDeleteTimeMax))
+                if (_dateTimeProvider.UtcNow > post.Creation.AddSeconds(board.ReplyDeleteTimeMaximum))
                 {
-                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyDeleteTimeMax));
+                    return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorReplyDeleteTimeMaximum));
                 }
             }
 

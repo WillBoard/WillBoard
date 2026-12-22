@@ -10,29 +10,29 @@ namespace WillBoard.Infrastructure.Services
     {
         public string Encode(Guid accountId, Guid guid)
         {
-            Span<byte> value = stackalloc byte[32];
+            Span<byte> valueByteSpan = stackalloc byte[32];
 
-            NetworkByteOrder.WriteUuid(value.Slice(0, 16), accountId);
-            NetworkByteOrder.WriteUuid(value.Slice(16, 16), guid);
+            NetworkByteOrder.WriteUuid(valueByteSpan.Slice(0, 16), accountId);
+            NetworkByteOrder.WriteUuid(valueByteSpan.Slice(16, 16), guid);
 
-            Span<byte> encoded = stackalloc byte[44];
-            Base64.EncodeToUtf8(value, encoded, out _, out _);
+            Span<byte> encodedByteSpan = stackalloc byte[44];
+            Base64.EncodeToUtf8(valueByteSpan, encodedByteSpan, out _, out _);
 
-            var encodedString = Encoding.UTF8.GetString(encoded);
+            var encodedString = Encoding.UTF8.GetString(encodedByteSpan);
 
             return encodedString;
         }
 
         public void Decode(string encodedString, out Guid accountId, out Guid guid)
         {
-            Span<byte> encoded = stackalloc byte[44];
-            Encoding.UTF8.GetBytes(encodedString, encoded);
+            Span<byte> encodedByteSpan = stackalloc byte[44];
+            Encoding.UTF8.GetBytes(encodedString, encodedByteSpan);
 
-            Span<byte> value = stackalloc byte[32];
-            Base64.DecodeFromUtf8(encoded, value, out _, out _);
+            Span<byte> valueByteSpan = stackalloc byte[32];
+            Base64.DecodeFromUtf8(encodedByteSpan, valueByteSpan, out _, out _);
 
-            accountId = NetworkByteOrder.ReadUuid(value.Slice(0, 16));
-            guid = NetworkByteOrder.ReadUuid(value.Slice(16, 16));
+            accountId = NetworkByteOrder.ReadUuid(valueByteSpan.Slice(0, 16));
+            guid = NetworkByteOrder.ReadUuid(valueByteSpan.Slice(16, 16));
         }
 
         public bool TryDecode(string encodedString, out Guid accountId, out Guid guid)

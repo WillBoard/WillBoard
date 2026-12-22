@@ -11,7 +11,8 @@ namespace WillBoard.Web.Routings.System.Presentation
             var routeGroup = webApplication
                 .MapGroup("")
                 .WithApplicationAreaType(ApplicationAreaType.SystemPresentation)
-                .AddViewExceptionFilter();
+                .AddViewExceptionFilter()
+                .AddOnlineCounterFilter();
 
             View.MainRouting.Register(routeGroup);
         }

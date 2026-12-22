@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Managers;
@@ -25,7 +25,7 @@ namespace WillBoard.Application.Handlers.Board.Presentation.View.Queries.GetCrea
             var board = _boardManager.GetBoard();
             var post = await _postCache.GetAdaptedAsync(board, request.PostId);
 
-            if (post == null)
+            if (post is null)
             {
                 return Result<GetCreateReportQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }

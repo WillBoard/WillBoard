@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -36,7 +36,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Queries.GetD
                 return Result<GetDeleteIpPostsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorInvalidIpVersion));
             }
 
-            if (!UInt128.TryParse(request.IpNumber, out UInt128 ipNumber))
+            if (UInt128.TryParse(request.IpNumber, out UInt128 ipNumber) == false)
             {
                 return Result<GetDeleteIpPostsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorInvalidIpNumber));
             }

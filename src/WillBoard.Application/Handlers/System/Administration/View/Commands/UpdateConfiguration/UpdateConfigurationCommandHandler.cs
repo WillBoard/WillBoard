@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -36,7 +36,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Upd
 
             var configuration = await _configurationCache.GetAsync(request.Key);
 
-            if (configuration == null)
+            if (configuration is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -49,7 +49,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Upd
 
             if (request.Type == ConfigurationType.Boolean)
             {
-                if (bool.TryParse(request.Value, out bool booleanValue))
+                if (bool.TryParse(request.Value, out bool booleanValue) == true)
                 {
                     configurationUpdate.Value = booleanValue;
                 }
@@ -66,7 +66,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Upd
 
             if (request.Type == ConfigurationType.Integer)
             {
-                if (int.TryParse(request.Value, out int integerValue))
+                if (int.TryParse(request.Value, out int integerValue) == true)
                 {
                     configurationUpdate.Value = integerValue;
                 }

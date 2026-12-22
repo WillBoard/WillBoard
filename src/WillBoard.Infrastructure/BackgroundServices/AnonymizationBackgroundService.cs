@@ -47,7 +47,7 @@ namespace WillBoard.Infrastructure.BackgroundServices
         {
             _logger.LogInformation($"{nameof(ExecuteAsync)} in {nameof(AnonymizationBackgroundService)} started.");
 
-            while (!cancellationToken.IsCancellationRequested)
+            while (cancellationToken.IsCancellationRequested == false)
             {
                 try
                 {
@@ -56,7 +56,7 @@ namespace WillBoard.Infrastructure.BackgroundServices
                     var boardCollection = await _boardCache.GetCollectionAsync();
                     foreach (var board in boardCollection)
                     {
-                        if (!board.AnonymizationAvailability)
+                        if (board.AnonymizationAvailability == false)
                         {
                             continue;
                         }
@@ -79,9 +79,9 @@ namespace WillBoard.Infrastructure.BackgroundServices
             {
                 using (await _lockManager.GetPostLockAsync($"Database_{board.BoardId}"))
                 {
-                    var postCollection = await _postRepository.ReadUnanonymizedCollectionAsync(board.BoardId, board.AnonymizationTimeMax);
+                    var postCollection = await _postRepository.ReadUnanonymizedCollectionAsync(board.BoardId, board.AnonymizationTimeMaximum);
 
-                    if (postCollection.Any())
+                    if (postCollection.Any() == true)
                     {
                         await _postRepository.AnonymizeCollectionAsync(postCollection);
                     }

@@ -28,7 +28,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Verification>> GetSystemUnexpiredCollectionAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Verification)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out IEnumerable<Verification> verificationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Verification)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out IEnumerable<Verification> verificationCollection) == true)
             {
                 return verificationCollection;
             }
@@ -36,7 +36,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetVerificationLockAsync($"Cache_GetSystemUnexpiredCollection_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Verification)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out verificationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Verification)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out verificationCollection) == true)
                     {
                         return verificationCollection;
                     }
@@ -71,7 +71,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Verification>> GetBoardUnexpiredCollectionAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Verification)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out IEnumerable<Verification> verificationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Verification)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out IEnumerable<Verification> verificationCollection) == true)
             {
                 return verificationCollection;
             }
@@ -79,7 +79,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetVerificationLockAsync($"Cache_GetBoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Verification)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out verificationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Verification)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out verificationCollection) == true)
                     {
                         return verificationCollection;
                     }

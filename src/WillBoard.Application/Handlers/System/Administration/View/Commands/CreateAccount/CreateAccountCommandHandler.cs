@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -41,7 +41,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cre
                 return Status<InternalError>.ErrorStatus(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
-            if (request.Password == null || request.Password.Length < 8 || request.Password.Length > 64)
+            if (request.Password is null || request.Password.Length < 8 || request.Password.Length > 64)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorPassword));
             }

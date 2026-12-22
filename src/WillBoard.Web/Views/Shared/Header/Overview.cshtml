@@ -5,23 +5,23 @@
         <button class="icon">&#xE198;</button>
     </div>
     <script>
-        document.addEventListener("DOMContentLoaded", function (e) {
-            let audioButton = document.querySelector("header.overview .controls button");
-            audioButton.addEventListener("click", togglePlay);
+        document.addEventListener('DOMContentLoaded', function (event) {
+            let audioButtonElement = document.querySelector('header.overview .controls button');
+            audioButtonElement.addEventListener('click', togglePlay);
         });
 
         function togglePlay(event) {
-            let audio = document.querySelector("header > audio");
+            let audioElement = document.querySelector('header > audio');
 
-            if (audio.muted) {
-                audio.play();
-                audio.muted = false;
-                event.currentTarget.textContent = "\uE995";
+            if (audioElement.muted === true) {
+                audioElement.play();
+                audioElement.muted = false;
+                event.currentTarget.textContent = '\uE995';
             }
             else {
-                audio.pause();
-                audio.muted = true;
-                event.currentTarget.textContent = "\uE198";
+                audioElement.pause();
+                audioElement.muted = true;
+                event.currentTarget.textContent = '\uE198';
             }
         };
     </script>

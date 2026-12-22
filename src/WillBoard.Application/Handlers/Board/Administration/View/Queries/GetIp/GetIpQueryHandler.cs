@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -33,7 +33,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetIp
         {
             var board = await _boardCache.GetAsync(request.BoardId);
 
-            if (board == null)
+            if (board is null)
             {
                 return Result<GetIpQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -43,22 +43,22 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetIp
                 return Result<GetIpQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorInvalidIpVersion));
             }
 
-            if (!UInt128.TryParse(request.IpNumber, out UInt128 ipNumber))
+            if (UInt128.TryParse(request.IpNumber, out UInt128 ipNumber) == false)
             {
                 return Result<GetIpQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorInvalidIpNumber));
             }
 
-            if (!_accountManager.CheckPermission(request.BoardId, e => e.PermissionIpRead))
+            if (_accountManager.CheckPermission(request.BoardId, a => a.PermissionIpRead) == false)
             {
                 return Result<GetIpQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(403, TranslationKey.ErrorForbidden));
             }
 
             var postCollection = await _postCache.GetAdaptedCollectionAsync(board);
 
-            var ipPostCollection = postCollection.Where(e => e.IpVersion == request.IpVersion && e.IpNumber == ipNumber).OrderByDescending(e => e.PostId);
+            var ipPostCollection = postCollection.Where(p => p.IpVersion == request.IpVersion && p.IpNumber == ipNumber).OrderByDescending(p => p.PostId);
 
             var ipAddress = IpConversion.IpNumberToIpAddress(request.IpVersion, ipNumber);
-            var dns = await _ipService.GetDnsHostNameAsync(ipAddress);
+            var dnsHostName = await _ipService.GetDnsHostNameAsync(ipAddress);
 
             var country = await _ipService.GetCountryIpAsync(request.IpVersion, ipNumber);
 
@@ -67,7 +67,7 @@ namespace WillBoard.Application.Handlers.Board.Administration.View.Queries.GetIp
                 PostCollection = ipPostCollection,
                 IpVersion = request.IpVersion,
                 IpNumber = ipNumber,
-                Dns = dns,
+                Dns = dnsHostName,
                 Country = country
             };
 

@@ -11,7 +11,8 @@ namespace WillBoard.Web.Filters
         {
             var authenticationService = context.HttpContext.RequestServices.GetRequiredService<AuthenticationService>();
 
-            if (await authenticationService.TryAuthenticateAsync(context.HttpContext))
+            var isAuthenticated = await authenticationService.TryAuthenticateAsync(context.HttpContext);
+            if (isAuthenticated == true)
             {
                 return await next(context);
             }

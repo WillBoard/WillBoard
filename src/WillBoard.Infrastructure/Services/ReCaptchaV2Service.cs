@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using WillBoard.Core.Interfaces.Services;
 
@@ -24,16 +25,16 @@ namespace WillBoard.Infrastructure.Services
         {
             var client = _httpClientFactory.CreateClient();
 
-            var parameters = new Dictionary<string, string>
+            var parameterDictionary = new Dictionary<string, string>
             {
                 { "secret", secret },
                 { "response", value }
             };
-            var postContent = new FormUrlEncodedContent(parameters);
+            var postContent = new FormUrlEncodedContent(parameterDictionary);
             var response = await client.PostAsync("https://www.google.com/recaptcha/api/siteverify", postContent);
             var stringContent = await response.Content.ReadAsStringAsync();
 
-            if (string.IsNullOrEmpty(stringContent))
+            if (string.IsNullOrEmpty(stringContent) == true)
             {
                 return false;
             }
@@ -50,8 +51,11 @@ namespace WillBoard.Infrastructure.Services
 
         public class ReCaptchaV2Response
         {
+            [JsonPropertyName("success")]
             public bool Success { get; set; }
-            public List<string> ErrorCodes { get; set; }
+
+            [JsonPropertyName("error-codes")]
+            public List<string> ErrorCodeCollection { get; set; }
         }
     }
 }

@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<CountryIp> GetAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(CountryIp)}_{ipVersion}_{ipNumber}", out CountryIp countryIp))
+            if (_memoryCache.TryGetValue($"{nameof(CountryIp)}_{ipVersion}_{ipNumber}", out CountryIp countryIp) == true)
             {
                 return countryIp;
             }
@@ -35,7 +35,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetCountryIpLockAsync($"Cache_Get_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(CountryIp)}_{ipVersion}_{ipNumber}", out countryIp))
+                    if (_memoryCache.TryGetValue($"{nameof(CountryIp)}_{ipVersion}_{ipNumber}", out countryIp) == true)
                     {
                         return countryIp;
                     }

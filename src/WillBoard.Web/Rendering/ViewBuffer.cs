@@ -14,26 +14,26 @@ namespace WillBoard.Web.Rendering
     {
         private const int SegmentSize = 16 * 1024;
 
-        private readonly List<char[]> _segments = new List<char[]>();
-        private char[] _current;
+        private readonly List<char[]> _segmentCollection = new List<char[]>();
+        private char[] _currentSegmentCharArray;
         private int _position;
 
         public ViewBuffer()
         {
-            _current = ArrayPool<char>.Shared.Rent(SegmentSize);
-            _segments.Add(_current);
+            _currentSegmentCharArray = ArrayPool<char>.Shared.Rent(SegmentSize);
+            _segmentCollection.Add(_currentSegmentCharArray);
         }
 
         public override Encoding Encoding => Encoding.UTF8;
 
         public override void Write(char value)
         {
-            if (_position == _current.Length)
+            if (_position == _currentSegmentCharArray.Length)
             {
                 NextSegment();
             }
 
-            _current[_position++] = value;
+            _currentSegmentCharArray[_position++] = value;
         }
 
         public override void Write(char[] buffer, int index, int count)
@@ -43,7 +43,7 @@ namespace WillBoard.Web.Rendering
 
         public override void Write(string value)
         {
-            if (value != null)
+            if (value is not null)
             {
                 Write(value.AsSpan());
             }
@@ -53,13 +53,13 @@ namespace WillBoard.Web.Rendering
         {
             while (value.Length > 0)
             {
-                if (_position == _current.Length)
+                if (_position == _currentSegmentCharArray.Length)
                 {
                     NextSegment();
                 }
 
-                var length = Math.Min(value.Length, _current.Length - _position);
-                value.Slice(0, length).CopyTo(_current.AsSpan(_position));
+                var length = Math.Min(value.Length, _currentSegmentCharArray.Length - _position);
+                value.Slice(0, length).CopyTo(_currentSegmentCharArray.AsSpan(_position));
                 _position += length;
                 value = value.Slice(length);
             }
@@ -67,30 +67,30 @@ namespace WillBoard.Web.Rendering
 
         public void WriteTo(TextWriter writer, HtmlEncoder encoder)
         {
-            var last = _segments.Count - 1;
+            var last = _segmentCollection.Count - 1;
 
-            for (var i = 0; i < last; i++)
+            for (var si = 0; si < last; si++)
             {
-                writer.Write(_segments[i]);
+                writer.Write(_segmentCollection[si]);
             }
 
-            writer.Write(_segments[last], 0, _position);
+            writer.Write(_segmentCollection[last], 0, _position);
         }
 
         public async Task CopyToAsync(PipeWriter writer)
         {
             var encoder = Encoding.UTF8.GetEncoder();
-            var last = _segments.Count - 1;
+            var last = _segmentCollection.Count - 1;
 
-            for (var i = 0; i <= last; i++)
+            for (var si = 0; si <= last; si++)
             {
-                var length = i == last ? _position : _segments[i].Length;
+                var length = si == last ? _position : _segmentCollection[si].Length;
 
-                encoder.Convert(_segments[i].AsSpan(0, length), writer, i == last, out _, out _);
+                encoder.Convert(_segmentCollection[si].AsSpan(0, length), writer, si == last, out _, out _);
 
                 var result = await writer.FlushAsync();
 
-                if (result.IsCanceled || result.IsCompleted)
+                if (result.IsCanceled == true || result.IsCompleted == true)
                 {
                     return;
                 }
@@ -99,21 +99,21 @@ namespace WillBoard.Web.Rendering
 
         protected override void Dispose(bool disposing)
         {
-            foreach (var segment in _segments)
+            foreach (var segment in _segmentCollection)
             {
                 ArrayPool<char>.Shared.Return(segment);
             }
 
-            _segments.Clear();
-            _current = null;
+            _segmentCollection.Clear();
+            _currentSegmentCharArray = null;
 
             base.Dispose(disposing);
         }
 
         private void NextSegment()
         {
-            _current = ArrayPool<char>.Shared.Rent(SegmentSize);
-            _segments.Add(_current);
+            _currentSegmentCharArray = ArrayPool<char>.Shared.Rent(SegmentSize);
+            _segmentCollection.Add(_currentSegmentCharArray);
             _position = 0;
         }
     }

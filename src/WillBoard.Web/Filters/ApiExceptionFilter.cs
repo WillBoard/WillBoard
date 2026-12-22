@@ -24,7 +24,7 @@ namespace WillBoard.Web.Filters
             }
             catch (Exception exception)
             {
-                if (context.HttpContext.Response.HasStarted)
+                if (context.HttpContext.Response.HasStarted == true)
                 {
                     return TypedResults.Empty;
                 }
@@ -42,8 +42,8 @@ namespace WillBoard.Web.Filters
 
             if ((result is null || result is EmptyHttpResult)
                 && response.StatusCode >= 400
-                && !response.HasStarted
-                && string.IsNullOrEmpty(response.ContentType))
+                && response.HasStarted == false
+                && string.IsNullOrEmpty(response.ContentType) == true)
             {
                 var applicationAreaType = httpContext.GetApplicationAreaType();
                 var errorService = httpContext.RequestServices.GetRequiredService<ErrorService>();

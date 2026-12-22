@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using WillBoard.Application.Handlers.Board.Inspection.Api.Queries.GetPost;
 using WillBoard.Application.Handlers.Board.Inspection.Api.Queries.GetReplies;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Web.Extensions;
 using WillBoard.Web.Services;
 
@@ -28,7 +28,7 @@ namespace WillBoard.Web.Routings.Board.Inspection.Api
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardInspectionApiErrorAsync(result.Error);
                 }
@@ -51,12 +51,12 @@ namespace WillBoard.Web.Routings.Board.Inspection.Api
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardInspectionApiErrorAsync(result.Error);
                 }
 
-                var json = apiService.SerializeData(result.Value.DataApiModel);
+                var json = apiService.SerializeData(result.Value.DataApiModelCollection);
 
                 return Results.Content(json, ContentType.ApplicationJson, Encoding.UTF8);
             })

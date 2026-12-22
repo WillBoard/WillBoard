@@ -13,7 +13,7 @@
     <li><a href="#top"><span class="icon">&#xE74A;</span><span>Top</span></a></li>
     <li><a href="#bottom"><span class="icon">&#xE74B;</span><span>Bottom</span></a></li>
     <li><a href="@_linkGenerator.GetPathByName("System.Presentation.View.Overview")"><span class="icon">&#xE80F;</span><span>Overview</span></a></li>
-    @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView))
+    @if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == true)
     {
         <li><a href="@_linkGenerator.GetPathByName("System.Administration.View.Boards")"><span class="icon">&#xE8D7;</span><span>Administration</span></a></li>
     }

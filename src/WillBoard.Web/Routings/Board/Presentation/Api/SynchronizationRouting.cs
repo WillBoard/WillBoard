@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
 using WillBoard.Core.Classes;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Interfaces.Services;
 using WillBoard.Core.Managers;
 using WillBoard.Web.Extensions;
@@ -25,7 +25,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.Api
 
                 var board = boardManager.GetBoard();
 
-                if (!board.SynchronizationBoardAvailability && !board.SynchronizationThreadAvailability)
+                if (board.SynchronizationBoardAvailability == false && board.SynchronizationThreadAvailability == false)
                 {
                     httpContext.Response.StatusCode = 404;
                     return;

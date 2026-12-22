@@ -6,7 +6,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Queries.GetR
     public class GetReportsViewModel
     {
         public IDictionary<Report, Post> ReportDictionary { get; set; }
-        public int Page { get; set; }
-        public int PageMax { get; set; }
+        public int PageCurrent { get; set; }
+        public int PageTotal { get; set; }
     }
 }

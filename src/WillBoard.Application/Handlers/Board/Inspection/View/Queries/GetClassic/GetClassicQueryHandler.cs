@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Interfaces.Services;
@@ -31,7 +31,7 @@ namespace WillBoard.Application.Handlers.Board.Inspection.View.Queries.GetClassi
         {
             var board = _boardManager.GetBoard();
 
-            if (!_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView))
+            if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == false)
             {
                 return Result<GetClassicQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(403, TranslationKey.ErrorForbidden));
             }
@@ -41,9 +41,9 @@ namespace WillBoard.Application.Handlers.Board.Inspection.View.Queries.GetClassi
                 return Result<GetClassicQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            var pageMax = await _postCache.GetAdaptedBoardPageMaxAsync(board);
+            var pageTotal = await _postCache.GetAdaptedBoardPageTotalAsync(board);
 
-            if (request.Page > pageMax)
+            if (request.Page > pageTotal)
             {
                 return Result<GetClassicQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -57,7 +57,7 @@ namespace WillBoard.Application.Handlers.Board.Inspection.View.Queries.GetClassi
                 Verification = verification,
                 PostDictionary = postDictionary,
                 PageCurrent = request.Page,
-                PageMax = pageMax
+                PageTotal = pageTotal
             };
 
             var response = new GetClassicQueryHandlerResponse()

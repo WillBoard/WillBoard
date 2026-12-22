@@ -16,11 +16,11 @@
     <article>
         <header>System - Administration - Error @pageViewModel.Status</header>
         <section>
-            @if (!string.IsNullOrEmpty(pageViewModel.Message))
+            @if (string.IsNullOrEmpty(pageViewModel.Message) == false)
             {
                 <p class="center">@pageViewModel.Message</p>
             }
-            @if (!string.IsNullOrEmpty(pageViewModel.Message))
+            @if (string.IsNullOrEmpty(pageViewModel.Message) == false)
             {
                 <p class="center"><small>(@pageViewModel.Code)</small></p>
             }

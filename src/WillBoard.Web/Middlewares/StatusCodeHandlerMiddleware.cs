@@ -19,11 +19,11 @@ namespace WillBoard.Web.Middlewares
         {
             await _next(context);
 
-            if (context.Response.HasStarted
+            if (context.Response.HasStarted == true
                 || context.Response.StatusCode < 400
                 || context.Response.StatusCode >= 600
-                || context.Response.ContentLength.HasValue
-                || !string.IsNullOrEmpty(context.Response.ContentType))
+                || context.Response.ContentLength is not null
+                || string.IsNullOrEmpty(context.Response.ContentType) == false)
             {
                 return;
             }

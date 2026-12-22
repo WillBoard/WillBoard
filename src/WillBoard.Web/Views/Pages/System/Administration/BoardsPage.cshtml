@@ -52,35 +52,35 @@
                             <td>@board.Accessibility</td>
                             <td>@board.Visibility</td>
                             <td class="link-action">
-                                @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView))
+                                @if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == true)
                                 {
                                     <a href="@_linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardId = board.BoardId })">View</a>
                                 }
-                                @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionReportRead))
+                                @if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionReportRead) == true)
                                 {
                                     <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Reports", new { boardId = board.BoardId })">Reports</a>
                                 }
-                                @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionBanRead))
+                                @if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionBanRead) == true)
                                 {
                                     <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Bans", new { boardId = board.BoardId })">Bans</a>
                                 }
-                                @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionBanAppealRead))
+                                @if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionBanAppealRead) == true)
                                 {
                                     <a href="@_linkGenerator.GetPathByName("Board.Administration.View.BanAppeals", new { boardId = board.BoardId })">Appeals</a>
                                 }
-                                @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionAuthorizationRead))
+                                @if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionAuthorizationRead) == true)
                                 {
                                     <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Authorizations", new { boardId = board.BoardId })">Authorizations</a>
                                 }
-                                @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionInvitationRead))
+                                @if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionInvitationRead) == true)
                                 {
                                     <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Invitations", new { boardId = board.BoardId })">Invitations</a>
                                 }
-                                @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardUpdate))
+                                @if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardUpdate) == true)
                                 {
                                     <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Update", new { boardId = board.BoardId })">Update</a>
                                 }
-                                @if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardDelete))
+                                @if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardDelete) == true)
                                 {
                                     <a href="@_linkGenerator.GetPathByName("Board.Administration.View.Delete", new { boardId = board.BoardId })">Delete</a>
                                 }
@@ -92,15 +92,15 @@
         </section>
         <footer>
             <nav>
-                @for (var i = 1; i <= pageViewModel.PageMax; i++)
+                @for (var pn = 1; pn <= pageViewModel.PageTotal; pn++)
                 {
-                    @if (i == pageViewModel.Page)
+                    @if (pn == pageViewModel.PageCurrent)
                     {
-                        <a>@i</a>
+                        <a>@pn</a>
                     }
                     else
                     {
-                        <a href="@_linkGenerator.GetPathByName("System.Administration.View.Boards", new { page = i })">@i</a>
+                        <a href="@_linkGenerator.GetPathByName("System.Administration.View.Boards", new { page = pn })">@pn</a>
                     }
                 }
             </nav>

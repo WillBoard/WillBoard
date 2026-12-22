@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -34,20 +34,20 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Queries.GetA
 
             var account = await _accountCache.GetAsync(request.AccountId);
 
-            if (account == null)
+            if (account is null)
             {
                 return Result<GetAccountAuthenticationsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
             var authenticationCount = await _authenticationCache.GetCountAsync(account.AccountId);
-            var pageMax = 1;
+            var pageTotal = 1;
 
             if (authenticationCount > 0)
             {
-                pageMax = ((authenticationCount - 1) / 100) + 1;
+                pageTotal = ((authenticationCount - 1) / 100) + 1;
             }
 
-            if (request.Page < 1 || request.Page > pageMax)
+            if (request.Page < 1 || request.Page > pageTotal)
             {
                 return Result<GetAccountAuthenticationsQueryHandlerResponse, InternalError>.ErrorResult(new InternalError(404, TranslationKey.ErrorNotFound));
             }
@@ -58,8 +58,8 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Queries.GetA
             {
                 Account = account,
                 AuthenticationCollection = authenticationCollection,
-                Page = request.Page,
-                PageMax = pageMax
+                PageCurrent = request.Page,
+                PageTotal = pageTotal
             };
 
             var response = new GetAccountAuthenticationsQueryHandlerResponse()

@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Web.Rendering;
 using WillBoard.Web.Services;
@@ -12,9 +12,9 @@ namespace WillBoard.Web.Filters
     {
         public async ValueTask<object> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
         {
-            var services = context.HttpContext.RequestServices;
+            var serviceProvider = context.HttpContext.RequestServices;
 
-            var boardAccessService = services.GetRequiredService<BoardAccessService>();
+            var boardAccessService = serviceProvider.GetRequiredService<BoardAccessService>();
             var boardAccess = await boardAccessService.CheckAsync(context.HttpContext);
 
             switch (boardAccess)
@@ -31,7 +31,7 @@ namespace WillBoard.Web.Filters
                     }
                 default:
                     {
-                        var errorService = services.GetRequiredService<ErrorService>();
+                        var errorService = serviceProvider.GetRequiredService<ErrorService>();
                         return await errorService.SystemPresentationViewErrorAsync(new InternalError(404, TranslationKey.ErrorNotFound));
                     }
             }

@@ -33,7 +33,7 @@
                             <td>
                                 @foreach (var board in @pageViewModel.BoardCollection)
                                 {
-                                    if (_accountManager.CheckPermission(board.BoardId, e => e.PermissionThreadCopy) && pageViewModel.Post.BoardId != board.BoardId)
+                                    if (_accountManager.CheckPermission(board.BoardId, a => a.PermissionThreadCopy) == true && pageViewModel.Post.BoardId != board.BoardId)
                                     {
                                         <label><input name="@nameof(CopyThreadCommandHandlerRequest.DestinationBoardId)" type="radio" value="@board.BoardId" />@board.BoardId</label>
                                     }

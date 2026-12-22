@@ -1,6 +1,6 @@
 @inherits WillBoard.Web.Rendering.RazorView<ThreadViewModel>
 @using Microsoft.AspNetCore.Routing
-@using WillBoard.Core.Consts
+@using WillBoard.Core.Constants
 @using WillBoard.Core.Enums
 @using WillBoard.Core.Extensions
 @using WillBoard.Web.Extensions
@@ -14,7 +14,7 @@
     var _boardManager = GetRequiredService<BoardManager>();
     var _localizationService = GetRequiredService<ILocalizationService>();
     var board = _boardManager.GetBoard();
-    var permissionBoardView = _accountManager.CheckPermission(Model.Thread.BoardId, e => e.PermissionBoardView);
+    var permissionBoardView = _accountManager.CheckPermission(Model.Thread.BoardId, a => a.PermissionBoardView);
     var report = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Report);
     var delete = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Delete);
     var reply = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Reply);
@@ -22,9 +22,14 @@
     var replyOmitted = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.ReplyOmitted);
     var repliesOmitted = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.RepliesOmitted);
     var show = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Show);
+    string emailHref = null;
+    if (string.IsNullOrEmpty(Model.Thread.Email) == false)
+    {
+        emailHref = "mailto:" + Model.Thread.Email;
+    }
 }
 
-<article class="thread" data-boardid="@Model.Thread.BoardId" data-threadid="@Model.Thread.PostId" @(Model.Thread.Pin ? "data-pinned=true" : "") data-reply-count="@Model.Thread.ReplyCount">
+<article class="thread" data-boardid="@Model.Thread.BoardId" data-threadid="@Model.Thread.PostId" @(Model.Thread.Pin == true ? "data-pinned=true" : "") data-reply-count="@Model.Thread.ReplyCount">
     <section class="thread" data-boardid="@Model.Thread.BoardId" data-postid="@Model.Thread.PostId" @(Model.BoardViewType == BoardViewType.ClassicThread ? $"id={Model.Thread.PostId}" : "")>
         <div class="info">
             <input type="checkbox" id="options-@(Model.Thread.BoardId + Model.Thread.PostId)">
@@ -33,7 +38,7 @@
                 <a href="@_linkGenerator.GetPathByName("Board.Presentation.View.Report", new { boardid = Model.Thread.BoardId, postid = Model.Thread.PostId })" target="_blank">@report</a>
                 <a href="@_linkGenerator.GetPathByName("Board.Presentation.View.Delete", new { boardid = Model.Thread.BoardId, postid = Model.Thread.PostId })" target="_blank">@delete</a>
             </aside>
-            @if (permissionBoardView)
+            @if (permissionBoardView == true)
             {
                 <a title="@Model.Thread.UserAgent" href="@_linkGenerator.GetPathByName("Board.Administration.View.Ip", new { boardId = Model.Thread.BoardId, ipVersion = (int)Model.Thread.IpVersion, ipNumber = Model.Thread.IpNumber })" class="ip">@IpConversion.IpNumberToIpAddressString(Model.Thread.IpVersion, Model.Thread.IpNumber)</a>
                 <input type="checkbox" id="administration-@(Model.Thread.BoardId + Model.Thread.PostId)">
@@ -42,16 +47,16 @@
                     @await PartialAsync("/Views/Shared/Post/AdministrationOptions.cshtml", Model.Thread)
                 </aside>
             }
-            @if (!string.IsNullOrEmpty(Model.Thread.Subject))
+            @if (string.IsNullOrEmpty(Model.Thread.Subject) == false)
             {
                 <span class="subject">@Model.Thread.Subject</span>
             }
-            <a class="name" href="@(string.IsNullOrEmpty(Model.Thread.Email) ? null : "mailto:" + Model.Thread.Email)">@(string.IsNullOrEmpty(Model.Thread.Name) ? board.Anonymous : Model.Thread.Name)</a>
-            @if ((board.UserIdRequirement || Model.Thread.ForceUserId) && !string.IsNullOrEmpty(Model.Thread.UserId))
+            <a class="name" href="@emailHref">@(string.IsNullOrEmpty(Model.Thread.Name) == true ? board.Anonymous : Model.Thread.Name)</a>
+            @if ((board.UserIdRequirement == true || Model.Thread.ForceUserId == true) && string.IsNullOrEmpty(Model.Thread.UserId) == false)
             {
                 <span class="user-id">@Model.Thread.UserId</span>
             }
-            @if ((board.CountryRequirement || Model.Thread.ForceCountry) && !string.IsNullOrEmpty(Model.Thread.Country))
+            @if ((board.CountryRequirement == true || Model.Thread.ForceCountry == true) && string.IsNullOrEmpty(Model.Thread.Country) == false)
             {
                 <span class="country @Model.Thread.Country.ToLower()" title="@Model.Thread.Country"></span>
             }
@@ -80,30 +85,30 @@
         </div>
         @if (Model.BoardViewType == BoardViewType.ClassicBoard)
         {
-            @if (Model.Thread.Pin)
+            @if (Model.Thread.Pin == true)
             {
-                @if (Model.Thread.ReplyCount - board.ThreadPinReplyPreviewMax > 0)
+                @if (Model.Thread.ReplyCount - board.ThreadPinReplyPreviewMaximum > 0)
                 {
-                    <div class="replies-omitted"><span>@(Model.Thread.ReplyCount - board.ThreadPinReplyPreviewMax)</span><span>@(Model.Thread.ReplyCount - board.ThreadPinReplyPreviewMax > 1 ? repliesOmitted : replyOmitted).</span><a class="reply" href="@_linkGenerator.GetPathToClassicThread(Model.Thread.BoardId, Model.Thread.ThreadId, Model.Thread.PostId, AnchorType.None, inspection: permissionBoardView)">@show</a></div>
+                    <div class="replies-omitted"><span>@(Model.Thread.ReplyCount - board.ThreadPinReplyPreviewMaximum)</span><span>@(Model.Thread.ReplyCount - board.ThreadPinReplyPreviewMaximum > 1 ? repliesOmitted : replyOmitted).</span><a class="reply" href="@_linkGenerator.GetPathToClassicThread(Model.Thread.BoardId, Model.Thread.ThreadId, Model.Thread.PostId, AnchorType.None, inspection: permissionBoardView)">@show</a></div>
                 }
             }
             else
             {
-                @if (Model.Thread.ReplyCount - board.ThreadReplyPreviewMax > 0)
+                @if (Model.Thread.ReplyCount - board.ThreadReplyPreviewMaximum > 0)
                 {
-                    <div class="replies-omitted"><span>@(Model.Thread.ReplyCount - board.ThreadReplyPreviewMax)</span><span>@(Model.Thread.ReplyCount - board.ThreadReplyPreviewMax > 1 ? repliesOmitted : replyOmitted).</span><a class="reply" href="@_linkGenerator.GetPathToClassicThread(Model.Thread.BoardId, Model.Thread.ThreadId, Model.Thread.PostId, AnchorType.None, inspection: permissionBoardView)">@show</a></div>
+                    <div class="replies-omitted"><span>@(Model.Thread.ReplyCount - board.ThreadReplyPreviewMaximum)</span><span>@(Model.Thread.ReplyCount - board.ThreadReplyPreviewMaximum > 1 ? repliesOmitted : replyOmitted).</span><a class="reply" href="@_linkGenerator.GetPathToClassicThread(Model.Thread.BoardId, Model.Thread.ThreadId, Model.Thread.PostId, AnchorType.None, inspection: permissionBoardView)">@show</a></div>
                 }
             }
         }
     </section>
 
-    @foreach (var postReply in Model.ReplyCollection)
+    @foreach (var currentReply in Model.ReplyCollection)
     {
         @await PartialAsync("/Views/Shared/Main/ClassicReply.cshtml", new ReplyViewModel()
         {
             BoardViewType = Model.BoardViewType,
             Thread = Model.Thread,
-            Reply = postReply
+            Reply = currentReply
         })
     }
 </article>

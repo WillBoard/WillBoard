@@ -1,5 +1,5 @@
 @inherits WillBoard.Web.Rendering.RazorView
-@using WillBoard.Core.Consts
+@using WillBoard.Core.Constants
 @using WillBoard.Core.Interfaces.Caches
 @using WillBoard.Core.Interfaces.Services
 @using WillBoard.Core.Managers
@@ -14,10 +14,10 @@
     var report = await _localizationService.GetLocalizationAsync(board.Language, TranslationKey.Report);
 
     var reportSystemAvailability = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemAvailability);
-    var reportSystemLengthMin = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemLengthMin);
-    var reportSystemLengthMax = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemLengthMax);
-    var reportSystemTimeMin = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemTimeMin);
-    var reportSystemIpMax = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemIpMax);
+    var reportSystemLengthMinimum = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemLengthMinimum);
+    var reportSystemLengthMaximum = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemLengthMaximum);
+    var reportSystemTimeMinimum = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemTimeMinimum);
+    var reportSystemIpMaximum = await _configurationCache.GetAsync(ConfigurationKey.ReportSystemIpMaximum);
 }
 
 <input type="checkbox" id="information">
@@ -25,187 +25,187 @@
 <section class="information">
     <h3>Information</h3>
     <article>
-        @if (!string.IsNullOrEmpty(board.InformationAside))
+        @if (string.IsNullOrEmpty(board.InformationAside) == false)
         {
             <p>@Raw(board.InformationAside)</p>
         }
         <h4>@thread</h4>
         <p class="level-1">Create action</p>
-        <p class="level-2">Minimum time: @board.ThreadTimeMin</p>
-        @if (board.ThreadDeleteAvailability)
+        <p class="level-2">Minimum time: @board.ThreadTimeMinimum</p>
+        @if (board.ThreadDeleteAvailability == true)
         {
             <p class="level-1">Delete action</p>
-            <p class="level-2">Minimum time: @board.ThreadDeleteTimeMin</p>
-            <p class="level-2">Maximum time: @board.ThreadDeleteTimeMax</p>
+            <p class="level-2">Minimum time: @board.ThreadDeleteTimeMinimum</p>
+            <p class="level-2">Maximum time: @board.ThreadDeleteTimeMaximum</p>
         }
-        @if (board.ThreadFileDeleteAvailability)
+        @if (board.ThreadFileDeleteAvailability == true)
         {
             <p class="level-1">File delete action</p>
-            <p class="level-2">Minimum time: @board.ThreadFileDeleteTimeMin</p>
-            <p class="level-2">Maximum time: @board.ThreadFileDeleteTimeMax</p>
+            <p class="level-2">Minimum time: @board.ThreadFileDeleteTimeMinimum</p>
+            <p class="level-2">Maximum time: @board.ThreadFileDeleteTimeMaximum</p>
         }
-        @if (board.ThreadFieldNameAvailability)
+        @if (board.ThreadFieldNameAvailability == true)
         {
             <p class="level-1">Name field</p>
             <p class="level-2">Requirement: @board.ThreadFieldNameRequirement</p>
-            <p class="level-2">Minimum length: @board.ThreadFieldNameLengthMin</p>
-            <p class="level-2">Maximum length: @board.ThreadFieldNameLengthMax</p>
+            <p class="level-2">Minimum length: @board.ThreadFieldNameLengthMinimum</p>
+            <p class="level-2">Maximum length: @board.ThreadFieldNameLengthMaximum</p>
         }
-        @if (board.ThreadFieldEmailAvailability)
+        @if (board.ThreadFieldEmailAvailability == true)
         {
             <p class="level-1">Email field</p>
             <p class="level-2">Requirement: @board.ThreadFieldEmailRequirement</p>
-            <p class="level-2">Minimum length: @board.ThreadFieldEmailLengthMin</p>
-            <p class="level-2">Maximum length: @board.ThreadFieldEmailLengthMax</p>
+            <p class="level-2">Minimum length: @board.ThreadFieldEmailLengthMinimum</p>
+            <p class="level-2">Maximum length: @board.ThreadFieldEmailLengthMaximum</p>
         }
-        @if (board.ThreadFieldSubjectAvailability)
+        @if (board.ThreadFieldSubjectAvailability == true)
         {
             <p class="level-1">Subject field</p>
             <p class="level-2">Requirement: @board.ThreadFieldSubjectRequirement</p>
-            <p class="level-2">Minimum length: @board.ThreadFieldSubjectLengthMin</p>
-            <p class="level-2">Maximum length: @board.ThreadFieldSubjectLengthMax</p>
+            <p class="level-2">Minimum length: @board.ThreadFieldSubjectLengthMinimum</p>
+            <p class="level-2">Maximum length: @board.ThreadFieldSubjectLengthMaximum</p>
         }
-        @if (board.ThreadFieldMessageAvailability)
+        @if (board.ThreadFieldMessageAvailability == true)
         {
             <p class="level-1">Message field</p>
             <p class="level-2">Requirement: @board.ThreadFieldMessageRequirement</p>
-            <p class="level-2">Minimum length: @board.ThreadFieldMessageLengthMin</p>
-            <p class="level-2">Maximum length: @board.ThreadFieldMessageLengthMax</p>
-            <p class="level-2">Maximum lines: @board.ThreadFieldMessageLineMax</p>
-            <p class="level-2">Maximum links: @board.ThreadFieldMessageLinkMax</p>
-            <p class="level-2">Maximum mentions: @board.ThreadFieldMessageMentionMax</p>
+            <p class="level-2">Minimum length: @board.ThreadFieldMessageLengthMinimum</p>
+            <p class="level-2">Maximum length: @board.ThreadFieldMessageLengthMaximum</p>
+            <p class="level-2">Maximum lines: @board.ThreadFieldMessageLineMaximum</p>
+            <p class="level-2">Maximum links: @board.ThreadFieldMessageLinkMaximum</p>
+            <p class="level-2">Maximum mentions: @board.ThreadFieldMessageMentionMaximum</p>
         }
-        @if (board.ThreadFieldFileAvailability)
+        @if (board.ThreadFieldFileAvailability == true)
         {
             <p class="level-1">File field</p>
             <p class="level-2">Requirement: @board.ThreadFieldFileRequirement</p>
-            <p class="level-2">Minimum size: @board.ThreadFieldFileSizeMin</p>
-            <p class="level-2">Maximum size: @board.ThreadFieldFileSizeMax</p>
+            <p class="level-2">Minimum size: @board.ThreadFieldFileSizeMinimum</p>
+            <p class="level-2">Maximum size: @board.ThreadFieldFileSizeMaximum</p>
             <p class="level-2">Originality: @board.ThreadFieldFileOriginality</p>
             <p class="level-2">Types: @string.Join(", ", board.ThreadFieldFileTypeCollection)</p>
-            <p class="level-2">Minimum image width: @board.ThreadFieldFileImageWidthMin</p>
-            <p class="level-2">Maximum image width: @board.ThreadFieldFileImageWidthMax</p>
-            <p class="level-2">Minimum image height: @board.ThreadFieldFileImageHeightMin</p>
-            <p class="level-2">Maximum image height: @board.ThreadFieldFileImageHeightMax</p>
-            <p class="level-2">Minimum video width: @board.ThreadFieldFileVideoWidthMin</p>
-            <p class="level-2">Maximum video width: @board.ThreadFieldFileVideoWidthMax</p>
-            <p class="level-2">Minimum video height: @board.ThreadFieldFileVideoHeightMin</p>
-            <p class="level-2">Maximum video height: @board.ThreadFieldFileVideoHeightMax</p>
-            <p class="level-2">Minimum video duration: @board.ThreadFieldFileVideoDurationMin</p>
-            <p class="level-2">Maximum video duration: @board.ThreadFieldFileVideoDurationMax</p>
-            <p class="level-2">Minimum audio duration: @board.ThreadFieldFileAudioDurationMin</p>
-            <p class="level-2">Maximum audio duration: @board.ThreadFieldFileAudioDurationMax</p>
-            <p class="level-2">Maximum preview height: @board.ThreadFilePreviewHeightMax</p>
-            <p class="level-2">Maximum preview width: @board.ThreadFilePreviewWidthMax</p>
+            <p class="level-2">Minimum image width: @board.ThreadFieldFileImageWidthMinimum</p>
+            <p class="level-2">Maximum image width: @board.ThreadFieldFileImageWidthMaximum</p>
+            <p class="level-2">Minimum image height: @board.ThreadFieldFileImageHeightMinimum</p>
+            <p class="level-2">Maximum image height: @board.ThreadFieldFileImageHeightMaximum</p>
+            <p class="level-2">Minimum video width: @board.ThreadFieldFileVideoWidthMinimum</p>
+            <p class="level-2">Maximum video width: @board.ThreadFieldFileVideoWidthMaximum</p>
+            <p class="level-2">Minimum video height: @board.ThreadFieldFileVideoHeightMinimum</p>
+            <p class="level-2">Maximum video height: @board.ThreadFieldFileVideoHeightMaximum</p>
+            <p class="level-2">Minimum video duration: @board.ThreadFieldFileVideoDurationMinimum</p>
+            <p class="level-2">Maximum video duration: @board.ThreadFieldFileVideoDurationMaximum</p>
+            <p class="level-2">Minimum audio duration: @board.ThreadFieldFileAudioDurationMinimum</p>
+            <p class="level-2">Maximum audio duration: @board.ThreadFieldFileAudioDurationMaximum</p>
+            <p class="level-2">Maximum preview height: @board.ThreadFilePreviewHeightMaximum</p>
+            <p class="level-2">Maximum preview width: @board.ThreadFilePreviewWidthMaximum</p>
         }
-        @if (board.ThreadFieldPasswordAvailability)
+        @if (board.ThreadFieldPasswordAvailability == true)
         {
             <p class="level-1">Password field</p>
             <p class="level-2">Requirement: @board.ThreadFieldPasswordRequirement</p>
-            <p class="level-2">Minimum length: @board.ThreadFieldPasswordLengthMin</p>
-            <p class="level-2">Maximum length: @board.ThreadFieldPasswordLengthMax</p>
+            <p class="level-2">Minimum length: @board.ThreadFieldPasswordLengthMinimum</p>
+            <p class="level-2">Maximum length: @board.ThreadFieldPasswordLengthMaximum</p>
         }
         <p class="level-1">Thread properties</p>
-        <p class="level-2">Maximum reply bump: @board.ThreadBumpLockReplyMax</p>
-        <p class="level-2">Maximum reply time: @board.ThreadBumpLockTimeMax</p>
-        <p class="level-2">Maximum excessive time: @board.ThreadExcessiveTimeMax</p>
+        <p class="level-2">Maximum reply bump: @board.ThreadBumpLockReplyMaximum</p>
+        <p class="level-2">Maximum reply time: @board.ThreadBumpLockTimeMaximum</p>
+        <p class="level-2">Maximum excessive time: @board.ThreadExcessiveTimeMaximum</p>
 
         <h4>@reply</h4>
         <p class="level-1">Create action</p>
-        <p class="level-2">Minimum time: @board.ReplyTimeMin</p>
-        @if (board.ReplyDeleteAvailability)
+        <p class="level-2">Minimum time: @board.ReplyTimeMinimum</p>
+        @if (board.ReplyDeleteAvailability == true)
         {
             <p class="level-1">Delete action</p>
-            <p class="level-2">Minimum time: @board.ReplyDeleteTimeMin</p>
-            <p class="level-2">Maximum time: @board.ReplyDeleteTimeMax</p>
+            <p class="level-2">Minimum time: @board.ReplyDeleteTimeMinimum</p>
+            <p class="level-2">Maximum time: @board.ReplyDeleteTimeMaximum</p>
         }
-        @if (board.ReplyFileDeleteAvailability)
+        @if (board.ReplyFileDeleteAvailability == true)
         {
             <p class="level-1">File delete action</p>
-            <p class="level-2">Minimum time: @board.ReplyFileDeleteTimeMin</p>
-            <p class="level-2">Maximum time: @board.ReplyFileDeleteTimeMax</p>
+            <p class="level-2">Minimum time: @board.ReplyFileDeleteTimeMinimum</p>
+            <p class="level-2">Maximum time: @board.ReplyFileDeleteTimeMaximum</p>
         }
-        @if (board.ReplyFieldNameAvailability)
+        @if (board.ReplyFieldNameAvailability == true)
         {
             <p class="level-1">Name field</p>
             <p class="level-2">Requirement: @board.ReplyFieldNameRequirement</p>
-            <p class="level-2">Minimum length: @board.ReplyFieldNameLengthMin</p>
-            <p class="level-2">Maximum length: @board.ReplyFieldNameLengthMax</p>
+            <p class="level-2">Minimum length: @board.ReplyFieldNameLengthMinimum</p>
+            <p class="level-2">Maximum length: @board.ReplyFieldNameLengthMaximum</p>
         }
-        @if (board.ReplyFieldEmailAvailability)
+        @if (board.ReplyFieldEmailAvailability == true)
         {
             <p class="level-1">Email field</p>
             <p class="level-2">Requirement: @board.ReplyFieldEmailRequirement</p>
-            <p class="level-2">Minimum length: @board.ReplyFieldEmailLengthMin</p>
-            <p class="level-2">Maximum length: @board.ReplyFieldEmailLengthMax</p>
+            <p class="level-2">Minimum length: @board.ReplyFieldEmailLengthMinimum</p>
+            <p class="level-2">Maximum length: @board.ReplyFieldEmailLengthMaximum</p>
         }
-        @if (board.ReplyFieldSubjectAvailability)
+        @if (board.ReplyFieldSubjectAvailability == true)
         {
             <p class="level-1">Subject field</p>
             <p class="level-2">Requirement: @board.ReplyFieldSubjectRequirement</p>
-            <p class="level-2">Minimum length: @board.ReplyFieldSubjectLengthMin</p>
-            <p class="level-2">Maximum length: @board.ReplyFieldSubjectLengthMax</p>
+            <p class="level-2">Minimum length: @board.ReplyFieldSubjectLengthMinimum</p>
+            <p class="level-2">Maximum length: @board.ReplyFieldSubjectLengthMaximum</p>
         }
-        @if (board.ReplyFieldMessageAvailability)
+        @if (board.ReplyFieldMessageAvailability == true)
         {
             <p class="level-1">Message field</p>
             <p class="level-2">Requirement: @board.ReplyFieldMessageRequirement</p>
-            <p class="level-2">Minimum length: @board.ReplyFieldMessageLengthMin</p>
-            <p class="level-2">Maximum length: @board.ReplyFieldMessageLengthMax</p>
-            <p class="level-2">Maximum lines: @board.ReplyFieldMessageLineMax</p>
-            <p class="level-2">Maximum links: @board.ReplyFieldMessageLinkMax</p>
-            <p class="level-2">Maximum mentions: @board.ReplyFieldMessageMentionMax</p>
+            <p class="level-2">Minimum length: @board.ReplyFieldMessageLengthMinimum</p>
+            <p class="level-2">Maximum length: @board.ReplyFieldMessageLengthMaximum</p>
+            <p class="level-2">Maximum lines: @board.ReplyFieldMessageLineMaximum</p>
+            <p class="level-2">Maximum links: @board.ReplyFieldMessageLinkMaximum</p>
+            <p class="level-2">Maximum mentions: @board.ReplyFieldMessageMentionMaximum</p>
         }
-        @if (board.ReplyFieldFileAvailability)
+        @if (board.ReplyFieldFileAvailability == true)
         {
             <p class="level-1">File field</p>
             <p class="level-2">Requirement: @board.ReplyFieldFileRequirement</p>
-            <p class="level-2">Minimum size: @board.ReplyFieldFileSizeMin</p>
-            <p class="level-2">Maximum size: @board.ReplyFieldFileSizeMax</p>
+            <p class="level-2">Minimum size: @board.ReplyFieldFileSizeMinimum</p>
+            <p class="level-2">Maximum size: @board.ReplyFieldFileSizeMaximum</p>
             <p class="level-2">Originality: @board.ReplyFieldFileOriginality</p>
             <p class="level-2">Types: @string.Join(", ", board.ReplyFieldFileTypeCollection)</p>
-            <p class="level-2">Minimum image width: @board.ReplyFieldFileImageWidthMin</p>
-            <p class="level-2">Maximum image width: @board.ReplyFieldFileImageWidthMax</p>
-            <p class="level-2">Minimum image height: @board.ReplyFieldFileImageHeightMin</p>
-            <p class="level-2">Maximum image height: @board.ReplyFieldFileImageHeightMax</p>
-            <p class="level-2">Minimum video width: @board.ReplyFieldFileVideoWidthMin</p>
-            <p class="level-2">Maximum video width: @board.ReplyFieldFileVideoWidthMax</p>
-            <p class="level-2">Minimum video height: @board.ReplyFieldFileVideoHeightMin</p>
-            <p class="level-2">Maximum video height: @board.ReplyFieldFileVideoHeightMax</p>
-            <p class="level-2">Minimum video duration: @board.ReplyFieldFileVideoDurationMin</p>
-            <p class="level-2">Maximum video duration: @board.ReplyFieldFileVideoDurationMax</p>
-            <p class="level-2">Minimum audio duration: @board.ReplyFieldFileAudioDurationMin</p>
-            <p class="level-2">Maximum audio duration: @board.ReplyFieldFileAudioDurationMax</p>
-            <p class="level-2">Maximum preview height: @board.ReplyFilePreviewHeightMax</p>
-            <p class="level-2">Maximum preview width: @board.ReplyFilePreviewWidthMax</p>
+            <p class="level-2">Minimum image width: @board.ReplyFieldFileImageWidthMinimum</p>
+            <p class="level-2">Maximum image width: @board.ReplyFieldFileImageWidthMaximum</p>
+            <p class="level-2">Minimum image height: @board.ReplyFieldFileImageHeightMinimum</p>
+            <p class="level-2">Maximum image height: @board.ReplyFieldFileImageHeightMaximum</p>
+            <p class="level-2">Minimum video width: @board.ReplyFieldFileVideoWidthMinimum</p>
+            <p class="level-2">Maximum video width: @board.ReplyFieldFileVideoWidthMaximum</p>
+            <p class="level-2">Minimum video height: @board.ReplyFieldFileVideoHeightMinimum</p>
+            <p class="level-2">Maximum video height: @board.ReplyFieldFileVideoHeightMaximum</p>
+            <p class="level-2">Minimum video duration: @board.ReplyFieldFileVideoDurationMinimum</p>
+            <p class="level-2">Maximum video duration: @board.ReplyFieldFileVideoDurationMaximum</p>
+            <p class="level-2">Minimum audio duration: @board.ReplyFieldFileAudioDurationMinimum</p>
+            <p class="level-2">Maximum audio duration: @board.ReplyFieldFileAudioDurationMaximum</p>
+            <p class="level-2">Maximum preview height: @board.ReplyFilePreviewHeightMaximum</p>
+            <p class="level-2">Maximum preview width: @board.ReplyFilePreviewWidthMaximum</p>
         }
-        @if (board.ReplyFieldPasswordAvailability)
+        @if (board.ReplyFieldPasswordAvailability == true)
         {
             <p class="level-1">Password field</p>
             <p class="level-2">Requirement: @board.ReplyFieldPasswordRequirement</p>
-            <p class="level-2">Minimum length: @board.ReplyFieldPasswordLengthMin</p>
-            <p class="level-2">Maximum length: @board.ReplyFieldPasswordLengthMax</p>
+            <p class="level-2">Minimum length: @board.ReplyFieldPasswordLengthMinimum</p>
+            <p class="level-2">Maximum length: @board.ReplyFieldPasswordLengthMaximum</p>
         }
 
-        @if (board.ReportBoardAvailability || reportSystemAvailability.Value)
+        @if (board.ReportBoardAvailability == true || reportSystemAvailability.Value == true)
         {
             <h4>@report</h4>
         }
-        @if (board.ReportBoardAvailability)
+        @if (board.ReportBoardAvailability == true)
         {
             <p class="level-1">Board report action</p>
-            <p class="level-2">Minimum length: @board.ReportBoardLengthMin</p>
-            <p class="level-2">Maximum length: @board.ReportBoardLengthMax</p>
-            <p class="level-2">Minimum time: @board.ReportBoardTimeMin</p>
-            <p class="level-2">Maximum per IP: @board.ReportBoardIpMax</p>
+            <p class="level-2">Minimum length: @board.ReportBoardLengthMinimum</p>
+            <p class="level-2">Maximum length: @board.ReportBoardLengthMaximum</p>
+            <p class="level-2">Minimum time: @board.ReportBoardTimeMinimum</p>
+            <p class="level-2">Maximum per IP: @board.ReportBoardIpMaximum</p>
         }
-        @if (reportSystemAvailability.Value)
+        @if (reportSystemAvailability.Value == true)
         {
             <p class="level-1">System report action</p>
-            <p class="level-2">Minimum length: @reportSystemLengthMin.Value</p>
-            <p class="level-2">Maximum length: @reportSystemLengthMax.Value</p>
-            <p class="level-2">Minimum time: @reportSystemTimeMin.Value</p>
-            <p class="level-2">Maximum per IP: @reportSystemIpMax.Value</p>
+            <p class="level-2">Minimum length: @reportSystemLengthMinimum.Value</p>
+            <p class="level-2">Maximum length: @reportSystemLengthMaximum.Value</p>
+            <p class="level-2">Minimum time: @reportSystemTimeMinimum.Value</p>
+            <p class="level-2">Maximum per IP: @reportSystemIpMaximum.Value</p>
         }
     </article>
 </section>

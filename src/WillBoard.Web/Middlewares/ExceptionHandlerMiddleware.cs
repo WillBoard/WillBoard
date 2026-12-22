@@ -27,7 +27,7 @@ namespace WillBoard.Web.Middlewares
             {
                 logger.LogError(exception, "Exception occurred during request.");
 
-                if (context.Response.HasStarted)
+                if (context.Response.HasStarted == true)
                 {
                     return;
                 }

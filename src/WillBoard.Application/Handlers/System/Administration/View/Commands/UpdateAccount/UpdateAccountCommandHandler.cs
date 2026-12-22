@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -35,7 +35,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Upd
 
             var account = await _accountCache.GetAsync(request.AccountId);
 
-            if (account == null)
+            if (account is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }

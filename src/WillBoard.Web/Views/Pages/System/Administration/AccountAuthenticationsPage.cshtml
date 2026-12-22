@@ -65,15 +65,15 @@
 
         <footer>
             <nav>
-                @for (var i = 1; i <= pageViewModel.PageMax; i++)
+                @for (var pn = 1; pn <= pageViewModel.PageTotal; pn++)
                 {
-                    @if (i == pageViewModel.Page)
+                    @if (pn == pageViewModel.PageCurrent)
                     {
-                        <a>@i</a>
+                        <a>@pn</a>
                     }
                     else
                     {
-                        <a href="@_linkGenerator.GetPathByName("System.Administration.View.AccountAuthentications", new { accountId = pageViewModel.Account.AccountId, page = i })">@i</a>
+                        <a href="@_linkGenerator.GetPathByName("System.Administration.View.AccountAuthentications", new { accountId = pageViewModel.Account.AccountId, page = pn })">@pn</a>
                     }
                 }
             </nav>

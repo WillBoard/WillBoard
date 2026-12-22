@@ -5,7 +5,7 @@
     var board = _boardManager.GetBoard();
 }
 
-@if (!string.IsNullOrEmpty(board.InformationHeader))
+@if (string.IsNullOrEmpty(board.InformationHeader) == false)
 {
     <aside>@Raw(board.InformationHeader)</aside>
 }

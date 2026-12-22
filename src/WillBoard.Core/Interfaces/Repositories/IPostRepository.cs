@@ -18,12 +18,12 @@ namespace WillBoard.Core.Interfaces.Repositories
         Task<Post> ReadReplyLastByIpAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber);
         Task<Post> ReadReplyLastByIpAndThreadIdAsync(string boardId, int threadId, IpVersion ipVersion, UInt128 ipNumber);
         Task<Post> ReadReplyUserIdAsync(string boardId, int threadId, IpVersion ipVersion, UInt128 ipNumber);
-        Task<Post> ReadByFileHashAsync(string boardId, byte[] fileHash);
+        Task<Post> ReadByFileHashAsync(string boardId, byte[] fileHashByteArray);
 
         Task<IEnumerable<Post>> ReadThreadReplyCollectionAsync(string boardId, int threadId);
         Task<IEnumerable<Post>> ReadUnmarkedExcessiveThreadCollectionAsync(string boardId, int threadSkip);
-        Task<IEnumerable<Post>> ReadExpiredExcessiveCollectionAsync(string boardId, int threadExcessiveTimeMax);
-        Task<IEnumerable<Post>> ReadUnanonymizedCollectionAsync(string boardId, int anonymizationTimeMax);
+        Task<IEnumerable<Post>> ReadExpiredExcessiveCollectionAsync(string boardId, int threadExcessiveTimeMaximum);
+        Task<IEnumerable<Post>> ReadUnanonymizedCollectionAsync(string boardId, int anonymizationTimeMaximum);
 
         Task UpdateAsync(Post post);
         Task UpdateFileDeletedAsync(string boardId, int postId, bool fileDeleted);

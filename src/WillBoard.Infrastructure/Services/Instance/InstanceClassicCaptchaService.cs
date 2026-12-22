@@ -10,7 +10,7 @@ namespace WillBoard.Infrastructure.Services.Instance
 {
     public class InstanceClassicCaptchaService : IClassicCaptchaService
     {
-        private readonly string _chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+        private readonly string _characters = "abcdefghijklmnopqrstuvwxyz0123456789";
         private readonly SKImageInfo _captchaImageInfo = new SKImageInfo(256, 64, SKColorType.Bgra8888, SKAlphaType.Premul);
         private readonly SKTypeface _typeface;
         private readonly SKImage _backgroundImage;
@@ -31,7 +31,7 @@ namespace WillBoard.Infrastructure.Services.Instance
 
         public bool Verify(string captchaKey, string captchaValue)
         {
-            if (_memoryCache.TryGetValue("ClassicCAPTCHA_" + captchaKey, out string result))
+            if (_memoryCache.TryGetValue("ClassicCAPTCHA_" + captchaKey, out string result) == true)
             {
                 if (result == captchaValue)
                 {
@@ -76,7 +76,7 @@ namespace WillBoard.Infrastructure.Services.Instance
 
         public ReadOnlySpan<byte> GenerateCaptcha(out string captchaValue)
         {
-            captchaValue = new string(Enumerable.Repeat(_chars, Random.Shared.Next(5, 7)).Select(s => s[Random.Shared.Next(s.Length)]).ToArray());
+            captchaValue = new string(Enumerable.Repeat(_characters, Random.Shared.Next(5, 7)).Select(c => c[Random.Shared.Next(c.Length)]).ToArray());
 
             using (var surface = SKSurface.Create(_captchaImageInfo))
             {
@@ -88,12 +88,10 @@ namespace WillBoard.Infrastructure.Services.Instance
 
                 using (var textPaint = new SKPaint())
                 {
-
                     textPaint.IsAntialias = true;
 
                     using (var textFont = new SKFont())
                     {
-
                         textFont.Size = Random.Shared.Next(22, 26);
                         textFont.Typeface = _typeface;
 
@@ -109,8 +107,8 @@ namespace WillBoard.Infrastructure.Services.Instance
                                     new SKPoint(textBounds.Right, textBounds.Bottom),
                                     new SKColor[]
                                     {
-                                    new SKColor((byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(128, 160)),
-                                    new SKColor((byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(128, 160))
+                                        new SKColor((byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(128, 160)),
+                                        new SKColor((byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(64, 128), (byte)Random.Shared.Next(128, 160))
                                     },
                                     null,
                                     SKShaderTileMode.Repeat))

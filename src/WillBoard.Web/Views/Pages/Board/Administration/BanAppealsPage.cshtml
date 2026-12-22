@@ -56,14 +56,14 @@
                             <td>@banAppeal.BanId</td>
                             <td>@banAppeal.Ban.BoardId</td>
                             <td>@banAppeal.Ban.Creation.ToRfc3339String()</td>
-                            <td>@(banAppeal.Ban.Expiration != null ? banAppeal.Ban.Expiration.Value.ToRfc3339String() : "")</td>
+                            <td>@(banAppeal.Ban.Expiration is not null ? banAppeal.Ban.Expiration.Value.ToRfc3339String() : "")</td>
                             <td>@banAppeal.Ban.IpVersion</td>
                             <td>@banAppeal.Ban.IpNumberFrom (@IpConversion.IpNumberToIpAddressString(banAppeal.Ban.IpVersion, banAppeal.Ban.IpNumberFrom))</td>
                             <td>@banAppeal.Ban.IpNumberTo (@IpConversion.IpNumberToIpAddressString(banAppeal.Ban.IpVersion, banAppeal.Ban.IpNumberTo))</td>
                             <td>@banAppeal.Ban.Reason</td>
                             <td>@banAppeal.Ban.Note</td>
                             <td>
-                                @if (@_accountManager.CheckPermission(banAppeal.Ban.BoardId, e => e.PermissionBanAppealAccept))
+                                @if (_accountManager.CheckPermission(banAppeal.Ban.BoardId, a => a.PermissionBanAppealAccept) == true)
                                 {
                                     <form action="@_linkGenerator.GetPathByName("Board.Administration.View.BanAppealAccept", new { boardId = banAppeal.Ban.BoardId, banAppealId = banAppeal.BanAppealId })" method="post">
                                         <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
@@ -72,7 +72,7 @@
                                         <button type="submit">Accept</button>
                                     </form>
                                 }
-                                @if (@_accountManager.CheckPermission(banAppeal.Ban.BoardId, e => e.PermissionBanAppealReject))
+                                @if (_accountManager.CheckPermission(banAppeal.Ban.BoardId, a => a.PermissionBanAppealReject) == true)
                                 {
                                     <form action="@_linkGenerator.GetPathByName("Board.Administration.View.BanAppealReject", new { boardId = banAppeal.Ban.BoardId, banAppealId = banAppeal.BanAppealId })" method="post">
                                         <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
@@ -89,15 +89,15 @@
         </section>
         <footer>
             <nav>
-                @for (var i = 1; i <= pageViewModel.PageMax; i++)
+                @for (var pn = 1; pn <= pageViewModel.PageTotal; pn++)
                 {
-                    @if (i == pageViewModel.Page)
+                    @if (pn == pageViewModel.PageCurrent)
                     {
-                        <a>@i</a>
+                        <a>@pn</a>
                     }
                     else
                     {
-                        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.BanAppeals", new { boardId = pageViewModel.Board.BoardId, page = i })">@i</a>
+                        <a href="@_linkGenerator.GetPathByName("Board.Administration.View.BanAppeals", new { boardId = pageViewModel.Board.BoardId, page = pn })">@pn</a>
                     }
                 }
             </nav>

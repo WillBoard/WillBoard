@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<Account> GetAsync(Guid accountId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Account)}_{accountId}", out Account account))
+            if (_memoryCache.TryGetValue($"{nameof(Account)}_{accountId}", out Account account) == true)
             {
                 return account;
             }
@@ -35,7 +35,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAccountLockAsync($"Cache_Get_{accountId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Account)}_{accountId}", out account))
+                    if (_memoryCache.TryGetValue($"{nameof(Account)}_{accountId}", out account) == true)
                     {
                         return account;
                     }
@@ -70,7 +70,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Account>> GetCollectionAsync(int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Account)}_Collection_{skip}_{take}", out IEnumerable<Account> accountCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Account)}_Collection_{skip}_{take}", out IEnumerable<Account> accountCollection) == true)
             {
                 return accountCollection;
             }
@@ -78,7 +78,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAccountLockAsync($"Cache_GetCollection_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Account)}_Collection_{skip}_{take}", out accountCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Account)}_Collection_{skip}_{take}", out accountCollection) == true)
                     {
                         return accountCollection;
                     }
@@ -108,7 +108,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetCountAsync()
         {
-            if (_memoryCache.TryGetValue($"{nameof(Account)}_Count", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Account)}_Count", out int count) == true)
             {
                 return count;
             }
@@ -116,7 +116,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAccountLockAsync($"Cache_GetCount"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Account)}_Count", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Account)}_Count", out count) == true)
                     {
                         return count;
                     }

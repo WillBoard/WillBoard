@@ -2,7 +2,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -36,14 +36,14 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Upd
             }
 
             var translationCollection = await _translationCache.GetCollectionAsync();
-            var translation = translationCollection.FirstOrDefault(e => e.Language == request.Language && e.Key == request.Key);
+            var translation = translationCollection.FirstOrDefault(t => t.Language == request.Language && t.Key == request.Key);
 
-            if (translation == null)
+            if (translation is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(404, TranslationKey.ErrorNotFound));
             }
 
-            if (request.Value == null)
+            if (request.Value is null)
             {
                 return Status<InternalError>.ErrorStatus(new InternalError(400, TranslationKey.ErrorBadRequest));
             }

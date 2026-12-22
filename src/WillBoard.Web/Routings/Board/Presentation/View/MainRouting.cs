@@ -7,7 +7,7 @@ using WillBoard.Application.Handlers.Board.Presentation.View.Queries.GetCatalog;
 using WillBoard.Application.Handlers.Board.Presentation.View.Queries.GetClassic;
 using WillBoard.Application.Handlers.Board.Presentation.View.Queries.GetClassicThread;
 using WillBoard.Application.Handlers.Board.Presentation.View.Queries.GetSearch;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -36,7 +36,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationViewErrorAsync(result.Error);
                 }
@@ -60,7 +60,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationViewErrorAsync(result.Error);
                 }
@@ -82,7 +82,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationViewErrorAsync(result.Error);
                 }
@@ -110,7 +110,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardPresentationViewErrorAsync(result.Error);
                 }
@@ -127,7 +127,7 @@ namespace WillBoard.Web.Routings.Board.Presentation.View
             {
                 var board = await boardCache.GetAsync(boardId);
 
-                if (board == null || board.Availability == false)
+                if (board is null || board.Availability == false)
                 {
                     return await errorService.BoardPresentationViewErrorAsync(new InternalError(404, TranslationKey.ErrorNotFound));
                 }

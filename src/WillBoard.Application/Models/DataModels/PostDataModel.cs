@@ -38,8 +38,8 @@ namespace WillBoard.Application.Models.DataModels
         public int? FilePreviewWidth { get; set; }
         public int? FilePreviewHeight { get; set; }
 
-        public IpVersion? IPVersion { get; set; }
-        public UInt128? IPNumber { get; set; }
+        public IpVersion? IpVersion { get; set; }
+        public UInt128? IpNumber { get; set; }
 
         public string Country { get; set; }
         public string UserAgent { get; set; }
@@ -70,44 +70,44 @@ namespace WillBoard.Application.Models.DataModels
             CreationLocal = post.CreationLocal;
 
             Subject = post.Subject;
-            Name = string.IsNullOrEmpty(post.Name) ? board.Anonymous : post.Name;
+            Name = string.IsNullOrEmpty(post.Name) == true ? board.Anonymous : post.Name;
             Email = post.Email;
             Message = post.MessageDynamic;
 
             File = post.File;
-            FileSpoiler = post.File ? post.FileSpoiler : null;
-            FileDeleted = post.File ? post.FileDeleted : null;
-            FileNameOriginal = post.File ? post.FileNameOriginal : null;
-            FileName = post.File ? post.FileName : null;
-            FileMimeType = post.File ? post.FileMimeType : null;
-            FileHash = post.File ? HashUtility.Serialize(post.FileHash) : null;
-            FileSize = post.File ? post.FileSize : null;
-            FileWidth = post.File ? post.FileWidth : null;
-            FileHeight = post.File ? post.FileHeight : null;
-            FileDuration = post.File ? post.FileDuration : null;
+            FileSpoiler = post.File == true ? post.FileSpoiler : null;
+            FileDeleted = post.File == true ? post.FileDeleted : null;
+            FileNameOriginal = post.File == true ? post.FileNameOriginal : null;
+            FileName = post.File == true ? post.FileName : null;
+            FileMimeType = post.File == true ? post.FileMimeType : null;
+            FileHash = post.File == true ? HashUtility.Serialize(post.FileHash) : null;
+            FileSize = post.File == true ? post.FileSize : null;
+            FileWidth = post.File == true ? post.FileWidth : null;
+            FileHeight = post.File == true ? post.FileHeight : null;
+            FileDuration = post.File == true ? post.FileDuration : null;
 
             FilePreview = post.FilePreview;
-            FilePreviewName = post.FilePreview ? post.FilePreviewName : null;
-            FilePreviewWidth = post.FilePreview ? post.FilePreviewWidth : null;
-            FilePreviewHeight = post.FilePreview ? post.FilePreviewHeight : null;
+            FilePreviewName = post.FilePreview == true ? post.FilePreviewName : null;
+            FilePreviewWidth = post.FilePreview == true ? post.FilePreviewWidth : null;
+            FilePreviewHeight = post.FilePreview == true ? post.FilePreviewHeight : null;
 
-            IPVersion = inspection ? post.IpVersion : null;
-            IPNumber = inspection ? post.IpNumber : null;
-            UserAgent = inspection ? post.UserAgent : null;
+            IpVersion = inspection == true ? post.IpVersion : null;
+            IpNumber = inspection == true ? post.IpNumber : null;
+            UserAgent = inspection == true ? post.UserAgent : null;
 
-            Country = board.CountryRequirement || post.ForceCountry ? post.Country : null;
-            UserId = board.UserIdRequirement || post.ForceUserId ? post.UserId : null;
+            Country = board.CountryRequirement == true || post.ForceCountry == true ? post.Country : null;
+            UserId = board.UserIdRequirement == true || post.ForceUserId == true ? post.UserId : null;
 
             Sage = post.Sage;
-            Pin = post.IsThread() ? post.Pin : null;
-            ReplyLock = post.IsThread() ? post.ReplyLock : null;
-            BumpLock = post.IsThread() ? post.BumpLock : null;
-            Excessive = post.IsThread() ? post.Excessive : null;
+            Pin = post.IsThread() == true ? post.Pin : null;
+            ReplyLock = post.IsThread() == true ? post.ReplyLock : null;
+            BumpLock = post.IsThread() == true ? post.BumpLock : null;
+            Excessive = post.IsThread() == true ? post.Excessive : null;
 
-            ForceUserId = post.IsThread() ? post.ForceUserId : null;
-            ForceCountry = post.IsThread() ? post.ForceCountry : null;
+            ForceUserId = post.IsThread() == true ? post.ForceUserId : null;
+            ForceCountry = post.IsThread() == true ? post.ForceCountry : null;
 
-            ReplyCount = post.IsThread() ? post.ReplyCount : null;
+            ReplyCount = post.IsThread() == true ? post.ReplyCount : null;
 
             IncomingPostMentionCollection = post.IncomingPostMentionCollection;
             OutcomingPostMentionCollection = post.OutcomingPostMentionCollection;

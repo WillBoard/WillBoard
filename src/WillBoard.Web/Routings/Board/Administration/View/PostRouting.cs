@@ -9,7 +9,7 @@ using WillBoard.Application.Handlers.Board.Administration.View.Commands.UpdatePo
 using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetDeletePost;
 using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetDeletePostFile;
 using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetUpdatePost;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Errors;
 using WillBoard.Web.Extensions;
 using WillBoard.Web.Filters;
@@ -34,7 +34,7 @@ namespace WillBoard.Web.Routings.Board.Administration.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardAdministrationViewErrorAsync(result.Error);
                 }
@@ -55,7 +55,7 @@ namespace WillBoard.Web.Routings.Board.Administration.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardAdministrationViewErrorAsync(result.Error);
                 }
@@ -75,7 +75,7 @@ namespace WillBoard.Web.Routings.Board.Administration.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardAdministrationViewErrorAsync(result.Error);
                 }
@@ -96,7 +96,7 @@ namespace WillBoard.Web.Routings.Board.Administration.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardAdministrationViewErrorAsync(result.Error);
                 }
@@ -116,7 +116,7 @@ namespace WillBoard.Web.Routings.Board.Administration.View
 
                 var result = await mediator.Send(query);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardAdministrationViewErrorAsync(result.Error);
                 }
@@ -137,7 +137,7 @@ namespace WillBoard.Web.Routings.Board.Administration.View
 
                 var result = await mediator.Send(command);
 
-                if (!result.Success)
+                if (result.Success == false)
                 {
                     return await errorService.BoardAdministrationViewErrorAsync(result.Error);
                 }

@@ -1,7 +1,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
 using WillBoard.Core.Interfaces.Caches;
@@ -80,21 +80,21 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cle
 
             var boardCollection = await _boardCache.GetCollectionAsync();
 
-            if (request.Account)
+            if (request.Account == true)
             {
                 await _accountCache.PurgeAsync();
                 await _accountCache.PurgeCollectionAsync();
                 await _accountCache.RemoveCountAsync();
             }
 
-            if (request.Authentication && request.AuthenticationAccountId is not null)
+            if (request.Authentication == true && request.AuthenticationAccountId is not null)
             {
                 await _authenticationCache.PurgeAsync(request.AuthenticationAccountId.Value);
                 await _authenticationCache.PurgeCollectionAsync(request.AuthenticationAccountId.Value);
                 await _authenticationCache.RemoveCountAsync(request.AuthenticationAccountId.Value);
             }
 
-            if (request.Authorization)
+            if (request.Authorization == true)
             {
                 await _authorizationCache.PurgeAccountCollectionAsync();
 
@@ -106,12 +106,12 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cle
                 }
             }
 
-            if (request.BadIp)
+            if (request.BadIp == true)
             {
                 await _badIpCache.PurgeAsync();
             }
 
-            if (request.BanAppeal)
+            if (request.BanAppeal == true)
             {
                 await _banAppealCache.PurgeSystemAsync();
                 await _banAppealCache.PurgeSystemBanCollectionAsync();
@@ -127,7 +127,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cle
                 }
             }
 
-            if (request.Ban)
+            if (request.Ban == true)
             {
                 await _banCache.PurgeSystemAsync();
                 await _banCache.PurgeSystemUnexpiredCollectionAsync();
@@ -143,22 +143,22 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cle
                 }
             }
 
-            if (request.Board)
+            if (request.Board == true)
             {
                 await _boardCache.RemoveCollectionAsync();
             }
 
-            if (request.Configuration)
+            if (request.Configuration == true)
             {
                 await _configurationCache.RemoveCollectionAsync();
             }
 
-            if (request.CountryIp)
+            if (request.CountryIp == true)
             {
                 await _countryIpCache.PurgeAsync();
             }
 
-            if (request.Invitation)
+            if (request.Invitation == true)
             {
                 await _invitationCache.PurgeAccountAsync();
                 await _invitationCache.PurgeAccountCollectionAsync();
@@ -172,12 +172,12 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cle
                 }
             }
 
-            if (request.Navigation)
+            if (request.Navigation == true)
             {
                 await _navigationCache.RemoveCollectionAsync();
             }
 
-            if (request.Post)
+            if (request.Post == true)
             {
                 foreach (var board in boardCollection)
                 {
@@ -185,7 +185,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cle
                 }
             }
 
-            if (request.Report)
+            if (request.Report == true)
             {
                 await _reportCache.PurgeSystemAsync();
                 await _reportCache.PurgeSystemIpCollectionAsync();
@@ -201,9 +201,9 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cle
                 }
             }
 
-            if (request.Translation)
+            if (request.Translation == true)
             {
-                if (!string.IsNullOrEmpty(request.TranslationLanguage))
+                if (string.IsNullOrEmpty(request.TranslationLanguage) == false)
                 {
                     await _translationCache.RemoveDictionaryAsync(request.TranslationLanguage);
                 }
@@ -211,7 +211,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cle
                 await _translationCache.RemoveCollectionAsync();
             }
 
-            if (request.Verification)
+            if (request.Verification == true)
             {
                 await _verificationCache.PurgeSystemUnexpiredCollectionAsync();
 
@@ -221,7 +221,7 @@ namespace WillBoard.Application.Handlers.System.Administration.View.Commands.Cle
                 }
             }
 
-            if (request.BlockList)
+            if (request.BlockList == true)
             {
                 foreach (var board in boardCollection)
                 {

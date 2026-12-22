@@ -22,7 +22,7 @@ namespace WillBoard.Core.Services
 
         public string MarkupStaticEncode(string input)
         {
-            if (string.IsNullOrEmpty(input))
+            if (string.IsNullOrEmpty(input) == true)
             {
                 return input;
             }
@@ -78,12 +78,12 @@ namespace WillBoard.Core.Services
         {
             input = Regex.Replace(input, @"\>\>([1-9][0-9]*)", match =>
             {
-                if (int.TryParse(match.Groups[1].Value, out int outcomingPostMentionPostId))
+                if (int.TryParse(match.Groups[1].Value, out int outcomingPostMentionPostId) == true)
                 {
-                    var outcomingPostMention = outcomingPostMentionCollection.FirstOrDefault(e => e.IncomingBoardId == boardId && e.IncomingPostId == outcomingPostMentionPostId && e.Active);
-                    if (outcomingPostMention != null)
+                    var outcomingPostMention = outcomingPostMentionCollection.FirstOrDefault(pm => pm.IncomingBoardId == boardId && pm.IncomingPostId == outcomingPostMentionPostId && pm.Active == true);
+                    if (outcomingPostMention is not null)
                     {
-                        return $@"<a class=""outcoming-post-mention"" data-boardid=""{outcomingPostMention.IncomingBoardId}"" data-postid=""{outcomingPostMention.IncomingPostId}"" href=""/{outcomingPostMention.IncomingBoardId}/thread/{(outcomingPostMention.IncomingThreadId == null ? outcomingPostMention.IncomingPostId : outcomingPostMention.IncomingThreadId)}#{outcomingPostMention.IncomingPostId}"">>>{outcomingPostMention.IncomingPostId}</a>";
+                        return $@"<a class=""outcoming-post-mention"" data-boardid=""{outcomingPostMention.IncomingBoardId}"" data-postid=""{outcomingPostMention.IncomingPostId}"" href=""/{outcomingPostMention.IncomingBoardId}/thread/{(outcomingPostMention.IncomingThreadId is null ? outcomingPostMention.IncomingPostId : outcomingPostMention.IncomingThreadId)}#{outcomingPostMention.IncomingPostId}"">>>{outcomingPostMention.IncomingPostId}</a>";
                     }
                 }
                 return $@"<a class=""outcoming-post-mention"" data-boardid=""{boardId}"" data-postid=""{match.Groups[1].Value}"">>>{match.Groups[1].Value}</a>";
@@ -94,16 +94,16 @@ namespace WillBoard.Core.Services
 
         public string MarkupStaticCustomEncode(string input, MarkupCustom[] markupCustomCollection)
         {
-            if (string.IsNullOrEmpty(input))
+            if (string.IsNullOrEmpty(input) == true)
             {
                 return input;
             }
 
             try
             {
-                foreach (var markup in markupCustomCollection)
+                foreach (var markupCustom in markupCustomCollection)
                 {
-                    input = Regex.Replace(input, markup.Pattern, markup.Replacement);
+                    input = Regex.Replace(input, markupCustom.Pattern, markupCustom.Replacement);
                 }
             }
             catch
@@ -115,16 +115,16 @@ namespace WillBoard.Core.Services
 
         public string MarkupDynamicCustomEncode(string input, MarkupCustom[] markupCustomCollection)
         {
-            if (string.IsNullOrEmpty(input))
+            if (string.IsNullOrEmpty(input) == true)
             {
                 return input;
             }
 
             try
             {
-                foreach (var markup in markupCustomCollection)
+                foreach (var markupCustom in markupCustomCollection)
                 {
-                    input = Regex.Replace(input, markup.Pattern, markup.Replacement);
+                    input = Regex.Replace(input, markupCustom.Pattern, markupCustom.Replacement);
                 }
             }
             catch

@@ -28,7 +28,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<Report> GetSystemAsync(Guid reportId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Report)}_System_{reportId}", out Report report))
+            if (_memoryCache.TryGetValue($"{nameof(Report)}_System_{reportId}", out Report report) == true)
             {
                 return report;
             }
@@ -36,7 +36,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetReportLockAsync($"Cache_GetSystem_{reportId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Report)}_System_{reportId}", out report))
+                    if (_memoryCache.TryGetValue($"{nameof(Report)}_System_{reportId}", out report) == true)
                     {
                         return report;
                     }
@@ -71,7 +71,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Report>> GetSystemIpCollectionAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Report)}_SystemIpCollection_{ipVersion}_{ipNumber}", out IEnumerable<Report> reportCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Report)}_SystemIpCollection_{ipVersion}_{ipNumber}", out IEnumerable<Report> reportCollection) == true)
             {
                 return reportCollection;
             }
@@ -79,7 +79,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetReportLockAsync($"Cache_GetSystemIpCollection_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Report)}_SystemIpCollection_{ipVersion}_{ipNumber}", out reportCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Report)}_SystemIpCollection_{ipVersion}_{ipNumber}", out reportCollection) == true)
                     {
                         return reportCollection;
                     }
@@ -114,7 +114,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Report>> GetSystemCollectionAsync(int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Report)}_SystemCollection_{skip}_{take}", out IEnumerable<Report> reportCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Report)}_SystemCollection_{skip}_{take}", out IEnumerable<Report> reportCollection) == true)
             {
                 return reportCollection;
             }
@@ -122,7 +122,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetReportLockAsync($"Cache_GetSystemCollection_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Report)}_SystemCollection_{skip}_{take}", out reportCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Report)}_SystemCollection_{skip}_{take}", out reportCollection) == true)
                     {
                         return reportCollection;
                     }
@@ -152,7 +152,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetSystemCountAsync()
         {
-            if (_memoryCache.TryGetValue($"{nameof(Report)}_SystemCount", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Report)}_SystemCount", out int count) == true)
             {
                 return count;
             }
@@ -160,7 +160,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetReportLockAsync($"Cache_GetSystemCount"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Report)}_SystemCount", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Report)}_SystemCount", out count) == true)
                     {
                         return count;
                     }
@@ -185,7 +185,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<Report> GetBoardAsync(string boardId, Guid reportId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Report)}_Board_{boardId}_{reportId}", out Report report))
+            if (_memoryCache.TryGetValue($"{nameof(Report)}_Board_{boardId}_{reportId}", out Report report) == true)
             {
                 return report;
             }
@@ -193,7 +193,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetReportLockAsync($"Cache_GetBoard_{boardId}_{reportId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Report)}_Board_{boardId}_{reportId}", out report))
+                    if (_memoryCache.TryGetValue($"{nameof(Report)}_Board_{boardId}_{reportId}", out report) == true)
                     {
                         return report;
                     }
@@ -228,7 +228,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Report>> GetBoardIpCollectionAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Report)}_BoardIpCollection_{boardId}_{ipVersion}_{ipNumber}", out IEnumerable<Report> reportCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Report)}_BoardIpCollection_{boardId}_{ipVersion}_{ipNumber}", out IEnumerable<Report> reportCollection) == true)
             {
                 return reportCollection;
             }
@@ -236,7 +236,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetReportLockAsync($"Cache_GetBoardIpCollection_{boardId}_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Report)}_BoardIpCollection_{boardId}_{ipVersion}_{ipNumber}", out reportCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Report)}_BoardIpCollection_{boardId}_{ipVersion}_{ipNumber}", out reportCollection) == true)
                     {
                         return reportCollection;
                     }
@@ -271,7 +271,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Report>> GetBoardCollectionAsync(string boardId, int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Report)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Report> reportCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Report)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Report> reportCollection) == true)
             {
                 return reportCollection;
             }
@@ -279,7 +279,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetReportLockAsync($"Cache_GetBoardCollection_{boardId}_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Report)}_BoardCollection_{boardId}_{skip}_{take}", out reportCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Report)}_BoardCollection_{boardId}_{skip}_{take}", out reportCollection) == true)
                     {
                         return reportCollection;
                     }
@@ -309,7 +309,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetBoardCountAsync(string boardId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Report)}_BoardCount_{boardId}", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Report)}_BoardCount_{boardId}", out int count) == true)
             {
                 return count;
             }
@@ -317,7 +317,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetReportLockAsync($"Cache_GetBoardCount_{boardId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Report)}_BoardCount_{boardId}", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Report)}_BoardCount_{boardId}", out count) == true)
                     {
                         return count;
                     }

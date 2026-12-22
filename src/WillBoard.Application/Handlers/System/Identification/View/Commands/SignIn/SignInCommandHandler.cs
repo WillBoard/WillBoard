@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Mediator;
-using WillBoard.Core.Consts;
+using WillBoard.Core.Constants;
 using WillBoard.Core.Entities;
 using WillBoard.Core.Enums;
 using WillBoard.Core.Errors;
@@ -54,7 +54,7 @@ namespace WillBoard.Application.Handlers.System.Identification.View.Commands.Sig
             if (_configurationService.Configuration.Administration.VerificationType == VerificationType.ReCaptcha)
             {
                 var verificationResult = await _reCaptchaV2Service.VerifyAsync(_configurationService.Configuration.Administration.VerificationSecretKey, request.VerificationValue);
-                if (!verificationResult)
+                if (verificationResult == false)
                 {
                     return Result<SignInCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorVerification));
                 }
@@ -62,30 +62,30 @@ namespace WillBoard.Application.Handlers.System.Identification.View.Commands.Sig
             else if (_configurationService.Configuration.Administration.VerificationType == VerificationType.Turnstile)
             {
                 var verificationResult = await _turnstileService.VerifyAsync(_configurationService.Configuration.Administration.VerificationSecretKey, request.VerificationValue);
-                if (!verificationResult)
+                if (verificationResult == false)
                 {
                     return Result<SignInCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorVerification));
                 }
             }
 
-            if (request.Password == null || request.Password.Length < 8 || request.Password.Length > 64)
+            if (request.Password is null || request.Password.Length < 8 || request.Password.Length > 64)
             {
                 return Result<SignInCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorPassword));
             }
 
             Account account = await _accountCache.GetAsync(request.AccountId);
 
-            if (account == null)
+            if (account is null)
             {
                 return Result<SignInCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorSignIn));
             }
 
-            if (!account.Active)
+            if (account.Active == false)
             {
                 return Result<SignInCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorSignIn));
             }
 
-            if (!_passwordService.VerifyPassword(account.Password, request.Password))
+            if (_passwordService.VerifyPassword(account.Password, request.Password) == false)
             {
                 return Result<SignInCommandHandlerResponse, InternalError>.ErrorResult(new InternalError(400, TranslationKey.ErrorSignIn));
             }

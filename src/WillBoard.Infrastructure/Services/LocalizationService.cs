@@ -15,7 +15,7 @@ namespace WillBoard.Infrastructure.Services
 
         public async Task<string> GetLocalizationAsync(string language, string key)
         {
-            if (string.IsNullOrEmpty(language))
+            if (string.IsNullOrEmpty(language) == true)
             {
                 return key;
             }
@@ -30,16 +30,16 @@ namespace WillBoard.Infrastructure.Services
             return key;
         }
 
-        public async Task<string> GetLocalizationAsync(string language, string key, params object[] arguments)
+        public async Task<string> GetLocalizationAsync(string language, string key, params object[] argumentArray)
         {
             var output = await GetLocalizationAsync(language, key);
 
-            if (arguments.Length == 0)
+            if (argumentArray.Length == 0)
             {
                 return output;
             }
 
-            return string.Format(output, arguments);
+            return string.Format(output, argumentArray);
         }
     }
 }

@@ -21,14 +21,14 @@
         @await PartialAsync("/Views/Shared/Navigation/ApplicationMenuBoards.cshtml")
         @await PartialAsync("/Views/Shared/Navigation/ApplicationMenuOther.cshtml")
     </section>
-    <a href="@(_accountManager.CheckPermission(board.BoardId, e => e.PermissionBoardView) ? _linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardId = board.BoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Classic", new { boardId = board.BoardId }))">@Model.Title</a>
-    @if (board.OnlineCounterAvailability)
+    <a href="@(_accountManager.CheckPermission(board.BoardId, a => a.PermissionBoardView) == true ? _linkGenerator.GetPathByName("Board.Inspection.View.Classic", new { boardId = board.BoardId }) : _linkGenerator.GetPathByName("Board.Presentation.View.Classic", new { boardId = board.BoardId }))">@Model.Title</a>
+    @if (board.OnlineCounterAvailability == true)
     {
         <span class="online-counter">@_onlineCounterService.Count() online</span>
     }
     <aside>
         @await PartialAsync("/Views/Shared/Navigation/PanelWatcher.cshtml")
-        @if (Model.BoardSynchronization && ((Model.BoardViewType == BoardViewType.ClassicBoard && board.SynchronizationBoardAvailability) || (Model.BoardViewType == BoardViewType.ClassicThread && board.SynchronizationThreadAvailability)))
+        @if (Model.BoardSynchronization == true && ((Model.BoardViewType == BoardViewType.ClassicBoard && board.SynchronizationBoardAvailability == true) || (Model.BoardViewType == BoardViewType.ClassicThread && board.SynchronizationThreadAvailability == true)))
         {
             @await PartialAsync("/Views/Shared/Navigation/PanelSynchronization.cshtml")
         }
