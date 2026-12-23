@@ -243,11 +243,16 @@ namespace WillBoard.Infrastructure.Repositories.MySql
 
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND Excessive IS NOT NULL;";
+                var dateTime = _dateTimeProvider.UtcNow.AddSeconds(-threadExcessiveTimeMaximum);
 
-                var threadCollection = await dbConnection.QueryAsync<Post>(sql, new { BoardId = boardId });
+                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND Excessive IS NOT NULL AND Excessive < @DateTime;";
 
-                var expiredThreadCollection = threadCollection.Where(p => p.Excessive is not null && p.Excessive.Value.AddSeconds(threadExcessiveTimeMaximum) < _dateTimeProvider.UtcNow).ToList();
+                var expiredThreadCollection = await dbConnection.QueryAsync<Post>(sql, new { BoardId = boardId, DateTime = dateTime });
+
+                if (expiredThreadCollection.Any() == false)
+                {
+                    return expiredPostCollection;
+                }
 
                 expiredPostCollection.AddRange(expiredThreadCollection);
 
@@ -267,8 +272,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var dateTime = _dateTimeProvider.UtcNow;
-                dateTime = dateTime.AddSeconds(anonymizationTimeMaximum * -1);
+                var dateTime = _dateTimeProvider.UtcNow.AddSeconds(-anonymizationTimeMaximum);
 
                 var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND IpNumber != 0 AND Creation < @DateTime;";
 

@@ -8,7 +8,6 @@ using WillBoard.Core.Entities;
 using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Interfaces.Managers;
 using WillBoard.Core.Interfaces.Repositories;
-using WillBoard.Core.Interfaces.Services;
 
 namespace WillBoard.Infrastructure.BackgroundServices
 {
@@ -19,58 +18,55 @@ namespace WillBoard.Infrastructure.BackgroundServices
         private readonly IPostRepository _postRepository;
         private readonly IBoardCache _boardCache;
         private readonly IPostCache _postCache;
-        private readonly ISynchronizationService _synchronizationService;
-        private readonly IStorageService _storageService;
-        private readonly IPostService _postService;
 
         public AnonymizationBackgroundService(
             ILogger<AnonymizationBackgroundService> logger,
             ILockManager lockManager,
             IPostRepository postRepository,
             IBoardCache boardCache,
-            IPostCache postCache,
-            ISynchronizationService synchronizationService,
-            IStorageService storageService,
-            IPostService postService)
+            IPostCache postCache)
         {
             _logger = logger;
             _lockManager = lockManager;
             _postRepository = postRepository;
             _boardCache = boardCache;
             _postCache = postCache;
-            _synchronizationService = synchronizationService;
-            _storageService = storageService;
-            _postService = postService;
         }
 
         protected override async Task ExecuteAsync(CancellationToken cancellationToken)
         {
             _logger.LogInformation($"{nameof(ExecuteAsync)} in {nameof(AnonymizationBackgroundService)} started.");
 
-            while (cancellationToken.IsCancellationRequested == false)
+            using (var periodicTimer = new PeriodicTimer(TimeSpan.FromHours(1)))
             {
-                try
+                while (cancellationToken.IsCancellationRequested == false)
                 {
-                    await Task.Delay(86_400_000, cancellationToken);
-
-                    var boardCollection = await _boardCache.GetCollectionAsync();
-                    foreach (var board in boardCollection)
+                    try
                     {
-                        if (board.AnonymizationAvailability == false)
+                        var boardCollection = await _boardCache.GetCollectionAsync();
+                        foreach (var board in boardCollection)
                         {
-                            continue;
-                        }
+                            if (cancellationToken.IsCancellationRequested == true)
+                            {
+                                break;
+                            }
 
-                        await AnonymizeBoardAsync(board);
+                            if (board.AnonymizationAvailability == false)
+                            {
+                                continue;
+                            }
+
+                            await AnonymizeBoardAsync(board);
+                        }
                     }
-                }
-                catch (Exception exception)
-                {
-                    _logger.LogError(exception, $"Exception occurred during {nameof(ExecuteAsync)} in {nameof(AnonymizationBackgroundService)}.");
+                    catch (Exception exception)
+                    {
+                        _logger.LogError(exception, $"Exception occurred during {nameof(ExecuteAsync)} in {nameof(AnonymizationBackgroundService)}.");
+                    }
+
+                    await periodicTimer.WaitForNextTickAsync(cancellationToken);
                 }
             }
-
-            _logger.LogWarning($"{nameof(ExecuteAsync)} in {nameof(AnonymizationBackgroundService)} finished.");
         }
 
         private async Task AnonymizeBoardAsync(Board board)
@@ -84,9 +80,8 @@ namespace WillBoard.Infrastructure.BackgroundServices
                     if (postCollection.Any() == true)
                     {
                         await _postRepository.AnonymizeCollectionAsync(postCollection);
+                        await _postCache.PurgeAdaptedCollectionAsync(board.BoardId);
                     }
-
-                    await _postCache.PurgeAdaptedCollectionAsync(board.BoardId);
                 }
             }
             catch (Exception exception)

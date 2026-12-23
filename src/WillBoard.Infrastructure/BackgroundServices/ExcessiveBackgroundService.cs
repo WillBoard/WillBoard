@@ -49,25 +49,31 @@ namespace WillBoard.Infrastructure.BackgroundServices
         {
             _logger.LogInformation($"{nameof(ExecuteAsync)} in {nameof(ExcessiveBackgroundService)} started.");
 
-            while (cancellationToken.IsCancellationRequested == false)
+            using (var periodicTimer = new PeriodicTimer(TimeSpan.FromMinutes(15)))
             {
-                try
+                while (cancellationToken.IsCancellationRequested == false)
                 {
-                    await Task.Delay(900_000, cancellationToken);
-
-                    var boardCollection = await _boardCache.GetCollectionAsync();
-                    foreach (var board in boardCollection)
+                    try
                     {
-                        await DeleteExpiredExcessiveAsync(board);
+                        var boardCollection = await _boardCache.GetCollectionAsync();
+                        foreach (var board in boardCollection)
+                        {
+                            if (cancellationToken.IsCancellationRequested == true)
+                            {
+                                break;
+                            }
+
+                            await DeleteExpiredExcessiveAsync(board);
+                        }
                     }
-                }
-                catch (Exception exception)
-                {
-                    _logger.LogError(exception, $"Exception occurred during {nameof(ExecuteAsync)} in {nameof(ExcessiveBackgroundService)}.");
+                    catch (Exception exception)
+                    {
+                        _logger.LogError(exception, $"Exception occurred during {nameof(ExecuteAsync)} in {nameof(ExcessiveBackgroundService)}.");
+                    }
+
+                    await periodicTimer.WaitForNextTickAsync(cancellationToken);
                 }
             }
-
-            _logger.LogWarning($"{nameof(ExecuteAsync)} in {nameof(ExcessiveBackgroundService)} finished.");
         }
 
         private async Task DeleteExpiredExcessiveAsync(Board board)
@@ -80,42 +86,60 @@ namespace WillBoard.Infrastructure.BackgroundServices
                 {
                     postExcessiveCollection = await _postRepository.ReadExpiredExcessiveCollectionAsync(board.BoardId, board.ThreadExcessiveTimeMaximum);
 
-                    if (postExcessiveCollection.Any() == true)
+                    if (postExcessiveCollection.Any() == false)
                     {
-                        await _postService.DeleteCollectionAsync(postExcessiveCollection);
+                        return;
                     }
 
-                    foreach (var postExcessive in postExcessiveCollection)
+                    await _postService.DeleteCollectionAsync(postExcessiveCollection);
+                    await _postCache.PurgeAdaptedCollectionAsync(board.BoardId);
+                }
+
+                foreach (var postExcessive in postExcessiveCollection)
+                {
+                    if (postExcessive.File == false || postExcessive.FileDeleted == true)
+                    {
+                        continue;
+                    }
+
+                    try
                     {
                         _storageService.DeleteSourceFile(board.BoardId, postExcessive.FileName);
-                        _storageService.DeletePreviewFile(board.BoardId, postExcessive.FilePreviewName);
+                    }
+                    catch (Exception exception)
+                    {
+                        _logger.LogError(exception, $"Exception occurred during source file deletion of {postExcessive.PostId} post of {board.BoardId} board.");
+                    }
 
-                        await _postCache.RemoveAdaptedAsync(board, postExcessive.PostId);
+                    try
+                    {
+                        _storageService.DeletePreviewFile(board.BoardId, postExcessive.FilePreviewName);
+                    }
+                    catch (Exception exception)
+                    {
+                        _logger.LogError(exception, $"Exception occurred during preview file deletion of {postExcessive.PostId} post of {board.BoardId} board.");
                     }
                 }
 
                 foreach (var postExcessive in postExcessiveCollection)
                 {
+                    var data = new
+                    {
+                        boardId = postExcessive.BoardId,
+                        postId = postExcessive.PostId,
+                        threadId = postExcessive.ThreadId
+                    };
+
                     var presentationSynchronizationMessage = new PresentationSynchronizationMessage()
                     {
                         Event = SynchronizationEvent.Delete,
-                        Data = new
-                        {
-                            boardId = postExcessive.BoardId,
-                            postId = postExcessive.PostId,
-                            threadId = postExcessive.ThreadId
-                        }
+                        Data = data
                     };
 
                     var inspectionSynchronizationMessage = new InspectionSynchronizationMessage()
                     {
                         Event = SynchronizationEvent.Delete,
-                        Data = new
-                        {
-                            boardId = postExcessive.BoardId,
-                            postId = postExcessive.PostId,
-                            threadId = postExcessive.ThreadId
-                        }
+                        Data = data
                     };
 
                     _synchronizationService.Notify(presentationSynchronizationMessage, board.BoardId);
