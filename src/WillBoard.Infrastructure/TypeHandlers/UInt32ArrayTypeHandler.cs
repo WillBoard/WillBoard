@@ -1,37 +1,25 @@
 using System;
 using System.Data;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Dapper;
-using WillBoard.Core.Converters;
+using WillBoard.Core.Utilities;
 
 namespace WillBoard.Infrastructure.TypeHandlers
 {
     public class UInt32ArrayTypeHandler : SqlMapper.TypeHandler<UInt32[]>
     {
-        private static readonly JsonSerializerOptions JsonSerializerOptions = new JsonSerializerOptions()
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-            Converters =
-            {
-                new DateTimeJsonConverter(),
-            }
-        };
-
         public override UInt32[] Parse(object value)
         {
-            if (value == null)
+            if (value is null)
             {
                 return Array.Empty<UInt32>();
             }
 
-            return JsonSerializer.Deserialize<UInt32[]>(value.ToString(), JsonSerializerOptions);
+            return ArrayConversionUtility.DeserializeUInt32(value.ToString());
         }
 
         public override void SetValue(IDbDataParameter parameter, UInt32[] value)
         {
-            parameter.Value = JsonSerializer.Serialize(value, JsonSerializerOptions);
+            parameter.Value = ArrayConversionUtility.SerializeUInt32(value);
         }
     }
 }

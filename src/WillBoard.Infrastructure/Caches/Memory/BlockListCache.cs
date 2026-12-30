@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<bool> GetBoardDnsBlockListIpVersion4Async(string boardId, UInt32 ipNumber, IEnumerable<BlockList> blockListCollection)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion4_{boardId}_{ipNumber}", out bool blockListResult))
+            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion4_{boardId}_{ipNumber}", out bool blockListResult) == true)
             {
                 return blockListResult;
             }
@@ -35,10 +35,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBlockListLockAsync($"Cache_GetBoardDnsBlockListIpVersion4_{boardId}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion4_{boardId}_{ipNumber}", out blockListResult))
+                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion4_{boardId}_{ipNumber}", out blockListResult) == true)
                     {
                         return blockListResult;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetBlockListCancellationTokenSource("Cache_GetBoardDnsBlockListIpVersion4");
 
                     blockListResult = await _blockListService.CheckDnsBlockListIpVersion4Async(ipNumber, blockListCollection);
 
@@ -48,7 +50,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddHours(12)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetBlockListCancellationTokenSource("Cache_GetBoardDnsBlockListIpVersion4");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(BlockList)}_BoardDnsBlockListIpVersion4_{boardId}_{ipNumber}", blockListResult, memoryCacheEntryOptions);
@@ -60,7 +61,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveBoardDnsBlockListIpVersion4Async(string boardId, UInt32 ipNumber)
         {
-            _memoryCache.Remove($"{nameof(BlockList)}_BoardDnsBlockListIpVersion4_{boardId}_{ipNumber}");
+            using (await _lockManager.GetBlockListLockAsync($"Cache_GetBoardDnsBlockListIpVersion4_{boardId}_{ipNumber}"))
+            {
+                _memoryCache.Remove($"{nameof(BlockList)}_BoardDnsBlockListIpVersion4_{boardId}_{ipNumber}");
+            }
         }
 
         public async Task PurgeBoardDnsBlockListIpVersion4Async(string boardId)
@@ -70,7 +74,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<bool> GetBoardDnsBlockListIpVersion6Async(string boardId, UInt128 ipNumber, IEnumerable<BlockList> blockListCollection)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion6_{boardId}_{ipNumber}", out bool blockListResult))
+            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion6_{boardId}_{ipNumber}", out bool blockListResult) == true)
             {
                 return blockListResult;
             }
@@ -78,10 +82,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBlockListLockAsync($"Cache_GetBoardDnsBlockListIpVersion6_{boardId}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion6_{boardId}_{ipNumber}", out blockListResult))
+                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardDnsBlockListIpVersion6_{boardId}_{ipNumber}", out blockListResult) == true)
                     {
                         return blockListResult;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetBlockListCancellationTokenSource("Cache_GetBoardDnsBlockListIpVersion6");
 
                     blockListResult = await _blockListService.CheckDnsBlockListIpVersion6Async(ipNumber, blockListCollection);
 
@@ -91,7 +97,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddHours(12)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetBlockListCancellationTokenSource("Cache_GetBoardDnsBlockListIpVersion6");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(BlockList)}_BoardDnsBlockListIpVersion6_{boardId}_{ipNumber}", blockListResult, memoryCacheEntryOptions);
@@ -103,7 +108,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveBoardDnsBlockListIpVersion6Async(string boardId, UInt128 ipNumber)
         {
-            _memoryCache.Remove($"{nameof(BlockList)}_BoardDnsBlockListIpVersion6_{boardId}_{ipNumber}");
+            using (await _lockManager.GetBlockListLockAsync($"Cache_GetBoardDnsBlockListIpVersion6_{boardId}_{ipNumber}"))
+            {
+                _memoryCache.Remove($"{nameof(BlockList)}_BoardDnsBlockListIpVersion6_{boardId}_{ipNumber}");
+            }
         }
 
         public async Task PurgeBoardDnsBlockListIpVersion6Async(string boardId)
@@ -113,7 +121,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<bool> GetBoardApiBlockListIpVersion4Async(string boardId, UInt32 ipNumber, IEnumerable<BlockList> blockListCollection)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion4_{boardId}_{ipNumber}", out bool blockListResult))
+            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion4_{boardId}_{ipNumber}", out bool blockListResult) == true)
             {
                 return blockListResult;
             }
@@ -121,10 +129,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBlockListLockAsync($"Cache_GetBoardApiBlockListIpVersion4_{boardId}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion4_{boardId}_{ipNumber}", out blockListResult))
+                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion4_{boardId}_{ipNumber}", out blockListResult) == true)
                     {
                         return blockListResult;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetBlockListCancellationTokenSource("Cache_GetBoardApiBlockListIpVersion4");
 
                     blockListResult = await _blockListService.CheckApiBlockListIpVersion4Async(ipNumber, blockListCollection);
 
@@ -134,7 +144,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddHours(12)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetBlockListCancellationTokenSource("Cache_GetBoardApiBlockListIpVersion4");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(BlockList)}_BoardApiBlockListIpVersion4_{boardId}_{ipNumber}", blockListResult, memoryCacheEntryOptions);
@@ -146,7 +155,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveBoardApiBlockListIpVersion4Async(string boardId, UInt32 ipNumber)
         {
-            _memoryCache.Remove($"{nameof(BlockList)}_BoardApiBlockListIpVersion4_{boardId}_{ipNumber}");
+            using (await _lockManager.GetBlockListLockAsync($"Cache_GetBoardApiBlockListIpVersion4_{boardId}_{ipNumber}"))
+            {
+                _memoryCache.Remove($"{nameof(BlockList)}_BoardApiBlockListIpVersion4_{boardId}_{ipNumber}");
+            }
         }
 
         public async Task PurgeBoardApiBlockListIpVersion4Async(string boardId)
@@ -156,7 +168,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<bool> GetBoardApiBlockListIpVersion6Async(string boardId, UInt128 ipNumber, IEnumerable<BlockList> blockListCollection)
         {
-            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion6_{boardId}_{ipNumber}", out bool blockListResult))
+            if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion6_{boardId}_{ipNumber}", out bool blockListResult) == true)
             {
                 return blockListResult;
             }
@@ -164,10 +176,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBlockListLockAsync($"Cache_GetBoardApiBlockListIpVersion6_{boardId}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion6_{boardId}_{ipNumber}", out blockListResult))
+                    if (_memoryCache.TryGetValue($"{nameof(BlockList)}_BoardApiBlockListIpVersion6_{boardId}_{ipNumber}", out blockListResult) == true)
                     {
                         return blockListResult;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetBlockListCancellationTokenSource("Cache_GetBoardApiBlockListIpVersion6");
 
                     blockListResult = await _blockListService.CheckApiBlockListIpVersion6Async(ipNumber, blockListCollection);
 
@@ -177,7 +191,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddHours(12)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetBlockListCancellationTokenSource("Cache_GetBoardApiBlockListIpVersion6");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(BlockList)}_BoardApiBlockListIpVersion6_{boardId}_{ipNumber}", blockListResult, memoryCacheEntryOptions);
@@ -189,7 +202,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveBoardApiBlockListIpVersion6Async(string boardId, UInt128 ipNumber)
         {
-            _memoryCache.Remove($"{nameof(BlockList)}_BoardApiBlockListIpVersion6_{boardId}_{ipNumber}");
+            using (await _lockManager.GetBlockListLockAsync($"Cache_GetBoardApiBlockListIpVersion6_{boardId}_{ipNumber}"))
+            {
+                _memoryCache.Remove($"{nameof(BlockList)}_BoardApiBlockListIpVersion6_{boardId}_{ipNumber}");
+            }
         }
 
         public async Task PurgeBoardApiBlockListIpVersion6Async(string boardId)

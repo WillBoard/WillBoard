@@ -1,0 +1,33 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Administration.View.Commands.DeleteAuthorization
+@using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetDeleteAuthorization
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetDeleteAuthorizationViewModel>();
+    _viewModelManager.SetLayoutViewModel(new BoardAdministrationLayoutViewModel()
+    {
+        Title = "Board - Administration - Authorization Delete"
+    });
+}
+
+<main>
+    <article>
+        <header>Board - Administration - Authorization Delete</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(DeleteAuthorizationCommandHandlerRequest.BoardId)" value="@pageViewModel.Authorization.BoardId" autocomplete="off">
+                <input type="hidden" name="@nameof(DeleteAuthorizationCommandHandlerRequest.AuthorizationId)" value="@pageViewModel.Authorization.AuthorizationId" autocomplete="off">
+                <p><button type="submit">Delete @pageViewModel.Authorization.AuthorizationId</button></p>
+            </form>
+        </section>
+    </article>
+</main>

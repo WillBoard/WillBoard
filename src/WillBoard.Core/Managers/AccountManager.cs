@@ -47,7 +47,7 @@ namespace WillBoard.Core.Managers
 
         public bool CheckPermission(string boardId, Func<Authorization, bool> propertySelector)
         {
-            if (_account == null)
+            if (_account is null)
             {
                 return false;
             }
@@ -57,14 +57,14 @@ namespace WillBoard.Core.Managers
                 return true;
             }
 
-            if (_authorizationCollection == null)
+            if (_authorizationCollection is null)
             {
                 return false;
             }
 
-            var authorization = _authorizationCollection.FirstOrDefault(e => e.BoardId == boardId);
+            var authorization = _authorizationCollection.FirstOrDefault(a => a.BoardId == boardId);
 
-            if (authorization == null)
+            if (authorization is null)
             {
                 return false;
             }
@@ -74,7 +74,7 @@ namespace WillBoard.Core.Managers
 
         public bool CheckPermission(string boardId)
         {
-            if (_account == null)
+            if (_account is null)
             {
                 return false;
             }
@@ -84,14 +84,14 @@ namespace WillBoard.Core.Managers
                 return true;
             }
 
-            if (_authorizationCollection == null)
+            if (_authorizationCollection is null)
             {
                 return false;
             }
 
-            var authorization = _authorizationCollection.FirstOrDefault(e => e.BoardId == boardId);
+            var authorization = _authorizationCollection.FirstOrDefault(a => a.BoardId == boardId);
 
-            if (authorization == null)
+            if (authorization is null)
             {
                 return false;
             }

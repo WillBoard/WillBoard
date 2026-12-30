@@ -1,0 +1,69 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Administration.View.Commands.UpdatePost
+@using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetUpdatePost
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetUpdatePostViewModel>();
+    _viewModelManager.SetLayoutViewModel(new BoardAdministrationLayoutViewModel()
+    {
+        Title = "Board - Administration - Post Update"
+    });
+}
+
+<main>
+    <article>
+        <header>Board - Administration - Post Update</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(UpdatePostCommandHandlerRequest.BoardId)" value="@pageViewModel.Post.BoardId" autocomplete="off">
+                <input type="hidden" name="@nameof(UpdatePostCommandHandlerRequest.PostId)" value="@pageViewModel.Post.PostId" autocomplete="off">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(pageViewModel.Post.Subject)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdatePostCommandHandlerRequest.Subject)" value="@pageViewModel.Post.Subject">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(pageViewModel.Post.Name)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdatePostCommandHandlerRequest.Name)" value="@pageViewModel.Post.Name">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(pageViewModel.Post.Email)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdatePostCommandHandlerRequest.Email)" value="@pageViewModel.Post.Email">
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(pageViewModel.Post.MessageRaw)</th>
+                            <td>
+                                <textarea name="@nameof(UpdatePostCommandHandlerRequest.Message)">@pageViewModel.Post.MessageRaw</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(pageViewModel.Post.Password)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdatePostCommandHandlerRequest.Password)" value="@pageViewModel.Post.Password">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    <button type="submit">Update</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

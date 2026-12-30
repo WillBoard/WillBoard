@@ -1,0 +1,34 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Administration.View.Commands.DeleteBoard
+@using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetDeleteBoard
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetDeleteBoardViewModel>();
+    _viewModelManager.SetLayoutViewModel(new BoardAdministrationLayoutViewModel()
+    {
+        Title = "Board - Administration - Delete"
+    });
+}
+
+<main>
+    <article>
+        <header>Board - Administration - Delete</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(DeleteBoardCommandHandlerRequest.BoardId)" value="@pageViewModel.Board.BoardId" autocomplete="off">
+                <p>
+                    <button type="submit">Delete @pageViewModel.Board.BoardId</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

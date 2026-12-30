@@ -28,21 +28,21 @@ namespace WillBoard.Infrastructure.Caches.Memory
         public async Task<Configuration> GetAsync(string configurationKey)
         {
             var configurationCollection = await GetCollectionAsync();
-            var configuration = configurationCollection.Where(e => e.Key == configurationKey).FirstOrDefault();
+            var configuration = configurationCollection.Where(c => c.Key == configurationKey).FirstOrDefault();
             return configuration;
         }
 
         public async Task<IEnumerable<Configuration>> GetCollectionAsync()
         {
-            if (_memoryCache.TryGetValue($"{nameof(Configuration)}_Collection", out IEnumerable<Configuration> configurationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Configuration)}_Collection", out IEnumerable<Configuration> configurationCollection) == true)
             {
                 return configurationCollection;
             }
             else
             {
-                using (await _lockManager.GetConfigurationLockAsync($"Cache_GetCollection"))
+                using (await _lockManager.GetConfigurationLockAsync("Cache_GetCollection"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Configuration)}_Collection", out configurationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Configuration)}_Collection", out configurationCollection) == true)
                     {
                         return configurationCollection;
                     }
@@ -64,7 +64,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveCollectionAsync()
         {
-            _memoryCache.Remove($"{nameof(Configuration)}_Collection");
+            using (await _lockManager.GetConfigurationLockAsync("Cache_GetCollection"))
+            {
+                _memoryCache.Remove($"{nameof(Configuration)}_Collection");
+            }
         }
     }
 }

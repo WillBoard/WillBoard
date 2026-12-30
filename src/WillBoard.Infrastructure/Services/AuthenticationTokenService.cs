@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.Buffers.Text;
 using System.Text;
 using WillBoard.Core.Interfaces.Services;
@@ -8,31 +9,36 @@ namespace WillBoard.Infrastructure.Services
 {
     public class AuthenticationTokenService : IAuthenticationTokenService
     {
-        public string Encode(Guid acountId, Guid guid)
+        public string Encode(Guid accountId, Guid guid)
         {
-            Span<byte> value = stackalloc byte[32];
+            Span<byte> valueByteSpan = stackalloc byte[32];
 
-            NetworkByteOrder.WriteUuid(value.Slice(0, 16), acountId);
-            NetworkByteOrder.WriteUuid(value.Slice(16, 16), guid);
+            NetworkByteOrderUtility.WriteUuid(valueByteSpan.Slice(0, 16), accountId);
+            NetworkByteOrderUtility.WriteUuid(valueByteSpan.Slice(16, 16), guid);
 
-            Span<byte> encoded = stackalloc byte[44];
-            Base64.EncodeToUtf8(value, encoded, out _, out _);
+            Span<byte> encodedByteSpan = stackalloc byte[44];
+            Base64.EncodeToUtf8(valueByteSpan, encodedByteSpan, out _, out _);
 
-            var encodedString = Encoding.UTF8.GetString(encoded);
+            var encodedString = Encoding.UTF8.GetString(encodedByteSpan);
 
             return encodedString;
         }
 
         public void Decode(string encodedString, out Guid accountId, out Guid guid)
         {
-            Span<byte> encoded = stackalloc byte[44];
-            Encoding.UTF8.GetBytes(encodedString, encoded);
+            Span<byte> encodedByteSpan = stackalloc byte[44];
+            Encoding.UTF8.GetBytes(encodedString, encodedByteSpan);
 
-            Span<byte> value = stackalloc byte[32];
-            Base64.DecodeFromUtf8(encoded, value, out _, out _);
+            Span<byte> valueByteSpan = stackalloc byte[32];
+            var status = Base64.DecodeFromUtf8(encodedByteSpan, valueByteSpan, out _, out var bytesWritten);
 
-            accountId = NetworkByteOrder.ReadUuid(value.Slice(0, 16));
-            guid = NetworkByteOrder.ReadUuid(value.Slice(16, 16));
+            if (status != OperationStatus.Done || bytesWritten != valueByteSpan.Length)
+            {
+                throw new FormatException("Invalid authentication token.");
+            }
+
+            accountId = NetworkByteOrderUtility.ReadUuid(valueByteSpan.Slice(0, 16));
+            guid = NetworkByteOrderUtility.ReadUuid(valueByteSpan.Slice(16, 16));
         }
 
         public bool TryDecode(string encodedString, out Guid accountId, out Guid guid)

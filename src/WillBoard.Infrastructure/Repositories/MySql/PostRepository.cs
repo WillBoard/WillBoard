@@ -32,7 +32,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
 
         public async Task UpdateReplyCountAndBumpAsync(string boardId, int threadId, IDbConnection dbConnection, IDbTransaction transaction)
         {
-            var sql = $@"UPDATE Post SET Bump = (SELECT Creation FROM Post WHERE (BoardId = @BoardId AND ThreadId = @ThreadId AND Sage = 0) OR (BoardId = @BoardId AND PostId = @ThreadId) ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY), ReplyCount = (SELECT COUNT(PostId) FROM Post WHERE BoardId = @BoardId AND ThreadId = @ThreadId) WHERE BoardId = @BoardId AND PostId = @ThreadId;";
+            var sql = "UPDATE Post SET Bump = (SELECT Creation FROM Post WHERE (BoardId = @BoardId AND ThreadId = @ThreadId AND Sage = 0) OR (BoardId = @BoardId AND PostId = @ThreadId) ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY), ReplyCount = (SELECT COUNT(PostId) FROM Post WHERE BoardId = @BoardId AND ThreadId = @ThreadId) WHERE BoardId = @BoardId AND PostId = @ThreadId;";
 
             await dbConnection.ExecuteAsync(sql, new { BoardId = boardId, ThreadId = threadId }, transaction: transaction);
         }
@@ -47,86 +47,90 @@ namespace WillBoard.Infrastructure.Repositories.MySql
 
         public async Task CreateAsync(Post post, IDbConnection dbConnection, IDbTransaction transaction)
         {
-            var sql = $@"INSERT INTO `Post` (
-                            `PostId`,
-                            `ThreadId`,
-                            `BoardId`,
-                            `Creation`,
-                            `Subject`,
-                            `Email`,
-                            `Name`,
-                            `MessageRaw`,
-                            `MessageStatic`,
-                            `File`,
-                            `FileSpoiler`,
-                            `FileDeleted`,
-                            `FileNameOriginal`,
-                            `FileName`,
-                            `FileMimeType`,
-                            `FileHash`,
-                            `FileSize`,
-                            `FileWidth`,
-                            `FileHeight`,
-                            `FileDuration`,
-                            `FilePreview`,
-                            `FilePreviewName`,
-                            `FilePreviewWidth`,
-                            `FilePreviewHeight`,
-                            `Password`,
-                            `IpVersion`,
-                            `IpNumber`,
-                            `Country`,
-                            `UserAgent`,
-                            `UserId`,
-                            `Sage`,
-                            `Pin`,
-                            `ReplyLock`,
-                            `BumpLock`,
-                            `Excessive`,
-                            `ForceUserId`,
-                            `ForceCountry`,
-                            `Bump`,
-                            `ReplyCount`
-                            ) VALUES (
-                            @PostId,
-                            @ThreadId,
-                            @BoardId,
-                            @Creation,
-                            @Subject,
-                            @Email,
-                            @Name,
-                            @MessageRaw,
-                            @MessageStatic,
-                            @File,
-                            @FileSpoiler,
-                            @FileDeleted,
-                            @FileNameOriginal,
-                            @FileName,
-                            @FileMimeType,
-                            @FileHash,
-                            @FileSize,
-                            @FileWidth,
-                            @FileHeight,
-                            @FileDuration,
-                            @FilePreview,
-                            @FilePreviewName,
-                            @FilePreviewWidth,
-                            @FilePreviewHeight,
-                            @Password,
-                            @IpVersion,
-                            @IpNumber,
-                            @Country,
-                            @UserAgent,
-                            @UserId,
-                            @Sage,
-                            @Pin,
-                            @ReplyLock,
-                            @BumpLock,
-                            @Excessive,
-                            @ForceUserId,
-                            @ForceCountry,
-                            @Bump,
-                            @ReplyCount);";
+            var sql =
+                """
+                INSERT INTO `Post` (
+                    `PostId`,
+                    `ThreadId`,
+                    `BoardId`,
+                    `Creation`,
+                    `Subject`,
+                    `Email`,
+                    `Name`,
+                    `MessageRaw`,
+                    `MessageStatic`,
+                    `File`,
+                    `FileSpoiler`,
+                    `FileDeleted`,
+                    `FileNameOriginal`,
+                    `FileName`,
+                    `FileMimeType`,
+                    `FileHash`,
+                    `FileSize`,
+                    `FileWidth`,
+                    `FileHeight`,
+                    `FileDuration`,
+                    `FilePreview`,
+                    `FilePreviewName`,
+                    `FilePreviewWidth`,
+                    `FilePreviewHeight`,
+                    `Password`,
+                    `IpVersion`,
+                    `IpNumber`,
+                    `Country`,
+                    `UserAgent`,
+                    `UserId`,
+                    `Sage`,
+                    `Pin`,
+                    `ReplyLock`,
+                    `BumpLock`,
+                    `Excessive`,
+                    `ForceUserId`,
+                    `ForceCountry`,
+                    `Bump`,
+                    `ReplyCount`
+                ) VALUES (
+                    @PostId,
+                    @ThreadId,
+                    @BoardId,
+                    @Creation,
+                    @Subject,
+                    @Email,
+                    @Name,
+                    @MessageRaw,
+                    @MessageStatic,
+                    @File,
+                    @FileSpoiler,
+                    @FileDeleted,
+                    @FileNameOriginal,
+                    @FileName,
+                    @FileMimeType,
+                    @FileHash,
+                    @FileSize,
+                    @FileWidth,
+                    @FileHeight,
+                    @FileDuration,
+                    @FilePreview,
+                    @FilePreviewName,
+                    @FilePreviewWidth,
+                    @FilePreviewHeight,
+                    @Password,
+                    @IpVersion,
+                    @IpNumber,
+                    @Country,
+                    @UserAgent,
+                    @UserId,
+                    @Sage,
+                    @Pin,
+                    @ReplyLock,
+                    @BumpLock,
+                    @Excessive,
+                    @ForceUserId,
+                    @ForceCountry,
+                    @Bump,
+                    @ReplyCount
+                );
+                """;
 
             await dbConnection.ExecuteAsync(sql, post, transaction: transaction);
         }
@@ -141,11 +145,11 @@ namespace WillBoard.Infrastructure.Repositories.MySql
 
         public async Task<Post> ReadAsync(string boardId, int postId, IDbConnection dbConnection, IDbTransaction transaction)
         {
-            var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND PostId = @PostId";
+            var sql = "SELECT * FROM Post WHERE BoardId = @BoardId AND PostId = @PostId";
 
             var post = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, PostId = postId }, transaction: transaction);
 
-            if (post == null)
+            if (post is null)
             {
                 return post;
             }
@@ -157,7 +161,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IS NULL AND IpVersion = @IpVersion AND IpNumber = @IpNumber ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
+                var sql = "SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IS NULL AND IpVersion = @IpVersion AND IpNumber = @IpNumber ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
 
                 var result = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, IpVersion = ipVersion, IpNumber = ipNumber });
 
@@ -169,7 +173,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IS NOT NULL AND IpVersion = @IpVersion AND IpNumber = @IpNumber ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
+                var sql = "SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IS NOT NULL AND IpVersion = @IpVersion AND IpNumber = @IpNumber ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
 
                 var result = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, IpVersion = ipVersion, IpNumber = ipNumber });
 
@@ -177,25 +181,25 @@ namespace WillBoard.Infrastructure.Repositories.MySql
             }
         }
 
-        public async Task<Post> ReadReplyLastByIpAndThreadIdAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber)
+        public async Task<Post> ReadReplyLastByIpAndThreadIdAsync(string boardId, int threadId, IpVersion ipVersion, UInt128 ipNumber)
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IS NOT NULL AND IpVersion = @IpVersion AND IpNumber = @IpNumber ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
+                var sql = "SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId = @ThreadId AND IpVersion = @IpVersion AND IpNumber = @IpNumber ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
 
-                var result = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, IpVersion = ipVersion, IpNumber = ipNumber });
+                var result = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, ThreadId = threadId, IpVersion = ipVersion, IpNumber = ipNumber });
 
                 return result;
             }
         }
 
-        public async Task<Post> ReadByFileHashAsync(string boardId, byte[] fileHash)
+        public async Task<Post> ReadByFileHashAsync(string boardId, byte[] fileHashByteArray)
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND FileHash = @FileHash AND FileDeleted = 0  ORDER BY Creation DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
+                var sql = "SELECT * FROM Post WHERE BoardId = @BoardId AND FileHash = @FileHash AND FileDeleted = 0 ORDER BY Creation DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
 
-                var result = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, FileHash = fileHash });
+                var result = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, FileHash = fileHashByteArray });
 
                 return result;
             }
@@ -205,7 +209,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND (PostId = @threadId OR ThreadId = @threadId) AND IpVersion = @IpVersion AND IpNumber = @IpNumber ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
+                var sql = "SELECT * FROM Post WHERE BoardId = @BoardId AND (PostId = @ThreadId OR ThreadId = @ThreadId) AND IpVersion = @IpVersion AND IpNumber = @IpNumber ORDER BY PostId DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY;";
 
                 var response = await dbConnection.QueryFirstOrDefaultAsync<Post>(sql, new { BoardId = boardId, ThreadId = threadId, IpVersion = ipVersion, IpNumber = ipNumber });
 
@@ -217,7 +221,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId = @ThreadId;";
+                var sql = "SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId = @ThreadId;";
 
                 var threadCollection = await dbConnection.QueryAsync<Post>(sql, new { BoardId = boardId, ThreadId = threadId });
 
@@ -229,7 +233,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IS NULL AND Excessive IS NULL AND Pin = 0 ORDER BY Bump DESC OFFSET @Skip ROWS;";
+                var sql = "SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IS NULL AND Excessive IS NULL AND Pin = 0 ORDER BY Bump DESC OFFSET @Skip ROWS;";
 
                 var threadCollection = await dbConnection.QueryAsync<Post>(sql, new { BoardId = boardId, Skip = threadSkip });
 
@@ -237,40 +241,44 @@ namespace WillBoard.Infrastructure.Repositories.MySql
             }
         }
 
-        public async Task<IEnumerable<Post>> ReadExpiredExcessiveCollectionAsync(string boardId, int threadExcessiveTimeMax)
+        public async Task<IEnumerable<Post>> ReadExpiredExcessiveCollectionAsync(string boardId, int threadExcessiveTimeMaximum)
         {
-            var result = new List<Post>();
+            var expiredPostCollection = new List<Post>();
 
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND Excessive IS NOT NULL;";
+                var dateTime = _dateTimeProvider.UtcNow.AddSeconds(-threadExcessiveTimeMaximum);
 
-                var threadCollection = await dbConnection.QueryAsync<Post>(sql, new { BoardId = boardId });
+                var sql = "SELECT * FROM Post WHERE BoardId = @BoardId AND Excessive IS NOT NULL AND Excessive < @DateTime;";
 
-                var expiredThreadCollection = threadCollection.Where(e => e.Excessive != null && e.Excessive.Value.AddSeconds(threadExcessiveTimeMax) < _dateTimeProvider.UtcNow);
+                var expiredThreadCollection = await dbConnection.QueryAsync<Post>(sql, new { BoardId = boardId, DateTime = dateTime });
 
-                result.AddRange(expiredThreadCollection);
+                if (expiredThreadCollection.Any() == false)
+                {
+                    return expiredPostCollection;
+                }
 
-                var expiredThreadIdCollection = expiredThreadCollection.Select(e => e.PostId);
+                expiredPostCollection.AddRange(expiredThreadCollection);
 
-                var sqlReply = $"SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IN @threadId";
+                var expiredThreadIdCollection = expiredThreadCollection.Select(p => p.PostId);
 
-                var replyCollection = await dbConnection.QueryAsync<Post>(sqlReply, new { BoardId = boardId, threadId = expiredThreadIdCollection });
+                var sqlReply = "SELECT * FROM Post WHERE BoardId = @BoardId AND ThreadId IN @ThreadId";
 
-                result.AddRange(replyCollection);
+                var replyCollection = await dbConnection.QueryAsync<Post>(sqlReply, new { BoardId = boardId, ThreadId = expiredThreadIdCollection });
 
-                return result;
+                expiredPostCollection.AddRange(replyCollection);
+
+                return expiredPostCollection;
             }
         }
 
-        public async Task<IEnumerable<Post>> ReadUnanonymizedCollectionAsync(string boardId, int anonymizationTimeMax)
+        public async Task<IEnumerable<Post>> ReadUnanonymizedCollectionAsync(string boardId, int anonymizationTimeMaximum)
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var dateTime = _dateTimeProvider.UtcNow;
-                dateTime = dateTime.AddSeconds(anonymizationTimeMax * -1);
+                var dateTime = _dateTimeProvider.UtcNow.AddSeconds(-anonymizationTimeMaximum);
 
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId AND IpNumber != 0 AND Creation < @DateTime;";
+                var sql = "SELECT * FROM Post WHERE BoardId = @BoardId AND IpNumber != 0 AND Creation < @DateTime;";
 
                 return await dbConnection.QueryAsync<Post>(sql, new { BoardId = boardId, DateTime = dateTime });
             }
@@ -287,7 +295,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
             }
         }
 
-        public async Task UpdateFileDeleted(string boardId, int postId, bool fileDeleted)
+        public async Task UpdateFileDeletedAsync(string boardId, int postId, bool fileDeleted)
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
@@ -344,19 +352,21 @@ namespace WillBoard.Infrastructure.Repositories.MySql
 
         public async Task DeleteAsync(Post post, IDbConnection dbConnection, IDbTransaction transaction)
         {
-            await dbConnection.ExecuteAsync($@"DELETE FROM Post WHERE PostId = @PostId AND BoardId = @BoardId;", post, transaction);
+            await dbConnection.ExecuteAsync("DELETE FROM Post WHERE PostId = @PostId AND BoardId = @BoardId;", post, transaction);
         }
 
         public async Task DeleteCollectionAsync(IEnumerable<Post> postCollection, IDbConnection dbConnection, IDbTransaction transaction)
         {
-            await dbConnection.ExecuteAsync($@"DELETE FROM Post WHERE PostId = @PostId AND BoardId = @BoardId;", postCollection, transaction);
+            await dbConnection.ExecuteAsync("DELETE FROM Post WHERE PostId = @PostId AND BoardId = @BoardId;", postCollection, transaction);
         }
 
         public async Task AnonymizeCollectionAsync(IEnumerable<Post> postCollection)
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                await dbConnection.ExecuteAsync($@"UPDATE Post SET IpNumber = 0, UserAgent = """", Password = ""{Guid.NewGuid().ToString("N")}"" WHERE BoardId = @BoardId AND PostId = @PostId;", postCollection);
+                var sql = "UPDATE Post SET IpNumber = 0, UserAgent = '', Password = @Password WHERE BoardId = @BoardId AND PostId = @PostId;";
+
+                await dbConnection.ExecuteAsync(sql, postCollection.Select(post => new { BoardId = post.BoardId, PostId = post.PostId, Password = Guid.NewGuid().ToString("N") }));
             }
         }
 
@@ -364,7 +374,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM Post WHERE BoardId = @BoardId;";
+                var sql = "SELECT * FROM Post WHERE BoardId = @BoardId;";
 
                 var postCollection = await dbConnection.QueryAsync<Post>(sql, new { BoardId = boardId });
 

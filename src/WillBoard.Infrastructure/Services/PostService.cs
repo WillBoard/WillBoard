@@ -5,7 +5,6 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Transactions;
 using WillBoard.Core.Entities;
-using WillBoard.Core.Interfaces.Caches;
 using WillBoard.Core.Interfaces.Repositories;
 using WillBoard.Core.Interfaces.Services;
 using WillBoard.Core.Services;
@@ -14,29 +13,23 @@ namespace WillBoard.Infrastructure.Services
 {
     public class PostService : IPostService
     {
-        private readonly IConfigurationService _configurationService;
         private readonly ISqlConnectionService _sqlConnectionService;
         private readonly IPostRepository _postRepository;
         private readonly IPostIdentityRepository _postIdentityRepository;
         private readonly IPostMentionRepository _postMentionRepository;
-        private readonly IBoardCache _boardCache;
         private readonly MarkupService _markupService;
 
         public PostService(
-            IConfigurationService instanceService,
             ISqlConnectionService sqlConnectionService,
             IPostRepository postRepository,
             IPostIdentityRepository postIdentityRepository,
             IPostMentionRepository postMentionRepository,
-            IBoardCache boardCache,
             MarkupService markupService)
         {
-            _configurationService = instanceService;
             _sqlConnectionService = sqlConnectionService;
             _postRepository = postRepository;
             _postIdentityRepository = postIdentityRepository;
             _postMentionRepository = postMentionRepository;
-            _boardCache = boardCache;
             _markupService = markupService;
         }
 
@@ -57,16 +50,16 @@ namespace WillBoard.Infrastructure.Services
 
                         await _postRepository.CreateAsync(post, dbConnection, transaction);
 
-                        if (post.ThreadId != null)
+                        if (post.ThreadId is not null)
                         {
                             await _postRepository.UpdateReplyCountAndBumpAsync(post.BoardId, post.ThreadId.Value, dbConnection, transaction);
                         }
 
-                        foreach (var postMention in post.OutcomingPostMentionCollection)
+                        foreach (var outcomingPostMention in post.OutcomingPostMentionCollection)
                         {
-                            postMention.OutcomingPostId = post.PostId;
-                            postMention.OutcomingBoardId = post.BoardId;
-                            postMention.OutcomingThreadId = post.ThreadId;
+                            outcomingPostMention.OutcomingPostId = post.PostId;
+                            outcomingPostMention.OutcomingBoardId = post.BoardId;
+                            outcomingPostMention.OutcomingThreadId = post.ThreadId;
                         }
 
                         await _postMentionRepository.CreateCollectionAsync(post.OutcomingPostMentionCollection, dbConnection, transaction: transaction);
@@ -104,7 +97,7 @@ namespace WillBoard.Infrastructure.Services
                 {
                     try
                     {
-                        postCollection = postCollection.OrderByDescending(e => e.ThreadId);
+                        postCollection = postCollection.OrderByDescending(p => p.ThreadId);
 
                         await _postRepository.DeleteCollectionAsync(postCollection, dbConnection, transaction);
 
@@ -113,10 +106,10 @@ namespace WillBoard.Infrastructure.Services
                             await _postMentionRepository.UpdateAsync(post.BoardId, post.PostId, post.ThreadId, false, dbConnection, transaction: transaction);
                         }
 
-                        var threadCollection = postCollection.Select(e => new Tuple<string, int?>(e.BoardId, e.ThreadId)).Where(e => e.Item2 != null).Distinct();
-                        foreach (var threadId in threadCollection)
+                        var threadTupleCollection = postCollection.Select(p => new Tuple<string, int?>(p.BoardId, p.ThreadId)).Where(t => t.Item2 is not null).Distinct();
+                        foreach (var threadTuple in threadTupleCollection)
                         {
-                            await _postRepository.UpdateReplyCountAndBumpAsync(threadId.Item1, threadId.Item2.Value, dbConnection, transaction);
+                            await _postRepository.UpdateReplyCountAndBumpAsync(threadTuple.Item1, threadTuple.Item2.Value, dbConnection, transaction);
                         }
 
                         transaction.Commit();
@@ -143,7 +136,7 @@ namespace WillBoard.Infrastructure.Services
                         await _postRepository.DeleteAsync(post, dbConnection, transaction);
                         await _postMentionRepository.UpdateAsync(post.BoardId, post.PostId, post.ThreadId, false, dbConnection, transaction: transaction);
 
-                        if (post.ThreadId != null)
+                        if (post.ThreadId is not null)
                         {
                             await _postRepository.UpdateReplyCountAndBumpAsync(post.BoardId, post.ThreadId.Value, dbConnection, transaction);
                         }

@@ -1,0 +1,14 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using WillBoard.Core.Interfaces.Caches
+@{
+    var _navigationCache = GetRequiredService<INavigationCache>();
+    var navigationCollection = await _navigationCache.GetCollectionAsync();
+}
+
+<h3><span class="icon">&#xE738;</span>Other</h3>
+<ul class="navigation-other">
+    @foreach (var navigation in navigationCollection)
+    {
+        <li><a href="@navigation.Url" target="@(navigation.Tab == true ? "_blank" : "_self")" rel="noopener noreferrer"><span class="icon">@navigation.Icon</span><span>@navigation.Name</span></a></li>
+    }
+</ul>

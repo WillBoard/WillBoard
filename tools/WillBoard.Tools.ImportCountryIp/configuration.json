@@ -1,6 +1,6 @@
 {
-    "database": {
-        "type": "MySQL",
-        "connectionString": ""
-    }
+  "database": {
+    "type": "MySQL",
+    "connectionString": ""
+  }
 }

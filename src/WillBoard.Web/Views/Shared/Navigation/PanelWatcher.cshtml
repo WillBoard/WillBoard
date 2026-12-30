@@ -1,0 +1,17 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using WillBoard.Core.Interfaces.Caches
+@using WillBoard.Core.Interfaces.Services
+@using WillBoard.Core.Managers
+@{
+    var _boardManager = GetRequiredService<BoardManager>();
+    var _localizationService = GetRequiredService<ILocalizationService>();
+    var _configurationCache = GetRequiredService<IConfigurationCache>();
+}
+
+<input type="checkbox" id="watcher">
+<label for="watcher" class="icon">&#xE7B7;</label>
+<section class="watcher">
+    <h3>Watcher</h3>
+    <noscript>Watcher is available only with enabled JavaScript</noscript>
+    <ul></ul>
+</section>

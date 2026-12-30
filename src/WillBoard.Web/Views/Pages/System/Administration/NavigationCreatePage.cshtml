@@ -1,0 +1,67 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.System.Administration.View.Commands.CreateNavigation
+@using WillBoard.Application.Handlers.System.Administration.View.Queries.GetCreateNavigation
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetCreateNavigationViewModel>();
+    _viewModelManager.SetLayoutViewModel(new SystemAdministrationLayoutViewModel()
+    {
+        Title = "System - Administration - Navigation Create"
+    });
+}
+
+<main>
+    <article>
+        <header>System - Administration - Navigation Create</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(CreateNavigationCommandHandlerRequest.Priority)</th>
+                            <td>
+                                <input type="number" name="@nameof(CreateNavigationCommandHandlerRequest.Priority)" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(CreateNavigationCommandHandlerRequest.Icon)</th>
+                            <td>
+                                <input type="text" name="@nameof(CreateNavigationCommandHandlerRequest.Icon)" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(CreateNavigationCommandHandlerRequest.Name)</th>
+                            <td>
+                                <input type="text" name="@nameof(CreateNavigationCommandHandlerRequest.Name)" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(CreateNavigationCommandHandlerRequest.Url)</th>
+                            <td>
+                                <input type="text" name="@nameof(CreateNavigationCommandHandlerRequest.Url)" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(CreateNavigationCommandHandlerRequest.NewTab)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(CreateNavigationCommandHandlerRequest.NewTab)" value="true">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    <button type="submit">Create</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

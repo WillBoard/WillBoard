@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading;
 using WillBoard.Core.Interfaces.Managers;
@@ -21,20 +22,20 @@ namespace WillBoard.Infrastructure.Managers
         private static readonly object _postCancellationTokenSourceLock = new object();
         private static readonly object _blockListCancellationTokenSourceLock = new object();
 
-        private static readonly IDictionary<string, CancellationTokenSource> _accountCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _authenticationCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _banCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _banAppealCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _invitationCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _authorizationCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _navigationCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _boardCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _reportCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _verificationCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _badIpCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _countryIpCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _postCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
-        private static readonly IDictionary<string, CancellationTokenSource> _blockListCancellationTokenSourceCollection = new Dictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _accountCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _authenticationCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _banCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _banAppealCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _invitationCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _authorizationCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _navigationCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _boardCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _reportCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _verificationCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _badIpCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _countryIpCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _postCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
+        private static readonly IDictionary<string, CancellationTokenSource> _blockListCancellationTokenSourceCollection = new ConcurrentDictionary<string, CancellationTokenSource>();
 
         public CancellationTokenSource GetAccountCancellationTokenSource(string key)
         {
@@ -178,14 +179,14 @@ namespace WillBoard.Infrastructure.Managers
 
         private CancellationTokenSource GetCancellationTokenSource(IDictionary<string, CancellationTokenSource> cancellationTokenSourceCollection, object cancellationTokenSourceLock, string key)
         {
-            if (cancellationTokenSourceCollection.TryGetValue(key, out var cancellationTokenSource))
+            if (cancellationTokenSourceCollection.TryGetValue(key, out var cancellationTokenSource) == true)
             {
                 return cancellationTokenSource;
             }
 
             lock (cancellationTokenSourceLock)
             {
-                if (cancellationTokenSourceCollection.TryGetValue(key, out cancellationTokenSource))
+                if (cancellationTokenSourceCollection.TryGetValue(key, out cancellationTokenSource) == true)
                 {
                     return cancellationTokenSource;
                 }
@@ -201,15 +202,14 @@ namespace WillBoard.Infrastructure.Managers
         {
             lock (cancellationTokenSourceLock)
             {
-                if (!cancellationTokenSourceCollection.TryGetValue(key, out var cancellationTokenSource))
+                if (cancellationTokenSourceCollection.TryGetValue(key, out var cancellationTokenSource) == false)
                 {
                     return;
                 }
 
-                if (cancellationTokenSource != null && !cancellationTokenSource.IsCancellationRequested && cancellationTokenSource.Token.CanBeCanceled)
+                if (cancellationTokenSource is not null && cancellationTokenSource.IsCancellationRequested == false && cancellationTokenSource.Token.CanBeCanceled == true)
                 {
                     cancellationTokenSource.Cancel();
-                    cancellationTokenSource.Dispose();
                 }
 
                 cancellationTokenSourceCollection.Remove(key);

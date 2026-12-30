@@ -28,7 +28,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Verification>> GetSystemUnexpiredCollectionAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Verification)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out IEnumerable<Verification> verificationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Verification)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out IEnumerable<Verification> verificationCollection) == true)
             {
                 return verificationCollection;
             }
@@ -36,10 +36,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetVerificationLockAsync($"Cache_GetSystemUnexpiredCollection_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Verification)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out verificationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Verification)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out verificationCollection) == true)
                     {
                         return verificationCollection;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetVerificationCancellationTokenSource("Cache_GetSystemUnexpiredCollection");
 
                     verificationCollection = await _verificationRepository.ReadSystemUnexpiredCollectionAsync(ipVersion, ipNumber);
 
@@ -49,7 +51,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(15)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetVerificationCancellationTokenSource("Cache_GetSystemUnexpiredCollection");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Verification)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", verificationCollection, memoryCacheEntryOptions);
@@ -61,7 +62,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveSystemUnexpiredCollectionAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
-            _memoryCache.Remove($"{nameof(Verification)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}");
+            using (await _lockManager.GetVerificationLockAsync($"Cache_GetSystemUnexpiredCollection_{ipVersion}_{ipNumber}"))
+            {
+                _memoryCache.Remove($"{nameof(Verification)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}");
+            }
         }
 
         public async Task PurgeSystemUnexpiredCollectionAsync()
@@ -71,7 +75,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Verification>> GetBoardUnexpiredCollectionAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Verification)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out IEnumerable<Verification> verificationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Verification)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out IEnumerable<Verification> verificationCollection) == true)
             {
                 return verificationCollection;
             }
@@ -79,10 +83,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetVerificationLockAsync($"Cache_GetBoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Verification)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out verificationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Verification)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out verificationCollection) == true)
                     {
                         return verificationCollection;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetVerificationCancellationTokenSource($"Cache_GetBoardUnexpiredCollection_{boardId}");
 
                     verificationCollection = await _verificationRepository.ReadBoardUnexpiredCollectionAsync(boardId, ipVersion, ipNumber);
 
@@ -92,7 +98,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(15)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetVerificationCancellationTokenSource($"Cache_GetBoardUnexpiredCollection_{boardId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Verification)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", verificationCollection, memoryCacheEntryOptions);
@@ -104,7 +109,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveBoardUnexpiredCollectionAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber)
         {
-            _memoryCache.Remove($"{nameof(Verification)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}");
+            using (await _lockManager.GetVerificationLockAsync($"Cache_GetBoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}"))
+            {
+                _memoryCache.Remove($"{nameof(Verification)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}");
+            }
         }
 
         public async Task PurgeBoardUnexpiredCollectionAsync(string boardId)

@@ -243,12 +243,12 @@ namespace WillBoard.Core.Entities
 
         public bool IsThread()
         {
-            return ThreadId == null;
+            return ThreadId is null;
         }
 
         public bool IsReply()
         {
-            return ThreadId != null;
+            return ThreadId is not null;
         }
     }
 }

@@ -1,0 +1,58 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.System.Administration.View.Queries.GetNavigations
+@using WillBoard.Core.Entities
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetNavigationsViewModel>();
+    _viewModelManager.SetLayoutViewModel(new SystemAdministrationLayoutViewModel()
+    {
+        Title = "System - Administration - Navigations"
+    });
+}
+
+<main>
+    <article>
+        <header>System - Administration - Navigations</header>
+        <section>
+            <a href="@_linkGenerator.GetPathByName("System.Administration.View.NavigationCreate")">Create</a>
+        </section>
+        <section>
+            <table>
+                <tbody>
+                    <tr>
+                        <th>@nameof(Navigation.NavigationId)</th>
+                        <th>@nameof(Navigation.Priority)</th>
+                        <th>@nameof(Navigation.Icon)</th>
+                        <th>@nameof(Navigation.Name)</th>
+                        <th>@nameof(Navigation.Url)</th>
+                        <th>@nameof(Navigation.Tab)</th>
+                        <th>Link action</th>
+                    </tr>
+                    @foreach (var navigation in pageViewModel.NavigationCollection)
+                    {
+                        <tr>
+                            <td>@navigation.NavigationId</td>
+                            <td>@navigation.Priority</td>
+                            <td>@navigation.Icon</td>
+                            <td>@navigation.Name</td>
+                            <td>@navigation.Url</td>
+                            <td>@navigation.Tab</td>
+                            <td class="link-action">
+                                <a href="@_linkGenerator.GetPathByName("System.Administration.View.NavigationUpdate", new { navigationId = navigation.NavigationId })">Update</a>
+                                <a href="@_linkGenerator.GetPathByName("System.Administration.View.NavigationDelete", new { navigationId = navigation.NavigationId })">Delete</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    </article>
+</main>

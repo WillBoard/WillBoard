@@ -93,7 +93,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
                 var sql = "SELECT * FROM `Ban` WHERE `BoardId` = @BoardId AND (`Expiration` >= @ExpirationFrom OR `Expiration` IS NULL) AND `IpVersion` = @IpVersion AND `IpNumberFrom` <= @IpNumber AND `IpNumberTo` >= @IpNumber;";
 
                 dbConnection.Open();
-                return await dbConnection.QueryAsync<Ban>(sql, new { boardId, ExpirationFrom = _dateTimeProvider.UtcNow, IpVersion = ipVersion, IpNumber = ipNumber });
+                return await dbConnection.QueryAsync<Ban>(sql, new { BoardId = boardId, ExpirationFrom = _dateTimeProvider.UtcNow, IpVersion = ipVersion, IpNumber = ipNumber });
             }
         }
 

@@ -1,17 +1,16 @@
 using Microsoft.AspNetCore.Routing;
 
-namespace WillBoard.Core.Extensions
+namespace WillBoard.Web.Extensions
 {
     public static class LinkGeneratorExtension
     {
-        public static string GetPathToClassicThread(this LinkGenerator linkGenerator, string boardId, int? threadId, int postId, AnchorType anchorType = AnchorType.None, int? last = null, bool administration = false)
+        public static string GetPathToClassicThread(this LinkGenerator linkGenerator, string boardId, int? threadId, int postId, AnchorType anchorType = AnchorType.None, int? last = null, bool inspection = false)
         {
-            var action = administration ? "BoardViewClassicThread" : "ClassicThread";
-            var controller = administration ? "Administration" : "Board";
+            var endpointName = inspection == true ? "Board.Inspection.View.ClassicThread" : "Board.Presentation.View.ClassicThread";
 
-            var link = linkGenerator.GetPathByAction(action, controller, new { boardId = boardId, threadId = threadId ?? postId, last = last });
+            var link = linkGenerator.GetPathByName(endpointName, new { boardId = boardId, threadId = threadId ?? postId, last = last });
 
-            if (link == null)
+            if (link is null)
             {
                 return null;
             }
@@ -23,7 +22,7 @@ namespace WillBoard.Core.Extensions
 
             var anchor = GetAnchor(anchorType);
 
-            if (anchor == null)
+            if (anchor is null)
             {
                 return link;
             }

@@ -30,14 +30,14 @@ namespace WillBoard.Infrastructure.Repositories.MySql
             }
         }
 
-        public async Task<Authentication> ReadAsync(Guid authenticationId)
+        public async Task<Authentication> ReadAsync(Guid accountId, Guid authenticationId)
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = "SELECT * FROM `Authentication` WHERE `AuthenticationId` = @AuthenticationId LIMIT 1;";
+                var sql = "SELECT * FROM `Authentication` WHERE `AccountId` = @AccountId AND `AuthenticationId` = @AuthenticationId LIMIT 1;";
 
                 dbConnection.Open();
-                return await dbConnection.QuerySingleOrDefaultAsync<Authentication>(sql, new { AuthenticationId = authenticationId });
+                return await dbConnection.QuerySingleOrDefaultAsync<Authentication>(sql, new { AccountId = accountId, AuthenticationId = authenticationId });
             }
         }
 

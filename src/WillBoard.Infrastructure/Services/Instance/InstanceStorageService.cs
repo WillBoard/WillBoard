@@ -1,4 +1,6 @@
+using System;
 using System.IO;
+using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using WillBoard.Core.Interfaces.Services;
@@ -8,108 +10,151 @@ namespace WillBoard.Infrastructure.Services.Instance
     public class InstanceStorageService : IStorageService
     {
         private readonly ILogger _logger;
-        private readonly IHostEnvironment _hostEnvironment;
+        private readonly string _storagePath;
 
         public InstanceStorageService(ILogger<InstanceStorageService> logger, IHostEnvironment hostEnvironment)
         {
             _logger = logger;
-            _hostEnvironment = hostEnvironment;
+            _storagePath = Path.Combine(hostEnvironment.ContentRootPath, "wwwroot", "boards");
         }
 
-        public void CreateDirectory(string directoryPath)
+        public async Task SaveSourceFileAsync(string boardId, string fileName, Stream stream)
         {
-            if (Directory.Exists(directoryPath))
+            var sourceFilePath = GetSourceFilePath(boardId, fileName);
+
+            await SaveFileAsync(sourceFilePath, stream);
+        }
+
+        public async Task SavePreviewFileAsync(string boardId, string fileName, Stream stream)
+        {
+            var previewFilePath = GetPreviewFilePath(boardId, fileName);
+
+            await SaveFileAsync(previewFilePath, stream);
+        }
+
+        public Task CopySourceFileAsync(string boardId, string fileName, string destinationBoardId, string destinationFileName)
+        {
+            var sourceFilePath = GetSourceFilePath(boardId, fileName);
+            var destinationSourceFilePath = GetSourceFilePath(destinationBoardId, destinationFileName);
+
+            CopyFile(sourceFilePath, destinationSourceFilePath);
+
+            return Task.CompletedTask;
+        }
+
+        public Task CopyPreviewFileAsync(string boardId, string fileName, string destinationBoardId, string destinationFileName)
+        {
+            var previewFilePath = GetPreviewFilePath(boardId, fileName);
+            var destinationPreviewFilePath = GetPreviewFilePath(destinationBoardId, destinationFileName);
+
+            CopyFile(previewFilePath, destinationPreviewFilePath);
+
+            return Task.CompletedTask;
+        }
+
+        public Task DeleteSourceFileAsync(string boardId, string fileName)
+        {
+            var sourceFilePath = GetSourceFilePath(boardId, fileName);
+
+            DeleteFile(sourceFilePath);
+
+            return Task.CompletedTask;
+        }
+
+        public Task DeletePreviewFileAsync(string boardId, string fileName)
+        {
+            var previewFilePath = GetPreviewFilePath(boardId, fileName);
+
+            DeleteFile(previewFilePath);
+
+            return Task.CompletedTask;
+        }
+
+        public Task CreateBoardDirectoryAsync(string boardId)
+        {
+            var sourceDirectoryPath = Path.Combine(_storagePath, boardId, "source");
+            var previewDirectoryPath = Path.Combine(_storagePath, boardId, "preview");
+
+            Directory.CreateDirectory(sourceDirectoryPath);
+            Directory.CreateDirectory(previewDirectoryPath);
+
+            return Task.CompletedTask;
+        }
+
+        public Task DeleteBoardDirectoryAsync(string boardId)
+        {
+            var boardDirectoryPath = Path.Combine(_storagePath, boardId);
+
+            try
             {
-                _logger.LogWarning("Can not create directory \"{DirectoryPath}\" because directory already exist.", directoryPath);
-                return;
+                if (Directory.Exists(boardDirectoryPath) == false)
+                {
+                    _logger.LogWarning("Can not delete directory \"{Path}\" because directory does not exist.", boardDirectoryPath);
+                    return Task.CompletedTask;
+                }
+
+                Directory.Delete(boardDirectoryPath, true);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Exception occurred during deletion of \"{Path}\" directory.", boardDirectoryPath);
             }
 
-            Directory.CreateDirectory(directoryPath);
+            return Task.CompletedTask;
         }
 
-        public void DeleteDirectory(string directoryPath)
+        private static async Task SaveFileAsync(string path, Stream stream)
         {
-            if (!Directory.Exists(directoryPath))
+            using (var outputStream = new FileStream(path, FileMode.CreateNew, FileAccess.Write))
             {
-                _logger.LogWarning("Can not delete directory \"{DirectoryPath}\" because directory does not exist.", directoryPath);
-                return;
+                await stream.CopyToAsync(outputStream);
             }
-
-            Directory.Delete(directoryPath, true);
         }
 
-        public void CreateBoardDirectory(string boardId)
+        private void CopyFile(string path, string destinationPath)
         {
-            string previewPath = _hostEnvironment.ContentRootPath + "/wwwroot/boards/" + boardId + "/preview";
-            string sourcePath = _hostEnvironment.ContentRootPath + "/wwwroot/boards/" + boardId + "/source";
-
-            CreateDirectory(previewPath);
-            CreateDirectory(sourcePath);
-        }
-
-        public void DeleteBoardDirectory(string boardId)
-        {
-            string boardPath = _hostEnvironment.ContentRootPath + "/wwwroot/boards/" + boardId;
-
-            DeleteDirectory(boardPath);
-        }
-
-        public void DeleteFile(string filePath)
-        {
-            if (!File.Exists(filePath))
+            try
             {
-                _logger.LogWarning("Can not delete file \"{FilePath}\" because file does not exist.", filePath);
-                return;
+                if (File.Exists(path) == false)
+                {
+                    _logger.LogWarning("Can not copy file from \"{Path}\" to \"{DestinationPath}\" because file does not exist.", path, destinationPath);
+                    return;
+                }
+
+                File.Copy(path, destinationPath);
             }
-
-            File.Delete(filePath);
-        }
-
-        public string GetPreviewFilePath(string boardId, string fileName)
-        {
-            return _hostEnvironment.ContentRootPath + "/wwwroot/boards/" + boardId + "/preview/" + fileName;
-        }
-
-        public string GetSourceFilePath(string boardId, string fileName)
-        {
-            return _hostEnvironment.ContentRootPath + "/wwwroot/boards/" + boardId + "/source/" + fileName;
-        }
-
-        public void DeletePreviewFile(string boardId, string fileName)
-        {
-            string path = GetPreviewFilePath(boardId, fileName);
-            DeleteFile(path);
-        }
-
-        public void DeleteSourceFile(string boardId, string fileName)
-        {
-            string path = GetSourceFilePath(boardId, fileName);
-            DeleteFile(path);
-        }
-
-        public void CopyFile(string filePath, string destinationFilePath)
-        {
-            if (!File.Exists(filePath))
+            catch (Exception exception)
             {
-                _logger.LogWarning("Can not copy file from \"{FilePath}\" to \"{DestinationFilePath}\" because file does not exist.", filePath, destinationFilePath);
-                return;
+                _logger.LogError(exception, "Exception occurred during copying file from \"{Path}\" to \"{DestinationPath}\".", path, destinationPath);
             }
-
-            File.Copy(filePath, destinationFilePath);
         }
 
-        public void CopyPreviewFile(string boardId, string fileName, string destinationBoardId, string destinationFileName)
+        private void DeleteFile(string path)
         {
-            string path = GetPreviewFilePath(boardId, fileName);
-            string destinationPath = GetPreviewFilePath(destinationBoardId, destinationFileName);
-            CopyFile(path, destinationPath);
+            try
+            {
+                if (File.Exists(path) == false)
+                {
+                    _logger.LogWarning("Can not delete file \"{Path}\" because file does not exist.", path);
+                    return;
+                }
+
+                File.Delete(path);
+            }
+            catch (Exception exception)
+            {
+                _logger.LogError(exception, "Exception occurred during deletion of \"{Path}\" file.", path);
+            }
         }
 
-        public void CopySourceFile(string boardId, string fileName, string destinationBoardId, string destinationFileName)
+        private string GetSourceFilePath(string boardId, string fileName)
         {
-            string path = GetSourceFilePath(boardId, fileName);
-            string destinationPath = GetSourceFilePath(destinationBoardId, destinationFileName);
-            CopyFile(path, destinationPath);
+            return Path.Combine(_storagePath, boardId, "source", fileName);
+        }
+
+        private string GetPreviewFilePath(string boardId, string fileName)
+        {
+            return Path.Combine(_storagePath, boardId, "preview", fileName);
         }
     }
 }

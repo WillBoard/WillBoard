@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Services.Instance
 
         public int Count()
         {
-            foreach (var visitor in _visitorDictionary.Where(visitor => visitor.Value < _dateTimeProvider.UtcNow.AddMinutes(-15)))
+            foreach (var visitor in _visitorDictionary.Where(kvp => kvp.Value < _dateTimeProvider.UtcNow.AddMinutes(-15)))
             {
                 _visitorDictionary.TryRemove(visitor.Key, out DateTime value);
             }

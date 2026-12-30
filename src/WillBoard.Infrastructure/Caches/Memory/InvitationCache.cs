@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<Invitation> GetAccountAsync(Guid accountId, Guid invitationId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Account_{accountId}_{invitationId}", out Invitation invitation))
+            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Account_{accountId}_{invitationId}", out Invitation invitation) == true)
             {
                 return invitation;
             }
@@ -35,10 +35,13 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetInvitationLockAsync($"Cache_GetAccount_{accountId}_{invitationId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Account_{accountId}_{invitationId}", out invitation))
+                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Account_{accountId}_{invitationId}", out invitation) == true)
                     {
                         return invitation;
                     }
+
+                    var idCancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource($"Cache_GetAccount_{accountId}");
+                    var cancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource("Cache_GetAccount");
 
                     invitation = await _invitationRepository.ReadAccountAsync(accountId, invitationId);
 
@@ -48,10 +51,8 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(15)
                     };
 
-                    var idCancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource($"Cache_GetAccount_{accountId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(idCancellationTokenSource.Token));
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource($"Cache_GetAccount");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Invitation)}_Account_{accountId}_{invitationId}", invitation, memoryCacheEntryOptions);
@@ -63,7 +64,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveAccountAsync(Guid accountId, Guid invitationId)
         {
-            _memoryCache.Remove($"{nameof(Invitation)}_Account_{accountId}_{invitationId}");
+            using (await _lockManager.GetInvitationLockAsync($"Cache_GetAccount_{accountId}_{invitationId}"))
+            {
+                _memoryCache.Remove($"{nameof(Invitation)}_Account_{accountId}_{invitationId}");
+            }
         }
 
         public async Task PurgeAccountAsync(Guid accountId)
@@ -73,12 +77,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task PurgeAccountAsync()
         {
-            _cancellationTokenManager.RemoveInvitationCancellationTokenSource($"Cache_GetAccount");
+            _cancellationTokenManager.RemoveInvitationCancellationTokenSource("Cache_GetAccount");
         }
 
         public async Task<IEnumerable<Invitation>> GetAccountCollectionAsync(Guid accountId, int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCollection_{accountId}_{skip}_{take}", out IEnumerable<Invitation> invitationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCollection_{accountId}_{skip}_{take}", out IEnumerable<Invitation> invitationCollection) == true)
             {
                 return invitationCollection;
             }
@@ -86,10 +90,13 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetInvitationLockAsync($"Cache_GetAccountCollection_{accountId}_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCollection_{accountId}_{skip}_{take}", out invitationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCollection_{accountId}_{skip}_{take}", out invitationCollection) == true)
                     {
                         return invitationCollection;
                     }
+
+                    var idCancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource($"Cache_GetAccountCollection_{accountId}");
+                    var cancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource("Cache_GetAccountCollection");
 
                     invitationCollection = await _invitationRepository.ReadAccountCollectionAsync(accountId, skip, take);
 
@@ -99,13 +106,11 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(5)
                     };
 
-                    var idCancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource($"Cache_GetAccountCollection_{accountId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(idCancellationTokenSource.Token));
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource($"Cache_GetAccountCollection");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
-                    _memoryCache.Set($"{nameof(Invitation)}_AccountCollection_{skip}_{take}", invitationCollection, memoryCacheEntryOptions);
+                    _memoryCache.Set($"{nameof(Invitation)}_AccountCollection_{accountId}_{skip}_{take}", invitationCollection, memoryCacheEntryOptions);
 
                     return invitationCollection;
                 }
@@ -119,23 +124,25 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task PurgeAccountCollectionAsync()
         {
-            _cancellationTokenManager.RemoveInvitationCancellationTokenSource($"Cache_GetAccountCollection");
+            _cancellationTokenManager.RemoveInvitationCancellationTokenSource("Cache_GetAccountCollection");
         }
 
         public async Task<int> GetAccountCountAsync(Guid accountId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCount_{accountId}", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCount_{accountId}", out int count) == true)
             {
                 return count;
             }
             else
             {
-                using (await _lockManager.GetInvitationLockAsync($"Cache_GetAccountCount"))
+                using (await _lockManager.GetInvitationLockAsync($"Cache_GetAccountCount_{accountId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCount_{accountId}", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_AccountCount_{accountId}", out count) == true)
                     {
                         return count;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource("Cache_GetAccountCount");
 
                     count = await _invitationRepository.ReadAccountCountAsync(accountId);
 
@@ -145,7 +152,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(5)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource("Cache_GetAccountCount");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Invitation)}_AccountCount_{accountId}", count, memoryCacheEntryOptions);
@@ -157,17 +163,20 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveAccountCountAsync(Guid accountId)
         {
-            _memoryCache.Remove($"{nameof(Invitation)}_AccountCount_{accountId}");
+            using (await _lockManager.GetInvitationLockAsync($"Cache_GetAccountCount_{accountId}"))
+            {
+                _memoryCache.Remove($"{nameof(Invitation)}_AccountCount_{accountId}");
+            }
         }
 
         public async Task PurgeAccountCountAsync()
         {
-            _cancellationTokenManager.RemoveInvitationCancellationTokenSource($"Cache_GetAccountCount");
+            _cancellationTokenManager.RemoveInvitationCancellationTokenSource("Cache_GetAccountCount");
         }
 
         public async Task<Invitation> GetBoardAsync(string boardId, Guid invitationId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Board_{boardId}_{invitationId}", out Invitation invitation))
+            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Board_{boardId}_{invitationId}", out Invitation invitation) == true)
             {
                 return invitation;
             }
@@ -175,10 +184,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetInvitationLockAsync($"Cache_GetBoard_{boardId}_{invitationId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Board_{boardId}_{invitationId}", out invitation))
+                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_Board_{boardId}_{invitationId}", out invitation) == true)
                     {
                         return invitation;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource($"Cache_GetBoard_{boardId}");
 
                     invitation = await _invitationRepository.ReadBoardAsync(boardId, invitationId);
 
@@ -188,7 +199,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(15)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource($"Cache_GetBoard_{boardId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Invitation)}_Board_{boardId}_{invitationId}", invitation, memoryCacheEntryOptions);
@@ -200,7 +210,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveBoardAsync(string boardId, Guid invitationId)
         {
-            _memoryCache.Remove($"{nameof(Invitation)}_Board_{boardId}_{invitationId}");
+            using (await _lockManager.GetInvitationLockAsync($"Cache_GetBoard_{boardId}_{invitationId}"))
+            {
+                _memoryCache.Remove($"{nameof(Invitation)}_Board_{boardId}_{invitationId}");
+            }
         }
 
         public async Task PurgeBoardAsync(string boardId)
@@ -210,7 +223,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Invitation>> GetBoardCollectionAsync(string boardId, int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Invitation> invitationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Invitation> invitationCollection) == true)
             {
                 return invitationCollection;
             }
@@ -218,10 +231,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetInvitationLockAsync($"Cache_GetBoardCollection_{boardId}_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCollection_{boardId}_{skip}_{take}", out invitationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCollection_{boardId}_{skip}_{take}", out invitationCollection) == true)
                     {
                         return invitationCollection;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource($"Cache_GetBoardCollection_{boardId}");
 
                     invitationCollection = await _invitationRepository.ReadBoardCollectionAsync(boardId, skip, take);
 
@@ -231,10 +246,9 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(5)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetInvitationCancellationTokenSource($"Cache_GetBoardCollection_{boardId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
-                    _memoryCache.Set($"{nameof(Invitation)}_BoardCollection_{skip}_{take}", invitationCollection, memoryCacheEntryOptions);
+                    _memoryCache.Set($"{nameof(Invitation)}_BoardCollection_{boardId}_{skip}_{take}", invitationCollection, memoryCacheEntryOptions);
 
                     return invitationCollection;
                 }
@@ -248,15 +262,15 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetBoardCountAsync(string boardId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCount_{boardId}", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCount_{boardId}", out int count) == true)
             {
                 return count;
             }
             else
             {
-                using (await _lockManager.GetInvitationLockAsync($"Cache_GetBoardCount"))
+                using (await _lockManager.GetInvitationLockAsync($"Cache_GetBoardCount_{boardId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCount_{boardId}", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Invitation)}_BoardCount_{boardId}", out count) == true)
                     {
                         return count;
                     }
@@ -276,7 +290,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveBoardCountAsync(string boardId)
         {
-            _memoryCache.Remove($"{nameof(Invitation)}_BoardCount_{boardId}");
+            using (await _lockManager.GetInvitationLockAsync($"Cache_GetBoardCount_{boardId}"))
+            {
+                _memoryCache.Remove($"{nameof(Invitation)}_BoardCount_{boardId}");
+            }
         }
     }
 }

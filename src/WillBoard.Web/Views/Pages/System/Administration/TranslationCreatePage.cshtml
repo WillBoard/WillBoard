@@ -1,0 +1,55 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.System.Administration.View.Commands.CreateTranslation
+@using WillBoard.Application.Handlers.System.Administration.View.Queries.GetCreateTranslation
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetCreateTranslationViewModel>();
+    _viewModelManager.SetLayoutViewModel(new SystemAdministrationLayoutViewModel()
+    {
+        Title = "System - Administration - Translation Create"
+    });
+}
+
+<main>
+    <article>
+        <header>System - Administration - Translation Create</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(CreateTranslationCommandHandlerRequest.Language)</th>
+                            <td>
+                                <input type="text" name="@nameof(CreateTranslationCommandHandlerRequest.Language)" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(CreateTranslationCommandHandlerRequest.Key)</th>
+                            <td>
+                                <input type="text" name="@nameof(CreateTranslationCommandHandlerRequest.Key)" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(CreateTranslationCommandHandlerRequest.Value)</th>
+                            <td>
+                                <textarea name="@nameof(CreateTranslationCommandHandlerRequest.Value)" required></textarea>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    <button type="submit">Create</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

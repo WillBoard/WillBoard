@@ -1,38 +1,26 @@
 using System;
 using System.Data;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Dapper;
 using WillBoard.Core.Classes;
-using WillBoard.Core.Converters;
+using WillBoard.Core.Utilities;
 
 namespace WillBoard.Infrastructure.TypeHandlers
 {
     public class MarkupCustomArrayTypeHandler : SqlMapper.TypeHandler<MarkupCustom[]>
     {
-        private static readonly JsonSerializerOptions JsonSerializerOptions = new JsonSerializerOptions()
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-            Converters =
-            {
-                new DateTimeJsonConverter(),
-            }
-        };
-
         public override MarkupCustom[] Parse(object value)
         {
-            if (value == null)
+            if (value is null)
             {
                 return Array.Empty<MarkupCustom>();
             }
 
-            return JsonSerializer.Deserialize<MarkupCustom[]>(value.ToString(), JsonSerializerOptions);
+            return ArrayConversionUtility.DeserializeMarkupCustom(value.ToString());
         }
 
         public override void SetValue(IDbDataParameter parameter, MarkupCustom[] value)
         {
-            parameter.Value = JsonSerializer.Serialize(value, JsonSerializerOptions);
+            parameter.Value = ArrayConversionUtility.SerializeMarkupCustom(value);
         }
     }
 }

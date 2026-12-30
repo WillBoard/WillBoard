@@ -1,38 +1,26 @@
 using System;
 using System.Data;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Dapper;
 using WillBoard.Core.Classes;
-using WillBoard.Core.Converters;
+using WillBoard.Core.Utilities;
 
 namespace WillBoard.Infrastructure.TypeHandlers
 {
     public class CssThemeArrayTypeHandler : SqlMapper.TypeHandler<CssTheme[]>
     {
-        private static readonly JsonSerializerOptions JsonSerializerOptions = new JsonSerializerOptions()
-        {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-            Converters =
-            {
-                new DateTimeJsonConverter(),
-            }
-        };
-
         public override CssTheme[] Parse(object value)
         {
-            if (value == null)
+            if (value is null)
             {
                 return Array.Empty<CssTheme>();
             }
 
-            return JsonSerializer.Deserialize<CssTheme[]>(value.ToString(), JsonSerializerOptions);
+            return ArrayConversionUtility.DeserializeCssTheme(value.ToString());
         }
 
         public override void SetValue(IDbDataParameter parameter, CssTheme[] value)
         {
-            parameter.Value = JsonSerializer.Serialize(value, JsonSerializerOptions);
+            parameter.Value = ArrayConversionUtility.SerializeCssTheme(value);
         }
     }
 }

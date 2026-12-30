@@ -32,14 +32,14 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = "SELECT * FROM `Report` WHERE `BoardId` IS NULL AND `ReportId` = @ReportId  LIMIT 1;";
+                var sql = "SELECT * FROM `Report` WHERE `BoardId` IS NULL AND `ReportId` = @ReportId LIMIT 1;";
 
                 dbConnection.Open();
                 return await dbConnection.QuerySingleOrDefaultAsync<Report>(sql, new { ReportId = reportId });
             }
         }
 
-        public async Task<IEnumerable<Report>> ReadSystemIPCollectionAsync(IpVersion ipVersion, UInt128 ipNumber)
+        public async Task<IEnumerable<Report>> ReadSystemIpCollectionAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
@@ -76,14 +76,14 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = "SELECT * FROM `Report` WHERE `BoardId` = @BoardId AND `ReportId` = @ReportId  LIMIT 1;";
+                var sql = "SELECT * FROM `Report` WHERE `BoardId` = @BoardId AND `ReportId` = @ReportId LIMIT 1;";
 
                 dbConnection.Open();
                 return await dbConnection.QuerySingleOrDefaultAsync<Report>(sql, new { ReportId = reportId, BoardId = boardId });
             }
         }
 
-        public async Task<IEnumerable<Report>> ReadBoardIPCollectionAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber)
+        public async Task<IEnumerable<Report>> ReadBoardIpCollectionAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber)
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {

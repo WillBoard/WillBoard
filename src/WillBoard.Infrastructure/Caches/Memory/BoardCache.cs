@@ -28,21 +28,21 @@ namespace WillBoard.Infrastructure.Caches.Memory
         public async Task<Board> GetAsync(string boardId)
         {
             var boardCollection = await GetCollectionAsync();
-            var board = boardCollection.Where(e => e.BoardId == boardId).FirstOrDefault();
+            var board = boardCollection.Where(b => b.BoardId == boardId).FirstOrDefault();
             return board;
         }
 
         public async Task<IEnumerable<Board>> GetCollectionAsync()
         {
-            if (_memoryCache.TryGetValue($"{nameof(Board)}_Collection", out IEnumerable<Board> boardCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Board)}_Collection", out IEnumerable<Board> boardCollection) == true)
             {
                 return boardCollection;
             }
             else
             {
-                using (await _lockManager.GetBoardLockAsync($"Cache_GetCollection"))
+                using (await _lockManager.GetBoardLockAsync("Cache_GetCollection"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Board)}_Collection", out boardCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Board)}_Collection", out boardCollection) == true)
                     {
                         return boardCollection;
                     }
@@ -64,7 +64,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveCollectionAsync()
         {
-            _memoryCache.Remove($"{nameof(Board)}_Collection");
+            using (await _lockManager.GetBoardLockAsync("Cache_GetCollection"))
+            {
+                _memoryCache.Remove($"{nameof(Board)}_Collection");
+            }
         }
     }
 }

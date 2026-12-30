@@ -9,12 +9,29 @@ insert_final_newline = true
 [*.cs]
 indent_size = 4
 dotnet_sort_system_directives_first = true
+# IDE0100: Remove redundant equality
+dotnet_diagnostic.IDE0100.severity = none
+# IDE0019: Use pattern matching to avoid 'as' followed by a 'null' check
+dotnet_diagnostic.IDE0019.severity = none
+# IDE0020: Use pattern matching to avoid 'is' check followed by a cast (with variable)
+dotnet_diagnostic.IDE0020.severity = none
+# IDE0260: Use pattern matching
+dotnet_diagnostic.IDE0260.severity = none
 
 [*.{razor,cshtml}]
 indent_size = 4
 
 [*.{csproj,slnx}]
 indent_size = 2
+
+[*.js]
+indent_size = 2
+
+[*.css]
+indent_size = 2
+
+[*.sql]
+indent_size = 4
 
 [*.json]
 indent_size = 2

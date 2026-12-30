@@ -9,10 +9,10 @@ namespace WillBoard.Core.Utilities
             var bitCount = 6 * characterCount;
             var byteCount = (int)Math.Ceiling(bitCount / 8f);
 
-            Span<byte> buffer = stackalloc byte[byteCount];
-            Random.Shared.NextBytes(buffer);
+            Span<byte> bufferByteSpan = stackalloc byte[byteCount];
+            Random.Shared.NextBytes(bufferByteSpan);
 
-            var base64 = Convert.ToBase64String(buffer);
+            var base64 = Convert.ToBase64String(bufferByteSpan);
             base64 = base64.Replace('+', '-').Replace('/', '_');
             return base64.Substring(0, characterCount);
         }

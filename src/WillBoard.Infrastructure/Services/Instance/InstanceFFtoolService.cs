@@ -6,6 +6,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -18,223 +19,347 @@ namespace WillBoard.Infrastructure.Services.Instance
 {
     public class InstanceFFtoolService : IFFtoolService
     {
+        private static readonly TimeSpan InformationTimeout = TimeSpan.FromSeconds(10);
+        private static readonly TimeSpan PreviewTimeout = TimeSpan.FromSeconds(30);
+
         private readonly ILogger _logger;
         private readonly IHostEnvironment _hostEnvironment;
 
-        public InstanceFFtoolService(ILogger<IpService> logger, IHostEnvironment hostEnvironment)
+        public InstanceFFtoolService(ILogger<InstanceFFtoolService> logger, IHostEnvironment hostEnvironment)
         {
             _logger = logger;
             _hostEnvironment = hostEnvironment;
         }
 
-        public async Task<Result<FFinformation, string>> FFprobeAsync(Stream inputStream)
+        public async Task<Result<FFinformation, string>> GetInformationAsync(string sourcePath, string mimeType)
         {
-            var outputArguments = "-hide_banner -loglevel fatal -show_format -show_streams -show_error -print_format json";
+            var formatWhitelist = GetFormatWhitelist(mimeType);
+            if (formatWhitelist is null)
+            {
+                return Result<FFinformation, string>.ErrorResult($"MIME type \"{mimeType}\" is not supported.");
+            }
 
-            var result = await FFprocessAsync(GetFFprobePath(), inputStream, outputArguments);
+            var codecWhitelist = GetCodecWhitelist(formatWhitelist);
+            if (codecWhitelist is null)
+            {
+                return Result<FFinformation, string>.ErrorResult($"Format \"{formatWhitelist}\" is not supported.");
+            }
 
-            if (!result.Success)
+            var inputArgumentList = GetInputArgumentList(sourcePath, formatWhitelist, codecWhitelist);
+            var outputArgumentList = new List<string>() { "-show_entries", "format=format_name,duration:stream=index,codec_name,codec_type,width,height:stream_side_data=rotation", "-print_format", "json" };
+
+            var argumentList = new List<string>() { "-hide_banner", "-loglevel", "error" };
+            argumentList.AddRange(inputArgumentList);
+            argumentList.AddRange(outputArgumentList);
+
+            var ffprobePath = GetFFprobePath();
+            var result = await ExecuteAsync(ffprobePath, argumentList, InformationTimeout);
+            if (result.Success == false)
             {
                 return Result<FFinformation, string>.ErrorResult(result.Error);
             }
 
-            var ffinformation = new FFinformation();
-            using (var document = JsonDocument.Parse(result.Value))
+            var ffinformation = ParseInformation(result.Value);
+
+            return ffinformation;
+        }
+
+        public async Task<Status<string>> CreateVideoPreviewAsync(string sourcePath, string mimeType, string previewPath, int width, int height)
+        {
+            var outputArgumentList = new List<string>() { "-map", "0:v:0", "-frames:v", "1", "-filter:v", $"scale={width}:{height}" };
+
+            return await CreatePreviewAsync(sourcePath, mimeType, previewPath, outputArgumentList);
+        }
+
+        public async Task<Status<string>> CreateAudioPreviewAsync(string sourcePath, string mimeType, string previewPath, int width, int height)
+        {
+            var outputArgumentList = new List<string>() { "-filter_complex", $"aformat=sample_rates=4000:channel_layouts=mono,asetnsamples=n=65536:p=0,atrim=end_sample=14400000,showwavespic=s={width}x{height}:colors=000000", "-frames:v", "1" };
+
+            return await CreatePreviewAsync(sourcePath, mimeType, previewPath, outputArgumentList);
+        }
+
+        private async Task<Status<string>> CreatePreviewAsync(string sourcePath, string mimeType, string previewPath, List<string> outputArgumentList)
+        {
+            var formatWhitelist = GetFormatWhitelist(mimeType);
+            if (formatWhitelist is null)
             {
-                var ffinformationFormat = new FFinformationFormat();
-                var format = document.RootElement.GetProperty("format");
-                ffinformationFormat.Name = format.GetProperty("format_name").GetString();
-                ffinformationFormat.Duration = double.Parse(format.GetProperty("duration").GetString(), CultureInfo.InvariantCulture);
-                ffinformation.Format = ffinformationFormat;
-
-                var streamCollection = new List<FFinformationStream>();
-                foreach (var stream in document.RootElement.GetProperty("streams").EnumerateArray())
-                {
-                    var ffinformationStream = new FFinformationStream();
-                    ffinformationStream.Index = stream.GetProperty("index").GetInt32();
-                    ffinformationStream.CodecName = stream.GetProperty("codec_name").GetString();
-                    ffinformationStream.CodecType = stream.GetProperty("codec_type").GetString() switch
-                    {
-                        "video" => FFinformationStreamCodecType.Video,
-                        "audio" => FFinformationStreamCodecType.Audio,
-                        "data" => FFinformationStreamCodecType.Data,
-                        "subtitle" => FFinformationStreamCodecType.Subtitle,
-                        "attachment" => FFinformationStreamCodecType.Attachment,
-                        _ => FFinformationStreamCodecType.Unknown
-                    };
-                    if (stream.TryGetProperty("width", out JsonElement width))
-                    {
-                        ffinformationStream.Width = width.GetInt32();
-                    }
-                    if (stream.TryGetProperty("height", out JsonElement height))
-                    {
-                        ffinformationStream.Height = height.GetInt32();
-                    }
-                    streamCollection.Add(ffinformationStream);
-                }
-
-                ffinformation.StreamCollection = streamCollection;
+                return Status<string>.ErrorStatus($"MIME type \"{mimeType}\" is not supported.");
             }
 
-            return Result<FFinformation, string>.ValueResult(ffinformation);
+            var codecWhitelist = GetCodecWhitelist(formatWhitelist);
+            if (codecWhitelist is null)
+            {
+                return Status<string>.ErrorStatus($"Format whitelist \"{formatWhitelist}\" is not supported.");
+            }
+
+            var inputArgumentList = GetInputArgumentList(sourcePath, formatWhitelist, codecWhitelist);
+            var outputFileArgumentList = new List<string>() { "-f", "image2", "-c:v", "png", "-threads", "1", "-update", "1", previewPath };
+
+            var argumentList = new List<string>() { "-nostdin", "-hide_banner", "-loglevel", "error", "-filter_threads", "1" };
+            argumentList.AddRange(inputArgumentList);
+            argumentList.AddRange(outputArgumentList);
+            argumentList.AddRange(outputFileArgumentList);
+
+            var ffmpegPath = GetFFmpegPath();
+            var result = await ExecuteAsync(ffmpegPath, argumentList, PreviewTimeout);
+            if (result.Success == false)
+            {
+                return Status<string>.ErrorStatus(result.Error);
+            }
+
+            if (File.Exists(previewPath) == false)
+            {
+                return Status<string>.ErrorStatus("Preview was not created.");
+            }
+
+            return Status<string>.SuccessStatus();
         }
 
-        public async Task<Result<string, string>> FFprobeAsync(Stream inputStream, string outputArguments)
+        private static List<string> GetInputArgumentList(string sourcePath, string formatWhitelist, string codecWhitelist)
         {
-            return await FFprocessAsync(GetFFprobePath(), inputStream, outputArguments);
+            return new List<string>() { "-max_alloc", "1073741824", "-threads", "1", "-protocol_whitelist", "file", "-format_whitelist", formatWhitelist, "-codec_whitelist", codecWhitelist, "-i", sourcePath };
         }
 
-        public async Task<Result<string, string>> FFmpegAsync(Stream inputStream, string outputArguments)
+        private static string GetFormatWhitelist(string mimeType)
         {
-            return await FFprocessAsync(GetFFmpegPath(), inputStream, outputArguments);
+            return mimeType switch
+            {
+                "video/webm" => "matroska",
+                "audio/webm" => "matroska",
+                "video/mp4" => "mov",
+                "audio/mpeg" => "mp3",
+                "audio/flac" => "flac",
+                _ => null
+            };
         }
 
-        private async Task<Result<string, string>> FFprocessAsync(string fileName, Stream inputStream, string outputArguments)
+        private static string GetCodecWhitelist(string formatWhitelist)
+        {
+            return formatWhitelist switch
+            {
+                "matroska" => "vp8,vp9,av1,libdav1d,opus,vorbis,webvtt",
+                "mov" => "h264,hevc,vp9,av1,libdav1d,aac,mp3,mp3float,opus,flac,mjpeg,png,mov_text",
+                "mp3" => "mp3,mp3float,mjpeg,png",
+                "flac" => "flac,mjpeg,png",
+                _ => null
+            };
+        }
+
+        private static Result<FFinformation, string> ParseInformation(string json)
+        {
+            using (var document = JsonDocument.Parse(json))
+            {
+                if (document.RootElement.TryGetProperty("format", out JsonElement format) == false)
+                {
+                    return Result<FFinformation, string>.ErrorResult("Format is not available.");
+                }
+
+                if (format.TryGetProperty("duration", out JsonElement durationElement) == false ||
+                    double.TryParse(durationElement.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out double duration) == false ||
+                    double.IsFinite(duration) == false)
+                {
+                    return Result<FFinformation, string>.ErrorResult("Duration is not available.");
+                }
+
+                var streamCollection = new List<FFinformationStream>();
+                if (document.RootElement.TryGetProperty("streams", out JsonElement streams) == true)
+                {
+                    foreach (var stream in streams.EnumerateArray())
+                    {
+                        var ffinformationStream = ParseStream(stream);
+                        streamCollection.Add(ffinformationStream);
+                    }
+                }
+
+                var ffinformation = new FFinformation()
+                {
+                    Format = new FFinformationFormat()
+                    {
+                        Name = GetString(format, "format_name"),
+                        Duration = duration
+                    },
+                    StreamCollection = streamCollection.ToArray()
+                };
+
+                return Result<FFinformation, string>.ValueResult(ffinformation);
+            }
+        }
+
+        private static FFinformationStream ParseStream(JsonElement stream)
+        {
+            var width = GetInt32(stream, "width");
+            var height = GetInt32(stream, "height");
+
+            var isRotated = IsRotated(stream);
+
+            var ffinformationStream = new FFinformationStream()
+            {
+                Index = GetInt32(stream, "index"),
+                CodecName = GetString(stream, "codec_name"),
+                CodecType = GetString(stream, "codec_type") switch
+                {
+                    "video" => FFinformationStreamCodecType.Video,
+                    "audio" => FFinformationStreamCodecType.Audio,
+                    "data" => FFinformationStreamCodecType.Data,
+                    "subtitle" => FFinformationStreamCodecType.Subtitle,
+                    "attachment" => FFinformationStreamCodecType.Attachment,
+                    _ => FFinformationStreamCodecType.Unknown
+                },
+                Width = isRotated == true ? height : width,
+                Height = isRotated == true ? width : height
+            };
+
+            return ffinformationStream;
+        }
+
+        private static bool IsRotated(JsonElement stream)
+        {
+            if (stream.TryGetProperty("side_data_list", out JsonElement sideDataList) == false)
+            {
+                return false;
+            }
+
+            foreach (var sideData in sideDataList.EnumerateArray())
+            {
+                if (sideData.TryGetProperty("rotation", out JsonElement rotation) == true && rotation.ValueKind == JsonValueKind.Number)
+                {
+                    var rotationDegrees = Math.Round(rotation.GetDouble());
+                    return Math.Abs(rotationDegrees) % 180 == 90;
+                }
+            }
+
+            return false;
+        }
+
+        private static int GetInt32(JsonElement element, string name)
+        {
+            return element.TryGetProperty(name, out JsonElement value) == true ? value.GetInt32() : 0;
+        }
+
+        private static string GetString(JsonElement element, string name)
+        {
+            return element.TryGetProperty(name, out JsonElement value) == true ? value.GetString() : "";
+        }
+
+        private static async Task<string> ReadTextAsync(TextReader textReader, int lengthMaximum)
+        {
+            var stringBuilder = new StringBuilder();
+            var bufferCharArray = new char[1024];
+
+            int readLength;
+            do
+            {
+                readLength = await textReader.ReadAsync(bufferCharArray);
+                stringBuilder.Append(bufferCharArray, 0, Math.Min(readLength, lengthMaximum - stringBuilder.Length));
+            }
+            while (readLength > 0);
+
+            return stringBuilder.ToString();
+        }
+
+        private async Task<Result<string, string>> ExecuteAsync(string fileName, List<string> argumentList, TimeSpan timeout)
         {
             using (var process = new Process())
             {
                 process.StartInfo.FileName = fileName;
-
-                // In future can be used named pipe https://github.com/dotnet/runtime/issues/28979
-                // process.StartInfo.Arguments = $"-i pipe:{Guid.NewGuid} {outputArguments}";
-
-                process.StartInfo.Arguments = $"-i - {outputArguments}";
                 process.StartInfo.UseShellExecute = false;
-                process.StartInfo.RedirectStandardInput = true;
                 process.StartInfo.RedirectStandardOutput = true;
                 process.StartInfo.RedirectStandardError = true;
+                process.StartInfo.StandardOutputEncoding = Encoding.UTF8;
+                process.StartInfo.StandardErrorEncoding = Encoding.UTF8;
                 process.StartInfo.CreateNoWindow = true;
-                process.EnableRaisingEvents = true;
 
-                var outputBuilder = new StringBuilder();
-                var outputCloseEvent = new TaskCompletionSource<bool>();
-
-                process.OutputDataReceived += (s, e) =>
+                if (OperatingSystem.IsWindows() || OperatingSystem.IsLinux())
                 {
-                    if (e.Data == null)
-                    {
-                        outputCloseEvent.SetResult(true);
-                    }
-                    else
-                    {
-                        outputBuilder.AppendLine(e.Data);
-                    }
-                };
+                    process.StartInfo.KillOnParentExit = true;
+                }
 
-                var errorBuilder = new StringBuilder();
-                var errorCloseEvent = new TaskCompletionSource<bool>();
-
-                process.ErrorDataReceived += (s, e) =>
+                foreach (var argument in argumentList)
                 {
-                    if (e.Data == null)
-                    {
-                        errorCloseEvent.SetResult(true);
-                    }
-                    else
-                    {
-                        errorBuilder.AppendLine(e.Data);
-                    }
-                };
-
-                var isStarted = false;
+                    process.StartInfo.ArgumentList.Add(argument);
+                }
 
                 try
                 {
-                    isStarted = process.Start();
+                    process.Start();
                 }
                 catch (Exception exception)
                 {
-                    _logger.LogWarning(exception, "Exception occurred during {0} method with {1}.", nameof(FFprocessAsync), fileName);
-
-                    isStarted = false;
+                    throw new Exception($"FFtool process \"{fileName}\" did not start.", exception);
                 }
 
-                if (!isStarted)
-                {
-                    throw new Exception("FFtool process did not start.");
-                }
+                var outputTask = ReadTextAsync(process.StandardOutput, 1_048_576);
+                var errorTask = ReadTextAsync(process.StandardError, 4_096);
 
-                process.BeginOutputReadLine();
-                process.BeginErrorReadLine();
+                var isTimeout = false;
 
-                try
+                using (var cancellationTokenSource = new CancellationTokenSource(timeout))
                 {
-                    using (var binaryReader = new BinaryReader(inputStream))
-                    using (var binaryWriter = new BinaryWriter(process.StandardInput.BaseStream))
+                    try
                     {
-                        byte[] buffer = new byte[1024];
-                        int readSize = binaryReader.Read(buffer, 0, buffer.Length);
-
-                        while (readSize != 0 && !process.HasExited)
-                        {
-                            binaryWriter.Write(buffer, 0, readSize);
-                            binaryWriter.Flush();
-                            readSize = binaryReader.Read(buffer, 0, buffer.Length);
-                        }
-
-                        binaryWriter.Close();
-                        binaryReader.Close();
-
-                        process.StandardInput.BaseStream.Close();
+                        await process.WaitForExitAsync(cancellationTokenSource.Token);
                     }
-                }
-                catch (Exception exception)
-                {
-                    _logger.LogError(exception, "Exception occurred during {0} method with {1}.", nameof(FFprocessAsync), fileName);
-
-                    // Linux produces "Broken Pipe" exception, but it seems working, when is ignored.
-                    // As long as the problem is not solved, the exception in Linux will be discarded.
-                    if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                    catch (OperationCanceledException)
                     {
-                        throw;
+                        isTimeout = true;
+                        process.Kill(true);
+                        await process.WaitForExitAsync();
                     }
                 }
 
-                await process.WaitForExitAsync();
+                var output = await outputTask;
+                var error = await errorTask;
 
-                await Task.WhenAll(outputCloseEvent.Task, errorCloseEvent.Task);
-
-                if (errorBuilder.Length > 0)
+                if (isTimeout == true)
                 {
-                    return Result<string, string>.ErrorResult(errorBuilder.ToString());
+                    _logger.LogWarning("FFtool process \"{FileName}\" was killed after {Timeout}.", fileName, timeout);
+                    return Result<string, string>.ErrorResult("Process timed out.");
                 }
 
-                return Result<string, string>.ValueResult(outputBuilder.ToString());
+                if (process.ExitCode != 0)
+                {
+                    return Result<string, string>.ErrorResult($"Process exited with {process.ExitCode} code. {error}");
+                }
+
+                if (output.Length == 1_048_576)
+                {
+                    return Result<string, string>.ErrorResult("Process output is too long.");
+                }
+
+                return Result<string, string>.ValueResult(output);
             }
         }
 
         private string GetFFprobePath()
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            {
-                return _hostEnvironment.ContentRootPath + @"/Assets/FFprobe/ffprobe-win-64.exe";
-            }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-            {
-                return _hostEnvironment.ContentRootPath + @"/Assets/FFprobe/ffprobe-linux-64";
-            }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-            {
-                return _hostEnvironment.ContentRootPath + @"/Assets/FFprobe/ffprobe-osx-64";
-            }
-            throw new NotSupportedException($@"OS platform is not supported");
+            var platformFileName = GetPlatformFileName();
+            return $"{_hostEnvironment.ContentRootPath}/Assets/FFprobe/ffprobe-{platformFileName}";
         }
 
         private string GetFFmpegPath()
         {
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            var platformFileName = GetPlatformFileName();
+            return $"{_hostEnvironment.ContentRootPath}/Assets/FFmpeg/ffmpeg-{platformFileName}";
+        }
+
+        private static string GetPlatformFileName()
+        {
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows) == true)
             {
-                return _hostEnvironment.ContentRootPath + @"/Assets/FFmpeg/ffmpeg-win-64.exe";
+                return "win-64.exe";
             }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) == true)
             {
-                return _hostEnvironment.ContentRootPath + @"/Assets/FFmpeg/ffmpeg-linux-64";
+                return "linux-64";
             }
-            else if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
+
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX) == true)
             {
-                return _hostEnvironment.ContentRootPath + @"/Assets/FFmpeg/ffmpeg-osx-64";
+                return "osx-64";
             }
-            throw new NotSupportedException($@"OS platform is not supported");
+
+            throw new NotSupportedException("OS platform is not supported");
         }
     }
 }

@@ -1,0 +1,28 @@
+@inherits WillBoard.Web.Rendering.RazorView<Post>
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Core.Entities
+@using WillBoard.Core.Extensions
+@using WillBoard.Web.Extensions
+@using WillBoard.Core.Interfaces.Services
+@using WillBoard.Core.Managers
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _localizationService = GetRequiredService<ILocalizationService>();
+    var permissionBoardView = _accountManager.CheckPermission(Model.BoardId, a => a.PermissionBoardView);
+}
+
+@foreach (var incomingPostMention in Model.IncomingPostMentionCollection)
+{
+    if (incomingPostMention.Active == true)
+    {
+        if (incomingPostMention.OutcomingBoardId == Model.BoardId)
+        {
+            <a class="incoming-post-mention" data-boardid="@incomingPostMention.OutcomingBoardId" data-postid="@incomingPostMention.OutcomingPostId" href="@_linkGenerator.GetPathToClassicThread(incomingPostMention.OutcomingBoardId, incomingPostMention.OutcomingThreadId, incomingPostMention.OutcomingPostId, AnchorType.Default, inspection: permissionBoardView)">&gt;&gt;@incomingPostMention.OutcomingPostId</a>
+        }
+        else
+        {
+            <a class="incoming-post-mention" data-boardid="@incomingPostMention.OutcomingBoardId" data-postid="@incomingPostMention.OutcomingPostId" href="@_linkGenerator.GetPathToClassicThread(incomingPostMention.OutcomingBoardId, incomingPostMention.OutcomingThreadId, incomingPostMention.OutcomingPostId, AnchorType.Default, inspection: permissionBoardView)">&gt;&gt;&gt;@incomingPostMention.OutcomingBoardId/@incomingPostMention.OutcomingPostId</a>
+        }
+    }
+}

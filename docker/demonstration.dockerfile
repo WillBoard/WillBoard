@@ -19,7 +19,7 @@ RUN mariadb-install-db --user=mysql --datadir=/var/lib/mysql
 
 RUN install --directory --owner=mysql --group=mysql /run/mysqld
 
-COPY scripts/MySQL_Initialization.txt /tmp/database-initialization.sql
+COPY scripts/MySQL_Initialization.sql /tmp/database-initialization.sql
 RUN mariadbd --user=mysql --datadir=/var/lib/mysql --bootstrap < /tmp/database-initialization.sql
 
 WORKDIR /willboard
@@ -42,6 +42,9 @@ COPY <<EOF configuration.json
     "cache": {
         "type": "Memory",
         "configurationString": ""
+    },
+    "storage": {
+        "type": "Instance"
     },
     "administration": {
         "verificationType": "None",

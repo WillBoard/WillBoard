@@ -6,17 +6,17 @@ namespace WillBoard.Application
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddApplication(this IServiceCollection services)
+        public static IServiceCollection AddApplication(this IServiceCollection serviceCollection)
         {
-            services.AddMediator(options =>
+            serviceCollection.AddMediator(options =>
             {
                 options.Namespace = "WillBoard.Mediator";
                 options.ServiceLifetime = ServiceLifetime.Transient;
             });
 
-            services.AddTransient(typeof(IPipelineBehavior<,>), typeof(PerformanceBehavior<,>));
+            serviceCollection.AddTransient(typeof(IPipelineBehavior<,>), typeof(PerformanceBehavior<,>));
 
-            return services;
+            return serviceCollection;
         }
     }
 }

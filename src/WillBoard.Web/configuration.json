@@ -1,21 +1,24 @@
 {
-    "logger": {
-        "level": "Information",
-        "filterCollection": {
-            "Microsoft": "Warning"
-        }
-    },
-    "database": {
-        "type": "MySQL",
-        "connectionString": ""
-    },
-    "cache": {
-        "type": "Memory",
-        "configurationString": ""
-    },
-    "administration": {
-        "verificationType": "None",
-        "verificationPublicKey": "",
-        "verificationSecretKey": ""
+  "logger": {
+    "level": "Information",
+    "filterCollection": {
+      "Microsoft": "Warning"
     }
+  },
+  "database": {
+    "type": "MySQL",
+    "connectionString": ""
+  },
+  "cache": {
+    "type": "Memory",
+    "configurationString": ""
+  },
+  "storage": {
+    "type": "Instance"
+  },
+  "administration": {
+    "verificationType": "None",
+    "verificationPublicKey": "",
+    "verificationSecretKey": ""
+  }
 }

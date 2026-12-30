@@ -16,17 +16,17 @@ namespace WillBoard.Core.Interfaces.Repositories
         Task<Post> ReadAsync(string boardId, int postId, IDbConnection dbConnection, IDbTransaction transaction);
         Task<Post> ReadThreadLastByIpAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber);
         Task<Post> ReadReplyLastByIpAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber);
-        Task<Post> ReadReplyLastByIpAndThreadIdAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber);
+        Task<Post> ReadReplyLastByIpAndThreadIdAsync(string boardId, int threadId, IpVersion ipVersion, UInt128 ipNumber);
         Task<Post> ReadReplyUserIdAsync(string boardId, int threadId, IpVersion ipVersion, UInt128 ipNumber);
-        Task<Post> ReadByFileHashAsync(string boardId, byte[] fileHash);
+        Task<Post> ReadByFileHashAsync(string boardId, byte[] fileHashByteArray);
 
         Task<IEnumerable<Post>> ReadThreadReplyCollectionAsync(string boardId, int threadId);
         Task<IEnumerable<Post>> ReadUnmarkedExcessiveThreadCollectionAsync(string boardId, int threadSkip);
-        Task<IEnumerable<Post>> ReadExpiredExcessiveCollectionAsync(string boardId, int threadExcessiveTimeMax);
-        Task<IEnumerable<Post>> ReadUnanonymizedCollectionAsync(string boardId, int anonymizationTimeMax);
+        Task<IEnumerable<Post>> ReadExpiredExcessiveCollectionAsync(string boardId, int threadExcessiveTimeMaximum);
+        Task<IEnumerable<Post>> ReadUnanonymizedCollectionAsync(string boardId, int anonymizationTimeMaximum);
 
         Task UpdateAsync(Post post);
-        Task UpdateFileDeleted(string boardId, int threadId, bool fileDeleted);
+        Task UpdateFileDeletedAsync(string boardId, int postId, bool fileDeleted);
         Task UpdateExcessiveAsync(string boardId, int threadId, DateTime? excessive);
         Task UpdateReplyLockAsync(string boardId, int threadId, bool replyLock);
         Task UpdateBumpLockAsync(string boardId, int threadId, bool bumpLock);

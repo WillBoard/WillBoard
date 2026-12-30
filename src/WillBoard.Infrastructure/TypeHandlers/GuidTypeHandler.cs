@@ -12,15 +12,15 @@ namespace WillBoard.Infrastructure.TypeHandlers
     {
         public override Guid Parse(object value)
         {
-            var guid = NetworkByteOrder.ReadUuid((byte[])value);
+            var guid = NetworkByteOrderUtility.ReadUuid((byte[])value);
             return guid;
         }
 
         public override void SetValue(IDbDataParameter parameter, Guid value)
         {
-            byte[] guid = new byte[16];
-            NetworkByteOrder.WriteUuid(guid, value);
-            parameter.Value = guid;
+            byte[] guidByteArray = new byte[16];
+            NetworkByteOrderUtility.WriteUuid(guidByteArray, value);
+            parameter.Value = guidByteArray;
         }
     }
 }

@@ -1,0 +1,45 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using WillBoard.Application.Handlers.Board.Presentation.View.Queries.GetClassicThread
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Interfaces.Services
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _boardManager = GetRequiredService<BoardManager>();
+    var _localizationService = GetRequiredService<ILocalizationService>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardPresentationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetClassicThreadViewModel>();
+    var board = _boardManager.GetBoard();
+    _viewModelManager.SetLayoutViewModel(new BoardPresentationLayoutViewModel()
+    {
+        Title = $"/{board.BoardId}/ - {board.Name}",
+        BoardViewType = BoardViewType.ClassicThread,
+        BoardSynchronization = true
+    });
+}
+
+<header>
+    @await PartialAsync("/Views/Shared/Header/BoardInformation.cshtml", pageViewModel)
+    @await PartialAsync("/Views/Shared/Header/FormPost.cshtml", new FormPostViewModel()
+    {
+        BoardViewType = BoardViewType.ClassicThread,
+        Verification = pageViewModel.Verification,
+        ThreadId = pageViewModel.Thread.PostId
+    })
+</header>
+
+<main class="classic">
+    @await PartialAsync("/Views/Shared/Main/ClassicThread.cshtml", new ThreadViewModel()
+    {
+        BoardViewType = BoardViewType.ClassicThread,
+        Thread = pageViewModel.Thread,
+        ReplyCollection = pageViewModel.ReplyCollection
+    })
+</main>
+
+<footer>
+    @await PartialAsync("/Views/Shared/Footer/BoardFooter.cshtml")
+    @await PartialAsync("/Views/Shared/Footer/ApplicationFooter.cshtml")
+</footer>

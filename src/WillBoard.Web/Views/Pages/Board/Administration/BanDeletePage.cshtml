@@ -1,0 +1,33 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Administration.View.Commands.DeleteBan
+@using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetDeleteBan
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetDeleteBanViewModel>();
+    _viewModelManager.SetLayoutViewModel(new BoardAdministrationLayoutViewModel()
+    {
+        Title = "Board - Administration - Ban Delete"
+    });
+}
+
+<main>
+    <article>
+        <header>Board - Administration - Ban Delete</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(DeleteBanCommandHandlerRequest.BoardId)" value="@pageViewModel.Ban.BoardId" autocomplete="off">
+                <input type="hidden" name="@nameof(DeleteBanCommandHandlerRequest.BanId)" value="@pageViewModel.Ban.BanId" autocomplete="off">
+                <p><button type="submit">Delete @pageViewModel.Ban.BanId</button></p>
+            </form>
+        </section>
+    </article>
+</main>

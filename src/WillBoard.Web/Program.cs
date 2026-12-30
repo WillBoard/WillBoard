@@ -5,9 +5,7 @@ using Dapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpOverrides;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Infrastructure;
-using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -17,18 +15,17 @@ using WillBoard.Core.Interfaces.Services;
 using WillBoard.Core.Managers;
 using WillBoard.Core.Services;
 using WillBoard.Infrastructure;
-using WillBoard.Infrastructure.Services;
 using WillBoard.Infrastructure.Services.Instance;
 using WillBoard.Infrastructure.TypeHandlers;
+using WillBoard.Web.Extensions;
 using WillBoard.Web.Middlewares;
-using WillBoard.Web.Providers;
 using WillBoard.Web.Services;
 
 namespace WillBoard.Web
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static void Main(string[] argumentArray)
         {
             try
             {
@@ -45,7 +42,7 @@ namespace WillBoard.Web
 
                 var webApplicationOptions = new WebApplicationOptions()
                 {
-                    Args = args,
+                    Args = argumentArray,
                     ContentRootPath = Directory.GetCurrentDirectory(),
                     WebRootPath = "wwwroot"
                 };
@@ -93,19 +90,15 @@ namespace WillBoard.Web
 
                 webApplicationBuilder.Services.AddApplication();
 
-                webApplicationBuilder.Services.AddMvcCore(options => options.ModelMetadataDetailsProviders.Add(new StringMetadataProvider()))
-                    .AddRazorViewEngine();
-
-                // For render ViewResult from middleware
-                // eg. context.RequestServices.GetService<IActionResultExecutor<ViewResult>>();
-                webApplicationBuilder.Services.AddSingleton<IActionResultExecutor<ViewResult>, ViewResultExecutor>();
-
-                webApplicationBuilder.Services.AddSingleton<JsonService>();
-
+                webApplicationBuilder.Services.AddSingleton<ApiService>();
                 webApplicationBuilder.Services.AddScoped<ViewService>();
-
                 webApplicationBuilder.Services.AddScoped<ErrorService>();
+                webApplicationBuilder.Services.AddScoped<AuthenticationService>();
+                webApplicationBuilder.Services.AddScoped<BoardAccessService>();
+                webApplicationBuilder.Services.AddScoped<ViewModelManager>();
 
+                webApplicationBuilder.Services.AddRouting();
+                webApplicationBuilder.Services.Configure<RouteOptions>(options => options.AddRouteConstraints());
                 webApplicationBuilder.Services.Configure<ForwardedHeadersOptions>(options =>
                 {
                     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
@@ -115,7 +108,7 @@ namespace WillBoard.Web
 
                 webApplication.UseForwardedHeaders();
 
-                if (webApplication.Environment.IsDevelopment())
+                if (webApplication.Environment.IsDevelopment() == true)
                 {
                     webApplication.UseDeveloperExceptionPage();
                     webApplication.UseStatusCodePages();
@@ -136,7 +129,15 @@ namespace WillBoard.Web
 
                 webApplication.UseMiddleware<IpNumberMiddleware>();
 
-                Routing.Register(webApplication);
+                Routings.System.Presentation.ViewRouting.Register(webApplication);
+                Routings.System.Identification.ViewRouting.Register(webApplication);
+                Routings.System.Administration.ViewRouting.Register(webApplication);
+
+                Routings.Board.Presentation.ApiRouting.Register(webApplication);
+                Routings.Board.Presentation.ViewRouting.Register(webApplication);
+                Routings.Board.Administration.ViewRouting.Register(webApplication);
+                Routings.Board.Inspection.ApiRouting.Register(webApplication);
+                Routings.Board.Inspection.ViewRouting.Register(webApplication);
 
                 webApplication.Run();
             }

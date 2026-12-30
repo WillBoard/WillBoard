@@ -6,7 +6,7 @@ namespace WillBoard.Core.Extensions
 {
     public static class IpAddressExtension
     {
-        public static IpVersion CheckIpVersion(this IPAddress ipAddress)
+        public static IpVersion GetIpVersion(this IPAddress ipAddress)
         {
             switch (ipAddress.AddressFamily)
             {

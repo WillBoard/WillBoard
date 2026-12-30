@@ -11,10 +11,10 @@ namespace WillBoard.Core.Exceptions
         {
         }
 
-        public ErrorException(int status, string name)
+        public ErrorException(int status, string code)
         {
             Status = status;
-            Code = name;
+            Code = code;
         }
 
         public ErrorException(int status, string code, string message) : base(message)

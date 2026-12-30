@@ -28,7 +28,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<Ban> GetSystemAsync(Guid banId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_System_{banId}", out Ban ban))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_System_{banId}", out Ban ban) == true)
             {
                 return ban;
             }
@@ -36,10 +36,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetSystem_{banId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_System_{banId}", out ban))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_System_{banId}", out ban) == true)
                     {
                         return ban;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetBanCancellationTokenSource("Cache_GetSystem");
 
                     ban = await _banRepository.ReadSystemAsync(banId);
 
@@ -49,7 +51,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(15)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetBanCancellationTokenSource("Cache_GetSystem");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Ban)}_System_{banId}", ban, memoryCacheEntryOptions);
@@ -61,7 +62,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveSystemAsync(Guid banId)
         {
-            _memoryCache.Remove($"{nameof(Ban)}_System_{banId}");
+            using (await _lockManager.GetBanLockAsync($"Cache_GetSystem_{banId}"))
+            {
+                _memoryCache.Remove($"{nameof(Ban)}_System_{banId}");
+            }
         }
 
         public async Task PurgeSystemAsync()
@@ -71,7 +75,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Ban>> GetSystemUnexpiredCollectionAsync(IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out IEnumerable<Ban> banCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out IEnumerable<Ban> banCollection) == true)
             {
                 return banCollection;
             }
@@ -79,10 +83,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetSystemUnexpiredCollection_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out banCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", out banCollection) == true)
                     {
                         return banCollection;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetBanCancellationTokenSource("Cache_GetSystemUnexpiredCollection");
 
                     banCollection = await _banRepository.ReadSystemUnexpiredCollectionAsync(ipVersion, ipNumber);
 
@@ -92,7 +98,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddHours(6)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetBanCancellationTokenSource("Cache_GetSystemUnexpiredCollection");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Ban)}_SystemUnexpiredCollection_{ipVersion}_{ipNumber}", banCollection, memoryCacheEntryOptions);
@@ -109,7 +114,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Ban>> GetSystemCollectionAsync(int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCollection_{skip}_{take}", out IEnumerable<Ban> banCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCollection_{skip}_{take}", out IEnumerable<Ban> banCollection) == true)
             {
                 return banCollection;
             }
@@ -117,10 +122,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetSystemCollection_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCollection_{skip}_{take}", out banCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCollection_{skip}_{take}", out banCollection) == true)
                     {
                         return banCollection;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetBanCancellationTokenSource("Cache_GetSystemCollection");
 
                     banCollection = await _banRepository.ReadSystemCollectionAsync(skip, take);
 
@@ -130,7 +137,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(5)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetBanCancellationTokenSource("Cache_GetSystemCollection");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Ban)}_SystemCollection_{skip}_{take}", banCollection, memoryCacheEntryOptions);
@@ -147,15 +153,15 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetSystemCountAsync()
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCount", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCount", out int count) == true)
             {
                 return count;
             }
             else
             {
-                using (await _lockManager.GetBanLockAsync($"Cache_GetSystemCount"))
+                using (await _lockManager.GetBanLockAsync("Cache_GetSystemCount"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCount", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_SystemCount", out count) == true)
                     {
                         return count;
                     }
@@ -175,12 +181,15 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveSystemCountAsync()
         {
-            _memoryCache.Remove($"{nameof(Ban)}_SystemCount");
+            using (await _lockManager.GetBanLockAsync("Cache_GetSystemCount"))
+            {
+                _memoryCache.Remove($"{nameof(Ban)}_SystemCount");
+            }
         }
 
         public async Task<Ban> GetBoardAsync(string boardId, Guid banId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_Board_{boardId}_{banId}", out Ban ban))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_Board_{boardId}_{banId}", out Ban ban) == true)
             {
                 return ban;
             }
@@ -188,10 +197,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetBoard_{boardId}_{banId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_Board_{boardId}_{banId}", out ban))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_Board_{boardId}_{banId}", out ban) == true)
                     {
                         return ban;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetBanCancellationTokenSource($"Cache_GetBoard_{boardId}");
 
                     ban = await _banRepository.ReadBoardAsync(boardId, banId);
 
@@ -201,7 +212,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(15)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetBanCancellationTokenSource($"Cache_GetBoard_{boardId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Ban)}_Board_{boardId}_{banId}", ban, memoryCacheEntryOptions);
@@ -213,7 +223,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveBoardAsync(string boardId, Guid banId)
         {
-            _memoryCache.Remove($"{nameof(Ban)}_Board_{boardId}_{banId}");
+            using (await _lockManager.GetBanLockAsync($"Cache_GetBoard_{boardId}_{banId}"))
+            {
+                _memoryCache.Remove($"{nameof(Ban)}_Board_{boardId}_{banId}");
+            }
         }
 
         public async Task PurgeBoardAsync(string boardId)
@@ -223,7 +236,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Ban>> GetBoardUnexpiredCollectionAsync(string boardId, IpVersion ipVersion, UInt128 ipNumber)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out IEnumerable<Ban> banCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out IEnumerable<Ban> banCollection) == true)
             {
                 return banCollection;
             }
@@ -231,10 +244,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetBoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out banCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", out banCollection) == true)
                     {
                         return banCollection;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetBanCancellationTokenSource($"Cache_GetBoardUnexpiredCollection_{boardId}");
 
                     banCollection = await _banRepository.ReadBoardUnexpiredCollectionAsync(boardId, ipVersion, ipNumber);
 
@@ -244,7 +259,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddHours(6)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetBanCancellationTokenSource($"Cache_GetBoardUnexpiredCollection_{boardId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Ban)}_BoardUnexpiredCollection_{boardId}_{ipVersion}_{ipNumber}", banCollection, memoryCacheEntryOptions);
@@ -261,7 +275,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Ban>> GetBoardCollectionAsync(string boardId, int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Ban> banCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Ban> banCollection) == true)
             {
                 return banCollection;
             }
@@ -269,10 +283,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetBoardCollection_{boardId}_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCollection_{boardId}_{skip}_{take}", out banCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCollection_{boardId}_{skip}_{take}", out banCollection) == true)
                     {
                         return banCollection;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetBanCancellationTokenSource($"Cache_GetBoardCollection_{boardId}");
 
                     banCollection = await _banRepository.ReadBoardCollectionAsync(boardId, skip, take);
 
@@ -282,7 +298,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(5)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetBanCancellationTokenSource($"Cache_GetBoardCollection_{boardId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Ban)}_BoardCollection_{boardId}_{skip}_{take}", banCollection, memoryCacheEntryOptions);
@@ -299,7 +314,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetBoardCountAsync(string boardId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCount_{boardId}", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCount_{boardId}", out int count) == true)
             {
                 return count;
             }
@@ -307,7 +322,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetBanLockAsync($"Cache_GetBoardCount_{boardId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCount_{boardId}", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Ban)}_BoardCount_{boardId}", out count) == true)
                     {
                         return count;
                     }
@@ -327,7 +342,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveBoardCountAsync(string boardId)
         {
-            _memoryCache.Remove($"{nameof(Ban)}_BoardCount_{boardId}");
+            using (await _lockManager.GetBanLockAsync($"Cache_GetBoardCount_{boardId}"))
+            {
+                _memoryCache.Remove($"{nameof(Ban)}_BoardCount_{boardId}");
+            }
         }
     }
 }

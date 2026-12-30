@@ -21,17 +21,17 @@ namespace WillBoard.Web.Middlewares
             var ipAddress = context.Connection.RemoteIpAddress;
             ipManager.SetIpAddress(ipAddress);
 
-            var ipVersion = ipAddress.CheckIpVersion();
+            var ipVersion = ipAddress.GetIpVersion();
             ipManager.SetIpVersion(ipVersion);
 
             switch (ipVersion)
             {
                 case IpVersion.IpVersion4:
-                    ipManager.SetIpNumber(IpConversion.IpVersion4AddressToIpVersion4Number(ipAddress));
+                    ipManager.SetIpNumber(IpConversionUtility.IpVersion4AddressToIpVersion4Number(ipAddress));
                     break;
 
                 case IpVersion.IpVersion6:
-                    ipManager.SetIpNumber(IpConversion.IpVersion6AddressToIpVersion6Number(ipAddress));
+                    ipManager.SetIpNumber(IpConversionUtility.IpVersion6AddressToIpVersion6Number(ipAddress));
                     break;
             }
 

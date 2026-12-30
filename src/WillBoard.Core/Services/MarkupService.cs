@@ -13,16 +13,9 @@ namespace WillBoard.Core.Services
         {
         }
 
-        private string MarkupStaticEscape(string text)
-        {
-            text = Regex.Replace(text, @"(\`|\*|\/|\-|_|\#)", @"\$1");
-            text = Regex.Replace(text, @"(\&gt\;)", @"\&gt;");
-            return text;
-        }
-
         public string MarkupStaticEncode(string input)
         {
-            if (string.IsNullOrEmpty(input))
+            if (string.IsNullOrEmpty(input) == true)
             {
                 return input;
             }
@@ -32,15 +25,15 @@ namespace WillBoard.Core.Services
             // <code>
             input = Regex.Replace(input, @"(?<!\\)\`\`(.+?)\`\`", match =>
             {
-                return $@"<code>{MarkupStaticEscape(match.Groups[1].Value)}</code>";
+                return $"<code>{MarkupStaticEscape(match.Groups[1].Value)}</code>";
             }, RegexOptions.Singleline | RegexOptions.Compiled);
 
             // <a href=""></a>
-            input = Regex.Replace(input, @"(([a-zA-Z]+)(:\/\/(\.)?)[^\s\.]+\.[^\s]{2,})", match =>
+            input = Regex.Replace(input, @"((http|https)(:\/\/(\.)?)[^\s\.]+\.[^\s]{2,})", match =>
             {
                 string address = MarkupStaticEscape(match.Groups[1].Value);
-                return $@"<a href='{address}' rel='noopener noreferrer' target='_blank'>{address}</a>";
-            }, RegexOptions.Singleline | RegexOptions.Compiled);
+                return $"<a href='{address}' rel='noopener noreferrer' target='_blank'>{address}</a>";
+            }, RegexOptions.Singleline | RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
             // <strong> <em> <s> <u> <mark>
             input = Regex.Replace(input, @"(?<!\\)\*\*((?:(?!<code>|<\/code>).)+?)\*\*", "<strong>$1</strong>", RegexOptions.Singleline | RegexOptions.Compiled);
@@ -50,9 +43,9 @@ namespace WillBoard.Core.Services
             input = Regex.Replace(input, @"(?<!\\)\#\#((?:(?!<code>|<\/code>).)+?)\#\#", "<mark>$1</mark>", RegexOptions.Singleline | RegexOptions.Compiled);
 
             // >>
-            input = Regex.Replace(input, @"(?<!\\)\&gt\;\&gt\;([1-9][0-9]*)(\<br\>|\n)?", match =>
+            input = Regex.Replace(input, @"(?<!\\)\&gt\;\&gt\;([1-9][0-9]*)", match =>
             {
-                return $@">>{match.Groups[1].Value}";
+                return $">>{match.Groups[1].Value}";
             }, RegexOptions.Singleline | RegexOptions.Compiled);
 
             // >
@@ -78,12 +71,12 @@ namespace WillBoard.Core.Services
         {
             input = Regex.Replace(input, @"\>\>([1-9][0-9]*)", match =>
             {
-                if (int.TryParse(match.Groups[1].Value, out int outcomingPostMentionPostId))
+                if (int.TryParse(match.Groups[1].Value, out int outcomingPostMentionPostId) == true)
                 {
-                    var outcomingPostMention = outcomingPostMentionCollection.FirstOrDefault(e => e.IncomingBoardId == boardId && e.IncomingPostId == outcomingPostMentionPostId && e.Active);
-                    if (outcomingPostMention != null)
+                    var outcomingPostMention = outcomingPostMentionCollection.FirstOrDefault(pm => pm.IncomingBoardId == boardId && pm.IncomingPostId == outcomingPostMentionPostId && pm.Active == true);
+                    if (outcomingPostMention is not null)
                     {
-                        return $@"<a class=""outcoming-post-mention"" data-boardid=""{outcomingPostMention.IncomingBoardId}"" data-postid=""{outcomingPostMention.IncomingPostId}"" href=""/{outcomingPostMention.IncomingBoardId}/thread/{(outcomingPostMention.IncomingThreadId == null ? outcomingPostMention.IncomingPostId : outcomingPostMention.IncomingThreadId)}#{outcomingPostMention.IncomingPostId}"">>>{outcomingPostMention.IncomingPostId}</a>";
+                        return $@"<a class=""outcoming-post-mention"" data-boardid=""{outcomingPostMention.IncomingBoardId}"" data-postid=""{outcomingPostMention.IncomingPostId}"" href=""/{outcomingPostMention.IncomingBoardId}/thread/{(outcomingPostMention.IncomingThreadId is null ? outcomingPostMention.IncomingPostId : outcomingPostMention.IncomingThreadId)}#{outcomingPostMention.IncomingPostId}"">>>{outcomingPostMention.IncomingPostId}</a>";
                     }
                 }
                 return $@"<a class=""outcoming-post-mention"" data-boardid=""{boardId}"" data-postid=""{match.Groups[1].Value}"">>>{match.Groups[1].Value}</a>";
@@ -94,16 +87,16 @@ namespace WillBoard.Core.Services
 
         public string MarkupStaticCustomEncode(string input, MarkupCustom[] markupCustomCollection)
         {
-            if (string.IsNullOrEmpty(input))
+            if (string.IsNullOrEmpty(input) == true)
             {
                 return input;
             }
 
             try
             {
-                foreach (var markup in markupCustomCollection)
+                foreach (var markupCustom in markupCustomCollection)
                 {
-                    input = Regex.Replace(input, markup.Pattern, markup.Replacement);
+                    input = Regex.Replace(input, markupCustom.Pattern, markupCustom.Replacement);
                 }
             }
             catch
@@ -115,16 +108,16 @@ namespace WillBoard.Core.Services
 
         public string MarkupDynamicCustomEncode(string input, MarkupCustom[] markupCustomCollection)
         {
-            if (string.IsNullOrEmpty(input))
+            if (string.IsNullOrEmpty(input) == true)
             {
                 return input;
             }
 
             try
             {
-                foreach (var markup in markupCustomCollection)
+                foreach (var markupCustom in markupCustomCollection)
                 {
-                    input = Regex.Replace(input, markup.Pattern, markup.Replacement);
+                    input = Regex.Replace(input, markupCustom.Pattern, markupCustom.Replacement);
                 }
             }
             catch
@@ -132,6 +125,13 @@ namespace WillBoard.Core.Services
             }
 
             return input;
+        }
+
+        private string MarkupStaticEscape(string text)
+        {
+            text = Regex.Replace(text, @"(\`|\*|\/|\-|_|\#)", @"\$1");
+            text = Regex.Replace(text, @"(\&gt\;)", @"\&gt;");
+            return text;
         }
     }
 }

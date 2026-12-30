@@ -56,7 +56,11 @@ namespace WillBoard.Infrastructure.Repositories.MySql
                 var sql = "SELECT ba.*, b.* FROM `BanAppeal` ba INNER JOIN `Ban` b ON ba.`BanId` = b.`BanId` WHERE b.`BoardId` IS NULL ORDER BY ba.`Creation` DESC OFFSET @Skip ROWS FETCH NEXT @Take ROWS ONLY;";
 
                 dbConnection.Open();
-                return await dbConnection.QueryAsync<BanAppeal, Ban, BanAppeal>(sql, (banAppeal, ban) => { banAppeal.Ban = ban; return banAppeal; }, new { Skip = skip, Take = take }, splitOn: "BanId");
+                return await dbConnection.QueryAsync<BanAppeal, Ban, BanAppeal>(sql, (banAppeal, ban) =>
+                {
+                    banAppeal.Ban = ban;
+                    return banAppeal;
+                }, new { Skip = skip, Take = take }, splitOn: "BanId");
             }
         }
 
@@ -100,7 +104,11 @@ namespace WillBoard.Infrastructure.Repositories.MySql
                 var sql = "SELECT ba.*, b.* FROM `BanAppeal` ba INNER JOIN `Ban` b ON ba.`BanId` = b.`BanId` WHERE b.`BoardId` = @BoardId ORDER BY ba.`Creation` DESC OFFSET @Skip ROWS FETCH NEXT @Take ROWS ONLY;";
 
                 dbConnection.Open();
-                return await dbConnection.QueryAsync<BanAppeal, Ban, BanAppeal>(sql, (banAppeal, ban) => { banAppeal.Ban = ban; return banAppeal; }, new { BoardId = boardId, Skip = skip, Take = take }, splitOn: "BanId");
+                return await dbConnection.QueryAsync<BanAppeal, Ban, BanAppeal>(sql, (banAppeal, ban) =>
+                {
+                    banAppeal.Ban = ban;
+                    return banAppeal;
+                }, new { BoardId = boardId, Skip = skip, Take = take }, splitOn: "BanId");
             }
         }
 

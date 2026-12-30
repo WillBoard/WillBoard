@@ -37,7 +37,7 @@ namespace WillBoard.Infrastructure.Repositories.MySql
         {
             using (var dbConnection = _sqlConnectionService.Connection)
             {
-                var sql = $"SELECT * FROM `CountryIp` WHERE `IpVersion` = @IpVersion AND `IpNumberFrom` <= @IpNumber AND `IpNumberTo` >= @IpNumber LIMIT 1;";
+                var sql = "SELECT * FROM `CountryIp` WHERE `IpVersion` = @IpVersion AND `IpNumberFrom` <= @IpNumber AND `IpNumberTo` >= @IpNumber LIMIT 1;";
 
                 return await dbConnection.QueryFirstOrDefaultAsync<CountryIp>(sql, new { IpVersion = ipVersion, IpNumber = ipNumber });
             }

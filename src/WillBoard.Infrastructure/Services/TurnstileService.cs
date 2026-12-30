@@ -25,16 +25,16 @@ namespace WillBoard.Infrastructure.Services
         {
             var client = _httpClientFactory.CreateClient();
 
-            var parameters = new Dictionary<string, string>
+            var parameterDictionary = new Dictionary<string, string>
             {
                 { "secret", secret },
                 { "response", value }
             };
-            var postContent = new FormUrlEncodedContent(parameters);
+            var postContent = new FormUrlEncodedContent(parameterDictionary);
             var response = await client.PostAsync("https://challenges.cloudflare.com/turnstile/v0/siteverify", postContent);
             var stringContent = await response.Content.ReadAsStringAsync();
 
-            if (string.IsNullOrEmpty(stringContent))
+            if (string.IsNullOrEmpty(stringContent) == true)
             {
                 return false;
             }
@@ -55,7 +55,7 @@ namespace WillBoard.Infrastructure.Services
             public bool Success { get; set; }
 
             [JsonPropertyName("error-codes")]
-            public List<string> ErrorCodes { get; set; }
+            public List<string> ErrorCodeCollection { get; set; }
         }
     }
 }

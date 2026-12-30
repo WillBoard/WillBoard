@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<Account> GetAsync(Guid accountId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Account)}_{accountId}", out Account account))
+            if (_memoryCache.TryGetValue($"{nameof(Account)}_{accountId}", out Account account) == true)
             {
                 return account;
             }
@@ -35,12 +35,19 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAccountLockAsync($"Cache_Get_{accountId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Account)}_{accountId}", out account))
+                    if (_memoryCache.TryGetValue($"{nameof(Account)}_{accountId}", out account) == true)
                     {
                         return account;
                     }
 
+                    var cancellationTokenSource = _cancellationTokenManager.GetAccountCancellationTokenSource("Cache_Get");
+
                     account = await _accountRepository.ReadAsync(accountId);
+
+                    if (account is null)
+                    {
+                        return null;
+                    }
 
                     var memoryCacheEntryOptions = new MemoryCacheEntryOptions()
                     {
@@ -48,7 +55,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(15)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetAccountCancellationTokenSource("Cache_Get");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"Account_{accountId}", account, memoryCacheEntryOptions);
@@ -60,7 +66,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveAsync(Guid accountId)
         {
-            _memoryCache.Remove($"{nameof(Account)}_{accountId}");
+            using (await _lockManager.GetAccountLockAsync($"Cache_Get_{accountId}"))
+            {
+                _memoryCache.Remove($"{nameof(Account)}_{accountId}");
+            }
         }
 
         public async Task PurgeAsync()
@@ -70,7 +79,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Account>> GetCollectionAsync(int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Account)}_Collection_{skip}_{take}", out IEnumerable<Account> accountCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Account)}_Collection_{skip}_{take}", out IEnumerable<Account> accountCollection) == true)
             {
                 return accountCollection;
             }
@@ -78,10 +87,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAccountLockAsync($"Cache_GetCollection_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Account)}_Collection_{skip}_{take}", out accountCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Account)}_Collection_{skip}_{take}", out accountCollection) == true)
                     {
                         return accountCollection;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetAccountCancellationTokenSource("Cache_GetCollection");
 
                     accountCollection = await _accountRepository.ReadCollectionAsync(skip, take);
 
@@ -91,7 +102,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(5)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetAccountCancellationTokenSource("Cache_GetCollection");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Account)}_Collection_{skip}_{take}", accountCollection, memoryCacheEntryOptions);
@@ -108,15 +118,15 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetCountAsync()
         {
-            if (_memoryCache.TryGetValue($"{nameof(Account)}_Count", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Account)}_Count", out int count) == true)
             {
                 return count;
             }
             else
             {
-                using (await _lockManager.GetAccountLockAsync($"Cache_GetCount"))
+                using (await _lockManager.GetAccountLockAsync("Cache_GetCount"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Account)}_Count", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Account)}_Count", out count) == true)
                     {
                         return count;
                     }
@@ -136,7 +146,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveCountAsync()
         {
-            _memoryCache.Remove($"{nameof(Account)}_Count");
+            using (await _lockManager.GetAccountLockAsync("Cache_GetCount"))
+            {
+                _memoryCache.Remove($"{nameof(Account)}_Count");
+            }
         }
     }
 }

@@ -28,14 +28,14 @@ namespace WillBoard.Infrastructure.Repositories.MySql
 
         public async Task<PostIdentity> ReadPostIdentityAsync(string boardId, IDbConnection dbConnection, IDbTransaction transaction)
         {
-            var sql = $"SELECT * FROM PostIdentity WHERE BoardId = @BoardId";
+            var sql = "SELECT * FROM PostIdentity WHERE BoardId = @BoardId";
 
             return await dbConnection.QuerySingleAsync<PostIdentity>(sql, new { BoardId = boardId }, transaction: transaction);
         }
 
         public async Task UpdatePostIdentityAsync(PostIdentity postIdentity, IDbConnection dbConnection, IDbTransaction transaction)
         {
-            var sql = $"UPDATE PostIdentity SET Number = @Number WHERE BoardId = @BoardId;";
+            var sql = "UPDATE PostIdentity SET Number = @Number WHERE BoardId = @BoardId;";
 
             await dbConnection.ExecuteAsync(sql, postIdentity, transaction: transaction);
         }

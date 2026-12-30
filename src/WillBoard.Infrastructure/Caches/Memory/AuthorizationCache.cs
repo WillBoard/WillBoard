@@ -27,7 +27,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Authorization>> GetAccountCollectionAsync(Guid accountId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_AccountCollection_{accountId}", out IEnumerable<Authorization> authorizationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_AccountCollection_{accountId}", out IEnumerable<Authorization> authorizationCollection) == true)
             {
                 return authorizationCollection;
             }
@@ -35,10 +35,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetAccountCollection_{accountId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_AccountCollection_{accountId}", out authorizationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_AccountCollection_{accountId}", out authorizationCollection) == true)
                     {
                         return authorizationCollection;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetAuthorizationCancellationTokenSource("Cache_AccountCollection");
 
                     authorizationCollection = await _authorizationRepository.ReadAccountCollectionAsync(accountId);
 
@@ -48,7 +50,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(5)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetAuthorizationCancellationTokenSource($"Cache_AccountCollection");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Authorization)}_AccountCollection_{accountId}", authorizationCollection, memoryCacheEntryOptions);
@@ -60,17 +61,20 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveAccountCollectionAsync(Guid accountId)
         {
-            _memoryCache.Remove($"{nameof(Authorization)}_AccountCollection_{accountId}");
+            using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetAccountCollection_{accountId}"))
+            {
+                _memoryCache.Remove($"{nameof(Authorization)}_AccountCollection_{accountId}");
+            }
         }
 
         public async Task PurgeAccountCollectionAsync()
         {
-            _cancellationTokenManager.RemoveAuthorizationCancellationTokenSource($"Cache_AccountCollection");
+            _cancellationTokenManager.RemoveAuthorizationCancellationTokenSource("Cache_AccountCollection");
         }
 
         public async Task<Authorization> GetBoardAsync(string boardId, Guid authorizationId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_Board_{boardId}_{authorizationId}", out Authorization authorization))
+            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_Board_{boardId}_{authorizationId}", out Authorization authorization) == true)
             {
                 return authorization;
             }
@@ -78,10 +82,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetBoard_{boardId}_{authorizationId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_Board_{boardId}_{authorizationId}", out authorization))
+                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_Board_{boardId}_{authorizationId}", out authorization) == true)
                     {
                         return authorization;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetAuthorizationCancellationTokenSource($"Cache_GetBoard_{boardId}");
 
                     authorization = await _authorizationRepository.ReadBoardAsync(boardId, authorizationId);
 
@@ -91,7 +97,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(5)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetAuthorizationCancellationTokenSource($"Cache_GetBoard_{boardId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Authorization)}_Board_{boardId}_{authorizationId}", authorization, memoryCacheEntryOptions);
@@ -103,7 +108,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveBoardAsync(string boardId, Guid authorizationId)
         {
-            _memoryCache.Remove($"{nameof(Authorization)}_Board_{boardId}_{authorizationId}");
+            using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetBoard_{boardId}_{authorizationId}"))
+            {
+                _memoryCache.Remove($"{nameof(Authorization)}_Board_{boardId}_{authorizationId}");
+            }
         }
 
         public async Task PurgeBoardAsync(string boardId)
@@ -113,7 +121,7 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<IEnumerable<Authorization>> GetBoardCollectionAsync(string boardId, int skip, int take)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCollection_{skip}_{take}", out IEnumerable<Authorization> authorizationCollection))
+            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCollection_{boardId}_{skip}_{take}", out IEnumerable<Authorization> authorizationCollection) == true)
             {
                 return authorizationCollection;
             }
@@ -121,10 +129,12 @@ namespace WillBoard.Infrastructure.Caches.Memory
             {
                 using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetBoardCollection_{boardId}_{skip}_{take}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCollection_{boardId}_{skip}_{take}", out authorizationCollection))
+                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCollection_{boardId}_{skip}_{take}", out authorizationCollection) == true)
                     {
                         return authorizationCollection;
                     }
+
+                    var cancellationTokenSource = _cancellationTokenManager.GetAuthorizationCancellationTokenSource($"Cache_GetBoardCollection_{boardId}");
 
                     authorizationCollection = await _authorizationRepository.ReadBoardCollectionAsync(boardId, skip, take);
 
@@ -134,7 +144,6 @@ namespace WillBoard.Infrastructure.Caches.Memory
                         AbsoluteExpiration = DateTimeOffset.UtcNow.AddMinutes(5)
                     };
 
-                    var cancellationTokenSource = _cancellationTokenManager.GetAuthorizationCancellationTokenSource($"Cache_GetBoardCollection_{boardId}");
                     memoryCacheEntryOptions.AddExpirationToken(new CancellationChangeToken(cancellationTokenSource.Token));
 
                     _memoryCache.Set($"{nameof(Authorization)}_BoardCollection_{boardId}_{skip}_{take}", authorizationCollection, memoryCacheEntryOptions);
@@ -151,15 +160,15 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task<int> GetBoardCountAsync(string boardId)
         {
-            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCount_{boardId}", out int count))
+            if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCount_{boardId}", out int count) == true)
             {
                 return count;
             }
             else
             {
-                using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetBoardCount"))
+                using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetBoardCount_{boardId}"))
                 {
-                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCount_{boardId}", out count))
+                    if (_memoryCache.TryGetValue($"{nameof(Authorization)}_BoardCount_{boardId}", out count) == true)
                     {
                         return count;
                     }
@@ -179,7 +188,10 @@ namespace WillBoard.Infrastructure.Caches.Memory
 
         public async Task RemoveBoardCountAsync(string boardId)
         {
-            _memoryCache.Remove($"{nameof(Authorization)}_BoardCount_{boardId}");
+            using (await _lockManager.GetAuthorizationLockAsync($"Cache_GetBoardCount_{boardId}"))
+            {
+                _memoryCache.Remove($"{nameof(Authorization)}_BoardCount_{boardId}");
+            }
         }
     }
 }

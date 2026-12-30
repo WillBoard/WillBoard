@@ -1,0 +1,1202 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.Board.Administration.View.Commands.UpdateBoard
+@using WillBoard.Application.Handlers.Board.Administration.View.Queries.GetUpdateBoard
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Managers
+@using WillBoard.Core.Utilities
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/BoardAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetUpdateBoardViewModel>();
+    _viewModelManager.SetLayoutViewModel(new BoardAdministrationLayoutViewModel()
+    {
+        Title = "Board - Administration - Update"
+    });
+}
+
+<main>
+    <article>
+        <header>Board - Administration - Update</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <h3>General</h3>
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.BoardId)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdateBoardCommandHandlerRequest.BoardId)" value="@pageViewModel.Board.BoardId" readonly />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.Name)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdateBoardCommandHandlerRequest.Name)" value="@pageViewModel.Board.Name" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.Availability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.Availability)" value="true" @(pageViewModel.Board.Availability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.Type)</th>
+                            <td>
+                                <select name="@nameof(UpdateBoardCommandHandlerRequest.Type)">
+                                    <option value="0" @(pageViewModel.Board.Type == BoardType.Standard ? "selected" : "")>@BoardType.Standard</option>
+                                    <option disabled value="1" @(pageViewModel.Board.Type == BoardType.Group ? "selected" : "")>@BoardType.Group</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>
+                                @nameof(UpdateBoardCommandHandlerRequest.TypeGroupCollection)
+                                <code>button</code>
+                            </th>
+                            <td>
+                                <textarea disabled name="@nameof(UpdateBoardCommandHandlerRequest.TypeGroupCollection)">@ArrayConversionUtility.SerializeString(pageViewModel.Board.TypeGroupCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.Accessibility)</th>
+                            <td>
+                                <select name="@nameof(UpdateBoardCommandHandlerRequest.Accessibility)">
+                                    <option value="0" @(pageViewModel.Board.Accessibility == BoardAccessibility.Public ? "selected" : "")>@BoardAccessibility.Public</option>
+                                    <option value="1" @(pageViewModel.Board.Accessibility == BoardAccessibility.Password ? "selected" : "")>@BoardAccessibility.Password</option>
+                                    <option value="2" @(pageViewModel.Board.Accessibility == BoardAccessibility.Ip ? "selected" : "")>@BoardAccessibility.Ip</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.AccessibilityPassword)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdateBoardCommandHandlerRequest.AccessibilityPassword)" value="@pageViewModel.Board.AccessibilityPassword" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.AccessibilityIpVersion4NumberCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.AccessibilityIpVersion4NumberCollection)">@ArrayConversionUtility.SerializeUInt32(pageViewModel.Board.AccessibilityIpVersion4NumberCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.AccessibilityIpVersion6NumberCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.AccessibilityIpVersion6NumberCollection)">@ArrayConversionUtility.SerializeUInt128(pageViewModel.Board.AccessibilityIpVersion6NumberCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.Visibility)</th>
+                            <td>
+                                <select name="@nameof(UpdateBoardCommandHandlerRequest.Visibility)">
+                                    <option value="0" @(pageViewModel.Board.Visibility == BoardVisibility.Hidden ? "selected" : "")>@BoardVisibility.Hidden</option>
+                                    <option value="1" @(pageViewModel.Board.Visibility == BoardVisibility.Visible ? "selected" : "")>@BoardVisibility.Visible</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.Anonymous)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdateBoardCommandHandlerRequest.Anonymous)" value="@pageViewModel.Board.Anonymous" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.Language)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdateBoardCommandHandlerRequest.Language)" value="@pageViewModel.Board.Language" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.TimeZone)</th>
+                            <td>
+                                <select name="@nameof(UpdateBoardCommandHandlerRequest.TimeZone)">
+                                    @foreach (var timeZoneInfo in TimeZoneInfo.GetSystemTimeZones())
+                                    {
+                                        <option value="@timeZoneInfo.Id" @(pageViewModel.Board.TimeZone == timeZoneInfo.Id ? "selected" : "")>@timeZoneInfo.Id (@timeZoneInfo.BaseUtcOffset)</option>
+                                    }
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.OnlineCounterAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.OnlineCounterAvailability)" value="true" @(pageViewModel.Board.OnlineCounterAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.CssThemeCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.CssThemeCollection)">@ArrayConversionUtility.SerializeCssTheme(pageViewModel.Board.CssThemeCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.CssInline)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.CssInline)">@pageViewModel.Board.CssInline</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.CssExternalCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.CssExternalCollection)">@ArrayConversionUtility.SerializeString(pageViewModel.Board.CssExternalCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.JsInline)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.JsInline)">@pageViewModel.Board.JsInline</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.JsExternalCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.JsExternalCollection)">@ArrayConversionUtility.SerializeString(pageViewModel.Board.JsExternalCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.InformationAside)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.InformationAside)">@pageViewModel.Board.InformationAside</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.InformationHeader)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.InformationHeader)">@pageViewModel.Board.InformationHeader</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.InformationFooter)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.InformationFooter)">@pageViewModel.Board.InformationFooter</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.MarkupStaticCustomCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.MarkupStaticCustomCollection)">@ArrayConversionUtility.SerializeMarkupCustom(pageViewModel.Board.MarkupStaticCustomCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.MarkupDynamicCustomCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.MarkupDynamicCustomCollection)">@ArrayConversionUtility.SerializeMarkupCustom(pageViewModel.Board.MarkupDynamicCustomCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.UserIdRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.UserIdRequirement)" value="true" @(pageViewModel.Board.UserIdRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.CountryRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.CountryRequirement)" value="true" @(pageViewModel.Board.CountryRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.PageMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.PageMaximum)" value="@pageViewModel.Board.PageMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.PageThreadMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.PageThreadMaximum)" value="@pageViewModel.Board.PageThreadMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.PostAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.PostAvailability)" value="true" @(pageViewModel.Board.PostAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadReplyPreviewMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadReplyPreviewMaximum)" value="@pageViewModel.Board.ThreadReplyPreviewMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadPinReplyPreviewMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadPinReplyPreviewMaximum)" value="@pageViewModel.Board.ThreadPinReplyPreviewMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadBumpLockReplyMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadBumpLockReplyMaximum)" value="@pageViewModel.Board.ThreadBumpLockReplyMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadBumpLockTimeMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadBumpLockTimeMaximum)" value="@pageViewModel.Board.ThreadBumpLockTimeMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadExcessiveTimeMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadExcessiveTimeMaximum)" value="@pageViewModel.Board.ThreadExcessiveTimeMaximum" />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h3>Fields</h3>
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldNameAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldNameAvailability)" value="true" @(pageViewModel.Board.ReplyFieldNameAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldNameRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldNameRequirement)" value="true" @(pageViewModel.Board.ReplyFieldNameRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldNameLengthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldNameLengthMinimum)" value="@pageViewModel.Board.ReplyFieldNameLengthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldNameLengthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldNameLengthMaximum)" value="@pageViewModel.Board.ReplyFieldNameLengthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldNameAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldNameAvailability)" value="true" @(pageViewModel.Board.ThreadFieldNameAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldNameRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldNameRequirement)" value="true" @(pageViewModel.Board.ThreadFieldNameRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldNameLengthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldNameLengthMinimum)" value="@pageViewModel.Board.ThreadFieldNameLengthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldNameLengthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldNameLengthMaximum)" value="@pageViewModel.Board.ThreadFieldNameLengthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldEmailAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldEmailAvailability)" value="true" @(pageViewModel.Board.ReplyFieldEmailAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldEmailRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldEmailRequirement)" value="true" @(pageViewModel.Board.ReplyFieldEmailRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldEmailLengthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldEmailLengthMinimum)" value="@pageViewModel.Board.ReplyFieldEmailLengthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldEmailLengthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldEmailLengthMaximum)" value="@pageViewModel.Board.ReplyFieldEmailLengthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldEmailAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldEmailAvailability)" value="true" @(pageViewModel.Board.ThreadFieldEmailAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldEmailRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldEmailRequirement)" value="true" @(pageViewModel.Board.ThreadFieldEmailRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldEmailLengthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldEmailLengthMinimum)" value="@pageViewModel.Board.ThreadFieldEmailLengthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldEmailLengthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldEmailLengthMaximum)" value="@pageViewModel.Board.ThreadFieldEmailLengthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldSubjectAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldSubjectAvailability)" value="true" @(pageViewModel.Board.ReplyFieldSubjectAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldSubjectRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldSubjectRequirement)" value="true" @(pageViewModel.Board.ReplyFieldSubjectRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldSubjectLengthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldSubjectLengthMinimum)" value="@pageViewModel.Board.ReplyFieldSubjectLengthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldSubjectLengthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldSubjectLengthMaximum)" value="@pageViewModel.Board.ReplyFieldSubjectLengthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldSubjectAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldSubjectAvailability)" value="true" @(pageViewModel.Board.ThreadFieldSubjectAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldSubjectRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldSubjectRequirement)" value="true" @(pageViewModel.Board.ThreadFieldSubjectRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldSubjectLengthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldSubjectLengthMinimum)" value="@pageViewModel.Board.ThreadFieldSubjectLengthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldSubjectLengthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldSubjectLengthMaximum)" value="@pageViewModel.Board.ThreadFieldSubjectLengthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageAvailability)" value="true" @(pageViewModel.Board.ReplyFieldMessageAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageRequirement)" value="true" @(pageViewModel.Board.ReplyFieldMessageRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageLengthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageLengthMinimum)" value="@pageViewModel.Board.ReplyFieldMessageLengthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageLengthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageLengthMaximum)" value="@pageViewModel.Board.ReplyFieldMessageLengthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageLineMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageLineMaximum)" value="@pageViewModel.Board.ReplyFieldMessageLineMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageLinkMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageLinkMaximum)" value="@pageViewModel.Board.ReplyFieldMessageLinkMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageMentionMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldMessageMentionMaximum)" value="@pageViewModel.Board.ReplyFieldMessageMentionMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageAvailability)" value="true" @(pageViewModel.Board.ThreadFieldMessageAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageRequirement)" value="true" @(pageViewModel.Board.ThreadFieldMessageRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageLengthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageLengthMinimum)" value="@pageViewModel.Board.ThreadFieldMessageLengthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageLengthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageLengthMaximum)" value="@pageViewModel.Board.ThreadFieldMessageLengthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageLineMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageLineMaximum)" value="@pageViewModel.Board.ThreadFieldMessageLineMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageLinkMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageLinkMaximum)" value="@pageViewModel.Board.ThreadFieldMessageLinkMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageMentionMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldMessageMentionMaximum)" value="@pageViewModel.Board.ThreadFieldMessageMentionMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileAvailability)" value="true" @(pageViewModel.Board.ReplyFieldFileAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileRequirement)" value="true" @(pageViewModel.Board.ReplyFieldFileRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileSizeMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileSizeMinimum)" value="@pageViewModel.Board.ReplyFieldFileSizeMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileSizeMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileSizeMaximum)" value="@pageViewModel.Board.ReplyFieldFileSizeMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileOriginality)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileOriginality)" value="true" @(pageViewModel.Board.ReplyFieldFileOriginality == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileTypeCollection)</th>
+                            <td>
+                                <textarea name="ReplyFieldFileTypeCollection">@ArrayConversionUtility.SerializeString(pageViewModel.Board.ReplyFieldFileTypeCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileImageWidthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileImageWidthMinimum)" value="@pageViewModel.Board.ReplyFieldFileImageWidthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileImageWidthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileImageWidthMaximum)" value="@pageViewModel.Board.ReplyFieldFileImageWidthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileImageHeightMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileImageHeightMinimum)" value="@pageViewModel.Board.ReplyFieldFileImageHeightMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileImageHeightMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileImageHeightMaximum)" value="@pageViewModel.Board.ReplyFieldFileImageHeightMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileVideoWidthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileVideoWidthMinimum)" value="@pageViewModel.Board.ReplyFieldFileVideoWidthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileVideoWidthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileVideoWidthMaximum)" value="@pageViewModel.Board.ReplyFieldFileVideoWidthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileVideoHeightMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileVideoHeightMaximum)" value="@pageViewModel.Board.ReplyFieldFileVideoHeightMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileVideoHeightMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileVideoHeightMinimum)" value="@pageViewModel.Board.ReplyFieldFileVideoHeightMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileVideoDurationMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileVideoDurationMinimum)" value="@pageViewModel.Board.ReplyFieldFileVideoDurationMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileVideoDurationMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileVideoDurationMaximum)" value="@pageViewModel.Board.ReplyFieldFileVideoDurationMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileAudioDurationMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileAudioDurationMinimum)" value="@pageViewModel.Board.ReplyFieldFileAudioDurationMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileAudioDurationMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldFileAudioDurationMaximum)" value="@pageViewModel.Board.ReplyFieldFileAudioDurationMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFilePreviewWidthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFilePreviewWidthMaximum)" value="@pageViewModel.Board.ReplyFilePreviewWidthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFilePreviewHeightMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFilePreviewHeightMaximum)" value="@pageViewModel.Board.ReplyFilePreviewHeightMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileAvailability)" value="true" @(pageViewModel.Board.ThreadFieldFileAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileRequirement)" value="true" @(pageViewModel.Board.ThreadFieldFileRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileSizeMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileSizeMinimum)" value="@pageViewModel.Board.ThreadFieldFileSizeMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileSizeMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileSizeMaximum)" value="@pageViewModel.Board.ThreadFieldFileSizeMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileOriginality)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileOriginality)" value="true" @(pageViewModel.Board.ThreadFieldFileOriginality == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileTypeCollection)</th>
+                            <td>
+                                <textarea name="ThreadFieldFileTypeCollection">@ArrayConversionUtility.SerializeString(pageViewModel.Board.ThreadFieldFileTypeCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileImageWidthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileImageWidthMinimum)" value="@pageViewModel.Board.ThreadFieldFileImageWidthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileImageWidthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileImageWidthMaximum)" value="@pageViewModel.Board.ThreadFieldFileImageWidthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileImageHeightMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileImageHeightMinimum)" value="@pageViewModel.Board.ThreadFieldFileImageHeightMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileImageHeightMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileImageHeightMaximum)" value="@pageViewModel.Board.ThreadFieldFileImageHeightMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileVideoWidthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileVideoWidthMinimum)" value="@pageViewModel.Board.ThreadFieldFileVideoWidthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileVideoWidthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileVideoWidthMaximum)" value="@pageViewModel.Board.ThreadFieldFileVideoWidthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileVideoHeightMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileVideoHeightMaximum)" value="@pageViewModel.Board.ThreadFieldFileVideoHeightMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileVideoHeightMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileVideoHeightMinimum)" value="@pageViewModel.Board.ThreadFieldFileVideoHeightMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileVideoDurationMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileVideoDurationMinimum)" value="@pageViewModel.Board.ThreadFieldFileVideoDurationMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileVideoDurationMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileVideoDurationMaximum)" value="@pageViewModel.Board.ThreadFieldFileVideoDurationMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileAudioDurationMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileAudioDurationMinimum)" value="@pageViewModel.Board.ThreadFieldFileAudioDurationMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileAudioDurationMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldFileAudioDurationMaximum)" value="@pageViewModel.Board.ThreadFieldFileAudioDurationMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFilePreviewWidthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFilePreviewWidthMaximum)" value="@pageViewModel.Board.ThreadFilePreviewWidthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFilePreviewHeightMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFilePreviewHeightMaximum)" value="@pageViewModel.Board.ThreadFilePreviewHeightMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldOptionSpoilerAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldOptionSpoilerAvailability)" value="true" @(pageViewModel.Board.ReplyFieldOptionSpoilerAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldOptionSageAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldOptionSageAvailability)" value="true" @(pageViewModel.Board.ReplyFieldOptionSageAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldOptionSpoilerAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldOptionSpoilerAvailability)" value="true" @(pageViewModel.Board.ThreadFieldOptionSpoilerAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldOptionSageAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldOptionSageAvailability)" value="true" @(pageViewModel.Board.ThreadFieldOptionSageAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldOptionUserIdAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldOptionUserIdAvailability)" value="true" @(pageViewModel.Board.ThreadFieldOptionUserIdAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldOptionCountryAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldOptionCountryAvailability)" value="true" @(pageViewModel.Board.ThreadFieldOptionCountryAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldPasswordAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldPasswordAvailability)" value="true" @(pageViewModel.Board.ReplyFieldPasswordAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldPasswordRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldPasswordRequirement)" value="true" @(pageViewModel.Board.ReplyFieldPasswordRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldPasswordLengthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldPasswordLengthMinimum)" value="@pageViewModel.Board.ReplyFieldPasswordLengthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldPasswordLengthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldPasswordLengthMaximum)" value="@pageViewModel.Board.ReplyFieldPasswordLengthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldPasswordAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldPasswordAvailability)" value="true" @(pageViewModel.Board.ThreadFieldPasswordAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldPasswordRequirement)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldPasswordRequirement)" value="true" @(pageViewModel.Board.ThreadFieldPasswordRequirement == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldPasswordLengthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldPasswordLengthMinimum)" value="@pageViewModel.Board.ThreadFieldPasswordLengthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldPasswordLengthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldPasswordLengthMaximum)" value="@pageViewModel.Board.ThreadFieldPasswordLengthMaximum" />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h3>Actions</h3>
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyTimeMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyTimeMinimum)" value="@pageViewModel.Board.ReplyTimeMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadTimeMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadTimeMinimum)" value="@pageViewModel.Board.ThreadTimeMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyDeleteAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyDeleteAvailability)" value="true" @(pageViewModel.Board.ReplyDeleteAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyDeleteTimeMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyDeleteTimeMinimum)" value="@pageViewModel.Board.ReplyDeleteTimeMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyDeleteTimeMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyDeleteTimeMaximum)" value="@pageViewModel.Board.ReplyDeleteTimeMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadDeleteAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadDeleteAvailability)" value="true" @(pageViewModel.Board.ThreadDeleteAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadDeleteTimeMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadDeleteTimeMinimum)" value="@pageViewModel.Board.ThreadDeleteTimeMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadDeleteTimeMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadDeleteTimeMaximum)" value="@pageViewModel.Board.ThreadDeleteTimeMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFileDeleteAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFileDeleteAvailability)" value="true" @(pageViewModel.Board.ReplyFileDeleteAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFileDeleteTimeMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFileDeleteTimeMinimum)" value="@pageViewModel.Board.ReplyFileDeleteTimeMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFileDeleteTimeMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFileDeleteTimeMaximum)" value="@pageViewModel.Board.ReplyFileDeleteTimeMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFileDeleteAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFileDeleteAvailability)" value="true" @(pageViewModel.Board.ThreadFileDeleteAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFileDeleteTimeMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFileDeleteTimeMinimum)" value="@pageViewModel.Board.ThreadFileDeleteTimeMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFileDeleteTimeMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFileDeleteTimeMaximum)" value="@pageViewModel.Board.ThreadFileDeleteTimeMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReportBoardAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ReportBoardAvailability)" value="true" @(pageViewModel.Board.ReportBoardAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReportBoardLengthMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReportBoardLengthMinimum)" value="@pageViewModel.Board.ReportBoardLengthMinimum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReportBoardLengthMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReportBoardLengthMaximum)" value="@pageViewModel.Board.ReportBoardLengthMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReportBoardIpMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReportBoardIpMaximum)" value="@pageViewModel.Board.ReportBoardIpMaximum" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReportBoardTimeMinimum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReportBoardTimeMinimum)" value="@pageViewModel.Board.ReportBoardTimeMinimum" />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h3>Security</h3>
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.CountryIpVersion4BlockAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.CountryIpVersion4BlockAvailability)" value="true" @(pageViewModel.Board.CountryIpVersion4BlockAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.CountryIpVersion4BlockCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.CountryIpVersion4BlockCollection)">@ArrayConversionUtility.SerializeString(pageViewModel.Board.CountryIpVersion4BlockCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.CountryIpVersion4ExclusionIpNumberCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.CountryIpVersion4ExclusionIpNumberCollection)">@ArrayConversionUtility.SerializeUInt32(pageViewModel.Board.CountryIpVersion4ExclusionIpNumberCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.CountryIpVersion6BlockAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.CountryIpVersion6BlockAvailability)" value="true" @(pageViewModel.Board.CountryIpVersion6BlockAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.CountryIpVersion6BlockCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.CountryIpVersion6BlockCollection)">@ArrayConversionUtility.SerializeString(pageViewModel.Board.CountryIpVersion6BlockCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.CountryIpVersion6ExclusionIpNumberCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.CountryIpVersion6ExclusionIpNumberCollection)">@ArrayConversionUtility.SerializeUInt128(pageViewModel.Board.CountryIpVersion6ExclusionIpNumberCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.BadIpVersion4BlockAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.BadIpVersion4BlockAvailability)" value="true" @(pageViewModel.Board.BadIpVersion4BlockAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.BadIpVersion4BlockExclusionIpNumberCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.BadIpVersion4BlockExclusionIpNumberCollection)">@ArrayConversionUtility.SerializeUInt32(pageViewModel.Board.BadIpVersion4BlockExclusionIpNumberCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.BadIpVersion6BlockAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.BadIpVersion6BlockAvailability)" value="true" @(pageViewModel.Board.BadIpVersion6BlockAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.BadIpVersion6BlockExclusionIpNumberCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.BadIpVersion6BlockExclusionIpNumberCollection)">@ArrayConversionUtility.SerializeUInt128(pageViewModel.Board.BadIpVersion6BlockExclusionIpNumberCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion4Availability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion4Availability)" value="true" @(pageViewModel.Board.DnsBlockListIpVersion4Availability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion4Cache)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion4Cache)" value="true" @(pageViewModel.Board.DnsBlockListIpVersion4Cache == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion4Collection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion4Collection)">@ArrayConversionUtility.SerializeBlockList(pageViewModel.Board.DnsBlockListIpVersion4Collection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion4ExclusionIpNumberCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion4ExclusionIpNumberCollection)">@ArrayConversionUtility.SerializeUInt32(pageViewModel.Board.DnsBlockListIpVersion4ExclusionIpNumberCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion6Availability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion6Availability)" value="true" @(pageViewModel.Board.DnsBlockListIpVersion6Availability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion6Cache)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion6Cache)" value="true" @(pageViewModel.Board.DnsBlockListIpVersion6Cache == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion6Collection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion6Collection)">@ArrayConversionUtility.SerializeBlockList(pageViewModel.Board.DnsBlockListIpVersion6Collection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion6ExclusionIpNumberCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.DnsBlockListIpVersion6ExclusionIpNumberCollection)">@ArrayConversionUtility.SerializeUInt128(pageViewModel.Board.DnsBlockListIpVersion6ExclusionIpNumberCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion4Availability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion4Availability)" value="true" @(pageViewModel.Board.ApiBlockListIpVersion4Availability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion4Cache)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion4Cache)" value="true" @(pageViewModel.Board.ApiBlockListIpVersion4Cache == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion4Collection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion4Collection)">@ArrayConversionUtility.SerializeBlockList(pageViewModel.Board.ApiBlockListIpVersion4Collection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion4ExclusionIpNumberCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion4ExclusionIpNumberCollection)">@ArrayConversionUtility.SerializeUInt32(pageViewModel.Board.ApiBlockListIpVersion4ExclusionIpNumberCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion6Availability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion6Availability)" value="true" @(pageViewModel.Board.ApiBlockListIpVersion6Availability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion6Cache)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion6Cache)" value="true" @(pageViewModel.Board.ApiBlockListIpVersion6Cache == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion6Collection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion6Collection)">@ArrayConversionUtility.SerializeBlockList(pageViewModel.Board.ApiBlockListIpVersion6Collection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion6ExclusionIpNumberCollection)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateBoardCommandHandlerRequest.ApiBlockListIpVersion6ExclusionIpNumberCollection)">@ArrayConversionUtility.SerializeUInt128(pageViewModel.Board.ApiBlockListIpVersion6ExclusionIpNumberCollection)</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.FieldVerificationType)</th>
+                            <td>
+                                <select name="@nameof(UpdateBoardCommandHandlerRequest.FieldVerificationType)">
+                                    <option value="0" @(pageViewModel.Board.FieldVerificationType == VerificationType.None ? "selected" : "")>@VerificationType.None</option>
+                                    <option value="1" @(pageViewModel.Board.FieldVerificationType == VerificationType.ClassicCaptcha ? "selected" : "")>@VerificationType.ClassicCaptcha</option>
+                                    <option value="2" @(pageViewModel.Board.FieldVerificationType == VerificationType.ReCaptcha ? "selected" : "")>@VerificationType.ReCaptcha</option>
+                                    <option value="3" @(pageViewModel.Board.FieldVerificationType == VerificationType.Turnstile ? "selected" : "")>@VerificationType.Turnstile</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.VerificationPublicKey)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdateBoardCommandHandlerRequest.VerificationPublicKey)" value="@pageViewModel.Board.VerificationPublicKey" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.VerificationSecretKey)</th>
+                            <td>
+                                <input type="text" name="@nameof(UpdateBoardCommandHandlerRequest.VerificationSecretKey)" value="@pageViewModel.Board.VerificationSecretKey" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldVerificationMode)</th>
+                            <td>
+                                <select name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldVerificationMode)">
+                                    <option value="0" @(pageViewModel.Board.ReplyFieldVerificationMode == VerificationMode.None ? "selected" : "")>@VerificationMode.None</option>
+                                    <option value="1" @(pageViewModel.Board.ReplyFieldVerificationMode == VerificationMode.Always ? "selected" : "")>@VerificationMode.Always</option>
+                                    <option value="2" @(pageViewModel.Board.ReplyFieldVerificationMode == VerificationMode.Local ? "selected" : "")>@VerificationMode.Local</option>
+                                    <option value="3" @(pageViewModel.Board.ReplyFieldVerificationMode == VerificationMode.Global ? "selected" : "")>@VerificationMode.Global</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldVerificationLocalTime)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ReplyFieldVerificationLocalTime)" value="@pageViewModel.Board.ReplyFieldVerificationLocalTime" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldVerificationMode)</th>
+                            <td>
+                                <select name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldVerificationMode)">
+                                    <option value="0" @(pageViewModel.Board.ThreadFieldVerificationMode == VerificationMode.None ? "selected" : "")>@VerificationMode.None</option>
+                                    <option value="1" @(pageViewModel.Board.ThreadFieldVerificationMode == VerificationMode.Always ? "selected" : "")>@VerificationMode.Always</option>
+                                    <option value="2" @(pageViewModel.Board.ThreadFieldVerificationMode == VerificationMode.Local ? "selected" : "")>@VerificationMode.Local</option>
+                                    <option value="3" @(pageViewModel.Board.ThreadFieldVerificationMode == VerificationMode.Global ? "selected" : "")>@VerificationMode.Global</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldVerificationLocalTime)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.ThreadFieldVerificationLocalTime)" value="@pageViewModel.Board.ThreadFieldVerificationLocalTime" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.AnonymizationAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.AnonymizationAvailability)" value="true" @(pageViewModel.Board.AnonymizationAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.AnonymizationTimeMaximum)</th>
+                            <td>
+                                <input type="number" name="@nameof(UpdateBoardCommandHandlerRequest.AnonymizationTimeMaximum)" value="@pageViewModel.Board.AnonymizationTimeMaximum" />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h3>Synchronizations</h3>
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.SynchronizationThreadAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.SynchronizationThreadAvailability)" value="true" @(pageViewModel.Board.SynchronizationThreadAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.SynchronizationBoardAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.SynchronizationBoardAvailability)" value="true" @(pageViewModel.Board.SynchronizationBoardAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <h3>Pages</h3>
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.SearchAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.SearchAvailability)" value="true" @(pageViewModel.Board.SearchAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateBoardCommandHandlerRequest.CatalogAvailability)</th>
+                            <td>
+                                <input type="checkbox" name="@nameof(UpdateBoardCommandHandlerRequest.CatalogAvailability)" value="true" @(pageViewModel.Board.CatalogAvailability == true ? "checked" : "") />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    <button type="submit">Update @pageViewModel.Board.BoardId</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

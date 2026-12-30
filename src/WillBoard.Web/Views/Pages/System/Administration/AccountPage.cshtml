@@ -1,0 +1,62 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.System.Administration.View.Queries.GetAccount
+@using WillBoard.Core.Entities
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetAccountViewModel>();
+    var account = _accountManager.GetAccount();
+    _viewModelManager.SetLayoutViewModel(new SystemAdministrationLayoutViewModel()
+    {
+        Title = "System - Administration - Account"
+    });
+}
+
+<main>
+    <article>
+        <header>System - Administration - Account</header>
+        <section>
+            <table>
+                <tbody>
+                    <tr>
+                        <th>@nameof(Account.AccountId)</th>
+                        <th>@nameof(Account.Type)</th>
+                        <th>@nameof(Account.Active)</th>
+                        <th>Link action</th>
+                        <th>Quick action</th>
+                    </tr>
+                    <tr>
+                        <td>@pageViewModel.Account.AccountId</td>
+                        <td>@pageViewModel.Account.Type</td>
+                        <td>@pageViewModel.Account.Active</td>
+                        <td class="link-action">
+                            @if (account.Type == AccountType.Administrator)
+                            {
+                                <a href="@_linkGenerator.GetPathByName("System.Administration.View.AccountUpdate", new { accountId = pageViewModel.Account.AccountId })">Update</a>
+                            }
+                            <a href="@_linkGenerator.GetPathByName("System.Administration.View.AccountPasswordChange", new { accountId = pageViewModel.Account.AccountId })">Password - Change</a>
+                            <a href="@_linkGenerator.GetPathByName("System.Administration.View.AccountAuthentications", new { accountId = pageViewModel.Account.AccountId })">Authentications</a>
+                            <a href="@_linkGenerator.GetPathByName("System.Administration.View.AccountInvitations", new { accountId = pageViewModel.Account.AccountId })">Invitations</a>
+                        </td>
+                        <td>
+                            @if (account.AccountId == pageViewModel.Account.AccountId)
+                            {
+                                <form action="@_linkGenerator.GetPathByName("System.Identification.View.SignOut")" method="post">
+                                    <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                                    <button type="submit">Sign out</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+    </article>
+</main>

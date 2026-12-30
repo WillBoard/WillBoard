@@ -1,0 +1,55 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@using Microsoft.AspNetCore.Routing
+@using WillBoard.Application.Handlers.System.Administration.View.Commands.UpdateConfiguration
+@using WillBoard.Application.Handlers.System.Administration.View.Queries.GetUpdateConfiguration
+@using WillBoard.Core.Enums
+@using WillBoard.Core.Managers
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _linkGenerator = GetRequiredService<LinkGenerator>();
+    var _viewService = GetRequiredService<ViewService>();
+    var _accountManager = GetRequiredService<AccountManager>();
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    Layout = "/Views/Shared/Layouts/SystemAdministrationLayout.cshtml";
+    var pageViewModel = _viewModelManager.GetPageViewModel<GetUpdateConfigurationViewModel>();
+    _viewModelManager.SetLayoutViewModel(new SystemAdministrationLayoutViewModel()
+    {
+        Title = "System - Administration - Configuration Update"
+    });
+}
+
+<main>
+    <article>
+        <header>System - Administration - Configuration Update</header>
+        <section>
+            <form method="post">
+                <input type="hidden" name="csrf" value="@CsrfService.Get(HttpContext)" autocomplete="off">
+                <input type="hidden" name="@nameof(UpdateConfigurationCommandHandlerRequest.Key)" value="@pageViewModel.Configuration.Key" autocomplete="off">
+                <table>
+                    <tbody>
+                        <tr>
+                            <th>@nameof(UpdateConfigurationCommandHandlerRequest.Value)</th>
+                            <td>
+                                <textarea name="@nameof(UpdateConfigurationCommandHandlerRequest.Value)" required>@pageViewModel.Configuration.Value</textarea>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>@nameof(UpdateConfigurationCommandHandlerRequest.Type)</th>
+                            <td>
+                                <select name="@nameof(UpdateConfigurationCommandHandlerRequest.Type)" required>
+                                    <option value="@((int)ConfigurationType.Boolean)" @(pageViewModel.Configuration.Type == ConfigurationType.Boolean ? "selected" : "")>@ConfigurationType.Boolean</option>
+                                    <option value="@((int)ConfigurationType.String)" @(pageViewModel.Configuration.Type == ConfigurationType.String ? "selected" : "")>@ConfigurationType.String</option>
+                                    <option value="@((int)ConfigurationType.Integer)" @(pageViewModel.Configuration.Type == ConfigurationType.Integer ? "selected" : "")>@ConfigurationType.Integer</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p>
+                    <button type="submit">Update @pageViewModel.Configuration.Key</button>
+                </p>
+            </form>
+        </section>
+    </article>
+</main>

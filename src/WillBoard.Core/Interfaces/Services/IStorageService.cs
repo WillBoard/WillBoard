@@ -1,24 +1,20 @@
+using System.IO;
+using System.Threading.Tasks;
+
 namespace WillBoard.Core.Interfaces.Services
 {
     public interface IStorageService
     {
-        void CreateDirectory(string directoryPath);
-        void DeleteDirectory(string directoryPath);
+        Task SaveSourceFileAsync(string boardId, string fileName, Stream stream);
+        Task SavePreviewFileAsync(string boardId, string fileName, Stream stream);
 
-        void CreateBoardDirectory(string boardId);
-        void DeleteBoardDirectory(string boardId);
+        Task CopySourceFileAsync(string boardId, string fileName, string destinationBoardId, string destinationFileName);
+        Task CopyPreviewFileAsync(string boardId, string fileName, string destinationBoardId, string destinationFileName);
 
-        void DeleteFile(string filePath);
+        Task DeleteSourceFileAsync(string boardId, string fileName);
+        Task DeletePreviewFileAsync(string boardId, string fileName);
 
-        string GetPreviewFilePath(string boardId, string fileName);
-        string GetSourceFilePath(string boardId, string fileName);
-
-        void DeletePreviewFile(string boardId, string fileName);
-        void DeleteSourceFile(string boardId, string fileName);
-
-        void CopyFile(string filePath, string destinationFilePath);
-
-        void CopyPreviewFile(string boardId, string fileName, string destinationBoardId, string destinationFileName);
-        void CopySourceFile(string boardId, string fileName, string destinationBoardId, string destinationFileName);
+        Task CreateBoardDirectoryAsync(string boardId);
+        Task DeleteBoardDirectoryAsync(string boardId);
     }
 }

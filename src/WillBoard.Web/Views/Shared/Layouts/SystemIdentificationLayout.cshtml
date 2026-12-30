@@ -1,0 +1,28 @@
+@inherits WillBoard.Web.Rendering.RazorView
+@removeTagHelper *, Microsoft.AspNetCore.Mvc.Razor
+@using WillBoard.Web.Services
+@using WillBoard.Web.Models.ViewModels
+@{
+    var _viewModelManager = GetRequiredService<ViewModelManager>();
+    var layoutViewModel = _viewModelManager.GetLayoutViewModel<SystemIdentificationLayoutViewModel>();
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@layoutViewModel.Title</title>
+    <link rel="icon" href="/favicon.png">
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+    <sup id="top"></sup>
+    @await PartialAsync("/Views/Shared/Navigation/ApplicationNavigation.cshtml", new ApplicationNavigationViewModel()
+    {
+        Title = layoutViewModel.Title
+    })
+    @RenderBody()
+    <sub id="bottom"></sub>
+</body>
+</html>
